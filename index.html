@@ -19,7 +19,7 @@
       --border: rgba(148, 163, 184, 0.16);
       --text: #f8fafc;
       --muted: #94a3b8;
-      --cyan: #22d3ee;
+      --accent: #22d3ee;
     }
 
     html, body {
@@ -106,10 +106,10 @@
     .app-tile:hover .app-icon,
     .app-tile:focus-visible .app-icon {
       transform: translateY(-6px) scale(1.04);
-      border-color: rgba(34, 211, 238, 0.5);
+      border-color: var(--accent, #22d3ee);
       box-shadow:
         0 26px 60px rgba(0, 0, 0, 0.65),
-        0 0 36px rgba(34, 211, 238, 0.22),
+        0 0 36px var(--accent-glow, rgba(34, 211, 238, 0.22)),
         inset 0 1px 0 rgba(255, 255, 255, 0.14);
     }
 
@@ -156,9 +156,28 @@
       <p>Tap an icon to play.</p>
     </div>
 
-    <nav class="grid" aria-label="Games">
-      <a class="app-tile" href="./orbitdash/" aria-label="Play Orbit Dash">
-        <div class="app-icon">
+    <nav id="gamesGrid" class="grid" aria-label="Games"></nav>
+  </main>
+
+  <footer>3xample.ca</footer>
+
+  <script>
+    // =========================================================================
+    // GAMES REGISTRY
+    // To add a new game:
+    // 1. Create a folder in the repo root (e.g. ./snake/index.html)
+    // 2. Add one object to the GAMES array below.
+    // All paths are relative so this works on both GitHub Pages and 3xample.ca.
+    // =========================================================================
+    const GAMES = [
+      {
+        id: 'orbitdash',
+        name: 'Orbit Dash',
+        meta: 'One-Tap',
+        href: './orbitdash/',
+        accent: 'rgba(34, 211, 238, 0.55)',
+        glow: 'rgba(34, 211, 238, 0.24)',
+        iconSvg: `
           <svg width="72" height="72" viewBox="0 0 72 72" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
             <defs>
               <filter id="glowCyan" x="-50%" y="-50%" width="200%" height="200%">
@@ -176,31 +195,58 @@
                 </feMerge>
               </filter>
             </defs>
-            <!-- Outer orbit ring -->
             <circle cx="36" cy="36" r="26" stroke="#22d3ee" stroke-opacity="0.32" stroke-width="2.2" />
-            <!-- Inner orbit ring -->
             <circle cx="36" cy="36" r="15.5" stroke="#22d3ee" stroke-opacity="0.22" stroke-width="2" />
-            <!-- Motion arc -->
             <path d="M 36 10 A 26 26 0 0 1 60.5 27.5" stroke="#22d3ee" stroke-width="2.8" stroke-linecap="round" filter="url(#glowCyan)" />
-            <!-- Player orb -->
             <g filter="url(#glowCyan)">
               <circle cx="60.5" cy="27.5" r="5.5" fill="#22d3ee" />
               <circle cx="60.5" cy="27.5" r="2.6" fill="#ffffff" />
             </g>
-            <!-- Shard diamond on inner ring -->
             <g transform="translate(25.2 47.2) rotate(45)" filter="url(#glowAmber)">
               <rect x="-3.5" y="-3.5" width="7" height="7" rx="1" fill="#fbbf24" />
             </g>
-            <!-- Center dot -->
             <circle cx="36" cy="36" r="3" fill="#94a3b8" fill-opacity="0.35" />
           </svg>
-        </div>
-        <span class="app-name">Orbit Dash</span>
-        <span class="app-meta">One-Tap</span>
-      </a>
-    </nav>
-  </main>
+        `
+      }
+      // Example — uncomment and add ./your-game/index.html to publish another game:
+      // ,{
+      //   id: 'snake',
+      //   name: 'Snake',
+      //   meta: 'Classic',
+      //   href: './snake/',
+      //   accent: 'rgba(52, 211, 153, 0.55)',
+      //   glow: 'rgba(52, 211, 153, 0.24)',
+      //   iconSvg: '<svg width="56" height="56" viewBox="0 0 56 56" fill="none" xmlns="http://www.w3.org/2000/svg"></svg>'
+      // }
+    ];
 
-  <footer>Minimal web games.</footer>
+    const grid = document.getElementById('gamesGrid');
+    GAMES.forEach((game) => {
+      const tile = document.createElement('a');
+      tile.className = 'app-tile';
+      tile.href = game.href;
+      tile.setAttribute('aria-label', `Play ${game.name}`);
+      if (game.accent) tile.style.setProperty('--accent', game.accent);
+      if (game.glow) tile.style.setProperty('--accent-glow', game.glow);
+
+      const icon = document.createElement('div');
+      icon.className = 'app-icon';
+      icon.innerHTML = game.iconSvg;
+
+      const name = document.createElement('span');
+      name.className = 'app-name';
+      name.textContent = game.name;
+
+      const meta = document.createElement('span');
+      meta.className = 'app-meta';
+      meta.textContent = game.meta;
+
+      tile.appendChild(icon);
+      tile.appendChild(name);
+      tile.appendChild(meta);
+      grid.appendChild(tile);
+    });
+  </script>
 </body>
 </html>
