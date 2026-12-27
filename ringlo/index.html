@@ -1206,31 +1206,38 @@
       // Shifts accent color every new session while preserving Cream + Charcoal
       // =========================================================================
       const SESSION_PALETTES = [
-        { name: 'Mint Green',    accent: '#5CE667', soft: '#DCFCE0', inkAccent: '#14532D' },
-        { name: 'Mac Sky',       accent: '#56CCF2', soft: '#DCF4FC', inkAccent: '#0C4A6E' },
         { name: 'Coral',         accent: '#FF7A7A', soft: '#FFE2E2', inkAccent: '#7F1D1D' },
-        { name: 'Lemon',         accent: '#FFD84D', soft: '#FFF5CC', inkAccent: '#713F12' },
-        { name: 'Lavender',      accent: '#B794F4', soft: '#EEE6FC', inkAccent: '#4C1D95' },
-        { name: 'Aqua Mint',     accent: '#4CE6B8', soft: '#DBF9EF', inkAccent: '#115E59' },
         { name: 'Peach',         accent: '#FFB38A', soft: '#FFF0E6', inkAccent: '#7C2D12' },
-        { name: 'Bubblegum',     accent: '#FF85C0', soft: '#FFE4F1', inkAccent: '#831843' },
-        { name: 'Periwinkle',    accent: '#8BA7FF', soft: '#E6ECFF', inkAccent: '#1E3A8A' },
-        { name: 'Butterscotch',  accent: '#F4B95F', soft: '#FDF0DA', inkAccent: '#78350F' },
-        { name: 'Sage',          accent: '#9EC99E', soft: '#EBF5EB', inkAccent: '#1E4620' },
-        { name: 'Terracotta',    accent: '#E5896B', soft: '#FAE8E2', inkAccent: '#7C2D12' },
+        { name: 'Lemon',         accent: '#FFD84D', soft: '#FFF5CC', inkAccent: '#713F12' },
         { name: 'Electric Lime', accent: '#B5F04A', soft: '#F0FCD9', inkAccent: '#365314' },
-        { name: 'Teal Pop',      accent: '#3CC4C4', soft: '#DDF7F7', inkAccent: '#134E4A' },
-        { name: 'Apricot',       accent: '#FFCB77', soft: '#FFF4E0', inkAccent: '#78350F' },
-        { name: 'Orchid',        accent: '#D68FD6', soft: '#F7E8F7', inkAccent: '#701A75' }
+        { name: 'Mint Green',    accent: '#5CE667', soft: '#DCFCE0', inkAccent: '#14532D' },
+        { name: 'Aqua Mint',     accent: '#4CE6B8', soft: '#DBF9EF', inkAccent: '#115E59' },
+        { name: 'Mac Sky',       accent: '#56CCF2', soft: '#DCF4FC', inkAccent: '#0C4A6E' },
+        { name: 'Periwinkle',    accent: '#8BA7FF', soft: '#E6ECFF', inkAccent: '#1E3A8A' },
+        { name: 'Lavender',      accent: '#B794F4', soft: '#EEE6FC', inkAccent: '#4C1D95' },
+        { name: 'Bubblegum',     accent: '#FF85C0', soft: '#FFE4F1', inkAccent: '#831843' }
       ];
 
-      let activeSessionPalette = SESSION_PALETTES[0];
+      let activeSessionPalette = SESSION_PALETTES[4];
       let lastPaletteIdx = -1;
+      let paletteBag = [];
 
       function applySessionPalette(randomize = true) {
-        let idx = Math.floor(Math.random() * SESSION_PALETTES.length);
-        if (randomize && SESSION_PALETTES.length > 1 && idx === lastPaletteIdx) {
-          idx = (idx + 1 + Math.floor(Math.random() * (SESSION_PALETTES.length - 1))) % SESSION_PALETTES.length;
+        let idx = 0;
+        if (randomize) {
+          if (paletteBag.length === 0) {
+            paletteBag = SESSION_PALETTES.map((_, i) => i);
+            for (let i = paletteBag.length - 1; i > 0; i--) {
+              const j = Math.floor(Math.random() * (i + 1));
+              [paletteBag[i], paletteBag[j]] = [paletteBag[j], paletteBag[i]];
+            }
+            if (paletteBag.length > 1 && paletteBag[paletteBag.length - 1] === lastPaletteIdx) {
+              const tmp = paletteBag[0];
+              paletteBag[0] = paletteBag[paletteBag.length - 1];
+              paletteBag[paletteBag.length - 1] = tmp;
+            }
+          }
+          idx = paletteBag.pop();
         }
         lastPaletteIdx = idx;
         activeSessionPalette = SESSION_PALETTES[idx];
