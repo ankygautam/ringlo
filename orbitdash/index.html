@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#060913" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>Orbit Dash</title>
+  <title>Ringlo</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -379,7 +379,7 @@
         One-Tap Arcade
       </div>
       <h1 class="text-5xl sm:text-6xl font-black tracking-[-0.03em] leading-none text-white drop-shadow-[0_0_28px_rgba(34,211,238,0.38)]">
-        ORBIT <span class="bg-gradient-to-r from-cyan-300 via-sky-400 to-indigo-400 bg-clip-text text-transparent">DASH</span>
+        RING<span class="bg-gradient-to-r from-cyan-300 via-sky-400 to-indigo-400 bg-clip-text text-transparent">LO</span>
       </h1>
       <p class="mt-2.5 text-xs sm:text-sm text-slate-400 font-medium tracking-wide">
         Switch rings • Collect <span class="text-amber-300 font-bold">◆ Diamonds</span> • Beat the world
@@ -595,7 +595,7 @@
             <h2 class="text-xl font-black text-white tracking-tight">Leaderboard</h2>
             <span id="lbModeBadge" class="rounded-full bg-slate-800 border border-slate-600/60 px-2 py-0.5 text-[9px] font-extrabold uppercase tracking-widest text-slate-300">Local</span>
           </div>
-          <p id="lbSubtitle" class="text-xs text-slate-400">Top Orbit Dash players</p>
+          <p id="lbSubtitle" class="text-xs text-slate-400">Top Ringlo players</p>
         </div>
         <div class="flex items-center gap-1.5">
           <button id="refreshLeaderboardBtn" type="button" class="btn-press flex h-9 w-9 items-center justify-center rounded-xl bg-slate-800/80 border border-slate-700/60 text-cyan-300" aria-label="Refresh Leaderboard" title="Refresh">
@@ -652,7 +652,7 @@
         <div id="tutBadge" class="inline-flex items-center gap-1.5 rounded-full bg-cyan-500/15 border border-cyan-400/40 px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-[0.18em] text-cyan-300">
           Step 1
         </div>
-        <h2 id="tutTitle" class="mt-2 text-lg sm:text-xl font-black text-white tracking-tight">Welcome to Orbit Dash!</h2>
+        <h2 id="tutTitle" class="mt-2 text-lg sm:text-xl font-black text-white tracking-tight">Welcome to Ringlo!</h2>
         <p id="tutDesc" class="mt-1 text-xs sm:text-[13px] text-slate-300 leading-relaxed">Two orbits. One mission. Stay alive!</p>
 
         <!-- Real Control Pills -->
@@ -801,7 +801,7 @@
       <div class="flex items-center justify-between mb-3.5">
         <div>
           <h2 class="text-xl font-black text-white tracking-tight">How to Play</h2>
-          <p class="text-xs text-slate-400">Master Orbit Dash in 4 steps</p>
+          <p class="text-xs text-slate-400">Master Ringlo in 4 steps</p>
         </div>
         <button id="skipTutorialBtn" type="button" class="hidden btn-press rounded-xl border border-slate-700/70 bg-slate-800/80 px-3 py-1.5 text-[10px] font-extrabold uppercase tracking-widest text-slate-300 hover:text-white">
           Skip
@@ -2951,7 +2951,7 @@
           ring = 1;
           currentR = outerR;
           tutBadge.textContent = 'Step 1 • Understand Orbits';
-          tutTitle.textContent = 'Welcome to Orbit Dash!';
+          tutTitle.textContent = 'Welcome to Ringlo!';
           tutDesc.textContent = 'Two orbits. One mission. Stay alive!';
           setTutStatus('Watch your orb move along the outer ring.', 'cyan');
           tutNextBtn.textContent = 'Next';

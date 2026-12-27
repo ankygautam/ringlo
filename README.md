@@ -4,7 +4,7 @@ A minimalistic one-page game hub structured so new games can be dropped in easil
 
 - **Current GitHub Pages Hub:** https://ankygautam.github.io/orditdash/
 - **Custom Domain Target:** https://3xample.ca/
-- **Orbit Dash:** `./orbitdash/` (`https://3xample.ca/orbitdash/` once connected)
+- **Ringlo:** `./orbitdash/` (`https://3xample.ca/orbitdash/` once connected)
 
 ## Add a New Game
 
@@ -40,7 +40,7 @@ All links use relative paths (`./orbitdash/`, `../`), so the site works cleanly 
 2. In GitHub → **Settings → Pages → Custom domain**, enter `3xample.ca`, click **Save**, and enable **Enforce HTTPS**.
    *(Or add a `CNAME` file containing `3xample.ca` to the repo root once DNS is configured.)*
 
-## Orbit Dash Controls
+## Ringlo Controls
 
 - **Tap / Click** anywhere or press **Space / Arrow Up / Arrow Down** to switch between inner and outer rings.
 - Dodging hazards closely triggers **Near-Miss** bonuses and combo multipliers.
