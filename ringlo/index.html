@@ -1800,6 +1800,7 @@
         goBest.textContent = save.highScore;
         goShards.textContent = `+${runShards}`;
         goNameInput.value = save.playerName || '';
+        updateNameSaveButtons();
         goNewRecordBadge.classList.toggle('hidden', !isNewRecord);
 
         // Re-trigger heading animation
@@ -2723,11 +2724,29 @@
       let fbState = null;
       let fbLoadPromise = null;
 
+      let nameCheckBusy = false;
+
+      function updateNameSaveButtons() {
+        const saved = sanitizeName(save.playerName);
+        if (saveNameBtn && playerNameInput) {
+          const typedTitle = sanitizeName(playerNameInput.value);
+          const isUnchangedTitle = Boolean(saved && typedTitle === saved);
+          saveNameBtn.classList.toggle('hidden', isUnchangedTitle);
+          if (!nameCheckBusy) saveNameBtn.textContent = 'Save';
+        }
+        if (goSaveScoreBtn && goNameInput) {
+          const typedGo = sanitizeName(goNameInput.value);
+          const isUnchangedGo = Boolean(saved && typedGo === saved);
+          goSaveScoreBtn.classList.toggle('hidden', isUnchangedGo);
+        }
+      }
+
       function syncPlayerInputs() {
         if (playerNameInput) playerNameInput.value = save.playerName || '';
         if (goNameInput) goNameInput.value = save.playerName || '';
         if (lbMyName) lbMyName.textContent = save.playerName || 'Unnamed Player';
         if (lbMyBest) lbMyBest.textContent = String(save.highScore || 0);
+        updateNameSaveButtons();
       }
 
       function savePlayerName(raw) {
@@ -3759,8 +3778,6 @@
         }
       });
 
-      let nameCheckBusy = false;
-
       async function handleSaveTitleName(autoStart = false) {
         if (nameCheckBusy) return false;
         const typed = sanitizeName(playerNameInput.value);
@@ -3776,14 +3793,15 @@
         nameCheckBusy = false;
 
         if (!res.ok) {
-          saveNameBtn.textContent = 'Save';
+          saveNameBtn.textContent = prevBtnText === '...' ? 'Save' : prevBtnText;
+          updateNameSaveButtons();
           showNameError(res.message || 'Username already exists');
           return false;
         }
 
-        saveNameBtn.textContent = 'Saved!';
+        saveNameBtn.textContent = 'Save';
+        updateNameSaveButtons();
         if (save.highScore > 0) submitScoreToLeaderboard(save.highScore);
-        setTimeout(() => { saveNameBtn.textContent = prevBtnText === '...' ? 'Save' : 'Save'; }, 1200);
         playerNameInput.blur();
         if (autoStart) startGame();
         return true;
@@ -3791,6 +3809,7 @@
       saveNameBtn.onclick = () => handleSaveTitleName(false);
       playerNameInput.addEventListener('input', () => {
         if (sanitizeName(playerNameInput.value)) clearNameRequiredError();
+        updateNameSaveButtons();
       });
       playerNameInput.addEventListener('keydown', (e) => {
         if (e.key === 'Enter') handleSaveTitleName(false);
@@ -3813,6 +3832,7 @@
           goNameInput.focus();
           return;
         }
+        updateNameSaveButtons();
         goSubmitStatus.textContent = 'Saving...';
         const res = await submitScoreToLeaderboard(save.highScore);
         goSubmitStatus.textContent = res.message;
@@ -3820,6 +3840,9 @@
         goNameInput.blur();
       }
       goSaveScoreBtn.onclick = handleSaveGoName;
+      goNameInput.addEventListener('input', () => {
+        updateNameSaveButtons();
+      });
       goNameInput.addEventListener('keydown', (e) => {
         if (e.key === 'Enter') handleSaveGoName();
       });
