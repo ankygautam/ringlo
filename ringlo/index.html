@@ -483,12 +483,12 @@
       <div id="topInteractiveSection" class="glass overflow-hidden rounded-2xl p-0 flex items-stretch">
         <div class="flex-1 min-w-0 px-3.5 py-2.5 text-left flex flex-col justify-center">
           <div class="inline-flex items-center gap-1.5 text-[10px] font-black uppercase tracking-[0.16em] text-[#23201E]">
-            <span class="h-2 w-2 rounded-full bg-[#5CE667] border border-[#23201E] shrink-0"></span>
+            <span class="h-2 w-2 rounded-full bg-[var(--mac-green)] border border-[#23201E] shrink-0"></span>
             Interactive Play
           </div>
           <div class="text-[11px] font-bold text-[#6E675E] leading-tight mt-0.5 truncate">Learn by playing first</div>
         </div>
-        <button id="menuHowToBtn" type="button" class="btn-press shrink-0 flex items-center gap-1.5 bg-[#23201E] text-[#FAF5EB] hover:bg-[#5CE667] hover:text-[#23201E] border-l-[2.5px] border-[#23201E] px-4 text-[11px] font-black uppercase tracking-[0.14em] transition-colors">
+        <button id="menuHowToBtn" type="button" class="btn-press shrink-0 flex items-center gap-1.5 bg-[#23201E] text-[#FAF5EB] hover:bg-[var(--mac-green)] hover:text-[#23201E] border-l-[2.5px] border-[#23201E] px-4 text-[11px] font-black uppercase tracking-[0.14em] transition-colors">
           Try
           <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="2.8" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/>
@@ -734,89 +734,92 @@
     </div>
   </div>
 
-  <!-- Interactive Playable Tutorial Overlay (zero overlap with orbit rings!) -->
+  <!-- Interactive Playable Tutorial Overlay (Exact Spec: Retro Mac OS 1.0, Unobstructed Rings) -->
   <div id="tutorialOverlay" class="pointer-events-none fixed inset-0 z-30 hidden flex-col justify-between menu-pad">
-    <!-- Top Area: Progress Bar + Short Callout in Vacant Space ABOVE the Rings -->
-    <div class="flex flex-col items-center gap-3 w-full">
-      <div class="pointer-events-auto flex w-full max-w-md items-center justify-between gap-2">
-        <div class="glass flex items-center gap-2 rounded-xl px-3 py-1.5">
-          <span class="h-2 w-2 rounded-full bg-[#5CE667] border border-[#23201E]"></span>
-          <span id="tutStepLabel" class="text-[11px] font-black uppercase tracking-[0.14em] text-[#23201E] tabular-nums">1 / 6</span>
-          <div id="tutDots" class="flex items-center gap-1 ml-0.5"></div>
+    <!-- Top HUD Chrome: Gem pill (left), Score + COMBO xN (center), SKIP pill (right) -->
+    <div class="flex flex-col items-center gap-2.5 w-full">
+      <div class="pointer-events-auto flex w-full max-w-md items-start justify-between gap-2">
+        <!-- Top-left: Gem counter pill -->
+        <div id="tutGemPill" class="glass flex h-10 items-center gap-1.5 rounded-full px-3.5 text-sm font-black tabular-nums">
+          <svg class="h-4 w-4 fill-amber-400" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M12 2L4.5 12 12 22l7.5-10L12 2z"/>
+          </svg>
+          <span id="tutGemCount">0</span>
         </div>
 
-        <div class="flex items-center gap-1.5">
-          <button id="tutRestartBtn" type="button" class="btn-press glass flex h-8 items-center justify-center rounded-xl px-2.5 text-[10px] font-black uppercase tracking-wider text-[#23201E]" aria-label="Restart Tutorial" title="Restart">
-            Restart
-          </button>
-          <button id="tutSkipBtn" type="button" class="btn-press flex h-8 items-center justify-center rounded-xl border-[2.5px] border-[#23201E] px-3 text-[10px] font-black uppercase tracking-wider text-[#23201E] bg-[#5CE667] shadow-[3px_3px_0_#23201E]">
-            Skip
-          </button>
+        <!-- Top-center: Bold score counter + dynamic COMBO xN badge -->
+        <div class="flex flex-col items-center">
+          <div id="tutScoreDisplay" class="text-4xl sm:text-5xl font-black leading-none tracking-tight text-[#23201E] tabular-nums">0</div>
+          <div id="tutComboBadge" class="mt-1 rounded-full border-2 border-[#23201E] bg-[#23201E] px-2.5 py-0.5 text-[10px] font-black uppercase tracking-[0.16em] text-[#FAF5EB] opacity-0 scale-90 transition-all duration-150">
+            COMBO x1
+          </div>
         </div>
+
+        <!-- Top-right: SKIP pill button -->
+        <button id="tutSkipBtn" type="button" class="btn-press flex h-10 items-center justify-center rounded-full border-[2.5px] border-[#23201E] bg-[#FAF5EB] px-4 text-[11px] font-black uppercase tracking-[0.14em] text-[#23201E] shadow-[3px_3px_0_#23201E]">
+          Skip
+        </button>
       </div>
 
-      <!-- Airy Callout Text in Vacant Area ABOVE Orbit Rings (no heavy box!) -->
-      <div id="tutCard" class="w-full max-w-sm text-center px-2 pt-1">
-        <div id="tutBadge" class="inline-flex items-center gap-1.5 rounded-full bg-[#5CE667] border-2 border-[#23201E] px-2.5 py-0.5 text-[10px] font-black uppercase tracking-[0.16em] text-[#23201E] shadow-[2px_2px_0_#23201E]">
-          Stage 1
-        </div>
-        <h2 id="tutTitle" class="mt-2 text-2xl sm:text-3xl font-black text-[#23201E] tracking-tight leading-none">Two Orbits</h2>
-        <p id="tutDesc" class="mt-1 text-xs sm:text-sm font-bold text-[#5A534B] leading-snug">One mission. Stay alive!</p>
-
-        <!-- Compact Real Control Pills -->
-        <div id="tutControls" class="mt-2 hidden items-center justify-center gap-1.5 text-[10px] font-black">
-          <span id="tutCtrlTap" class="rounded-md bg-[#FAF5EB] border-2 border-[#23201E] px-2 py-0.5 text-[#23201E]">Tap</span>
-          <span id="tutCtrlSpace" class="rounded-md bg-[#FAF5EB] border-2 border-[#23201E] px-2 py-0.5 text-[#23201E]">Space</span>
-          <span id="tutCtrlArrows" class="rounded-md bg-[#FAF5EB] border-2 border-[#23201E] px-2 py-0.5 text-[#23201E]">↑ / ↓</span>
-        </div>
-
-        <!-- Stage 5 Practice Mini Bar -->
-        <div id="tutScoreSummary" class="mt-2 mx-auto hidden max-w-[240px]">
-          <div class="flex items-center justify-between text-[10px] font-black uppercase tracking-wider text-[#23201E] mb-1">
-            <span>Practice</span>
-            <span id="tutPracticeCount" class="tabular-nums">0 / 4</span>
-          </div>
-          <div class="h-2.5 w-full overflow-hidden rounded-full bg-[#F1EBD9] border-2 border-[#23201E]">
-            <div id="tutPracticeBar" class="h-full w-0 bg-[#5CE667] transition-all duration-200"></div>
-          </div>
-        </div>
-
-        <!-- Live One-Line Feedback -->
-        <div id="tutStatus" class="mt-1.5 min-h-[16px] text-[11px] font-black tracking-wide text-[#23201E]"></div>
+      <!-- Small TUTORIAL pill tag right ABOVE the orbit rings -->
+      <div id="tutTopTag" class="inline-flex items-center gap-1.5 rounded-full border-2 border-[#23201E] px-3 py-0.5 text-[10px] font-black uppercase tracking-[0.2em] text-[#23201E] shadow-[2px_2px_0_#23201E]" style="background: var(--mac-green);">
+        <span class="h-1.5 w-1.5 rounded-full bg-[#23201E]"></span>
+        <span id="tutStepLabel">Tutorial • 1/5</span>
       </div>
     </div>
 
-    <!-- Bottom Vacant Area: Slim Single Action Bar (NEVER covers orbit rings!) -->
-    <div class="pointer-events-auto mx-auto w-full max-w-xs pb-1">
-      <div id="tutNavBar" class="flex items-center justify-center gap-2">
-        <button id="tutPrevBtn" type="button" class="hidden btn-press glass rounded-xl px-3.5 py-2.5 text-[11px] font-black uppercase tracking-wider text-[#23201E]">
-          Prev
+    <!-- Center remains 100% open and unobstructed for the dual-orbit rings! -->
+
+    <!-- Bottom Area: Minimal Prompt (Steps 1–5) or Completion Panel (Step 6) + Bottom-left Pause -->
+    <div class="pointer-events-auto relative mx-auto w-full max-w-sm pb-1">
+      <!-- Steps 1–5 Minimal Prompt Anchored Below Rings -->
+      <div id="tutCard" class="flex items-end gap-2.5 w-full">
+        <!-- Bottom-left: Small square Pause (||) button -->
+        <button id="tutPauseBtn" type="button" aria-label="Pause Tutorial" title="Pause"
+          class="btn-press shrink-0 flex h-11 w-11 items-center justify-center rounded-xl border-[2.5px] border-[#23201E] bg-[#FAF5EB] text-[#23201E] shadow-[3px_3px_0_#23201E]">
+          <svg id="tutPauseIcon" class="h-4 w-4" fill="currentColor" viewBox="0 0 24 24">
+            <rect x="6" y="4" width="4" height="16" rx="1"/>
+            <rect x="14" y="4" width="4" height="16" rx="1"/>
+          </svg>
+          <svg id="tutPlayIcon" class="hidden h-4 w-4" fill="currentColor" viewBox="0 0 24 24">
+            <path d="M8 5v14l11-7z"/>
+          </svg>
         </button>
-        <button id="tutRetryStepBtn" type="button" class="hidden btn-press glass flex-1 rounded-xl py-2.5 text-[11px] font-black uppercase tracking-wider text-[#23201E]">
-          Retry
-        </button>
-        <button id="tutNextBtn" type="button" class="hidden btn-press btn-primary flex-1 rounded-xl py-2.5 text-xs font-black uppercase tracking-[0.18em]">
-          Next
-        </button>
+
+        <!-- Minimal Prompt + Counter -->
+        <div class="flex-1 min-w-0 glass rounded-2xl px-3.5 py-2.5 text-center">
+          <div class="flex items-center justify-center gap-2">
+            <span id="tutTitle" class="text-xs sm:text-sm font-black uppercase tracking-[0.08em] text-[#23201E] leading-tight">TAP TO SWITCH ORBIT</span>
+            <span id="tutCounter" class="shrink-0 rounded-full border-2 border-[#23201E] px-2 py-0.5 text-[10px] font-black tabular-nums text-[#23201E]" style="background: var(--mac-green);">0/2</span>
+          </div>
+          <div id="tutDesc" class="mt-0.5 text-[11px] font-bold text-[#5A534B] leading-snug">Jump between the inner and outer rings</div>
+          <div id="tutStatus" class="min-h-[14px] text-[10px] font-black tracking-wide text-[#23201E] mt-0.5"></div>
+        </div>
       </div>
 
-      <!-- Step 6: Completion Card (shown only after tutorial is complete) -->
-      <div id="tutCompleteCard" class="hidden glass-modal modal-enter rounded-2xl p-5 text-center">
-        <div class="record-pulse mx-auto mb-2 inline-flex items-center gap-1.5 rounded-full bg-[#5CE667] border-2 border-[#23201E] px-3 py-0.5 text-[10px] font-black uppercase tracking-[0.18em] text-[#23201E]">
-          Tutorial Complete
-        </div>
-        <h2 class="text-2xl font-black text-[#23201E] tracking-tight uppercase">You're Ready!</h2>
-        <p class="mt-1 text-xs font-semibold text-[#5A534B]">Collect <span class="font-black text-[#23201E]">◆ Diamonds</span> (10 = Break Obstacles) and climb the global leaderboard.</p>
+      <!-- Completion State (YOU'RE READY!) Panel at the Bottom -->
+      <div id="tutCompleteCard" class="hidden glass-modal modal-enter rounded-2xl p-4 text-center">
+        <h2 class="text-xl sm:text-2xl font-black uppercase tracking-[0.04em] text-[#23201E] leading-none">You're Ready!</h2>
+        <p class="mt-1 text-xs font-bold text-[#5A534B]">Choose how to play</p>
 
-        <button id="tutPlayFullBtn" type="button" class="btn-press btn-primary mt-4 w-full rounded-xl py-3.5 text-sm font-black uppercase tracking-[0.18em]">
-          Play Full Game
-        </button>
-
-        <div class="mt-2.5 grid grid-cols-2 gap-2">
-          <button id="tutMenuBtn" type="button" class="btn-press glass rounded-xl py-2.5 text-[11px] font-black uppercase tracking-wider text-[#23201E]">
-            Main Menu
+        <!-- Primary Mode Cards -->
+        <div class="mt-3 grid grid-cols-2 gap-2.5">
+          <button id="tutEndlessBtn" type="button" class="btn-press flex flex-col items-center justify-center rounded-xl border-[2.5px] border-[#23201E] py-3 px-2 text-[#23201E] shadow-[4px_4px_0_#23201E]" style="background: var(--mac-green);">
+            <span class="text-sm font-black uppercase tracking-[0.12em]">Endless</span>
+            <span class="text-[10px] font-bold opacity-80">Classic high score</span>
           </button>
-          <button id="tutReplayTutBtn" type="button" class="btn-press glass rounded-xl py-2.5 text-[11px] font-black uppercase tracking-wider text-[#23201E]">
+          <button id="tutLevelsBtn" type="button" class="btn-press flex flex-col items-center justify-center rounded-xl border-[2.5px] border-[#23201E] bg-[#23201E] py-3 px-2 text-[#FAF5EB] shadow-[4px_4px_0_#23201E]">
+            <span class="text-sm font-black uppercase tracking-[0.12em]">Levels</span>
+            <span class="text-[10px] font-bold opacity-80">Ramp every 20 pts</span>
+          </button>
+        </div>
+
+        <!-- Secondary Pill Buttons -->
+        <div class="mt-3 flex items-center justify-center gap-2">
+          <button id="tutMenuBtn" type="button" class="btn-press flex-1 rounded-full border-[2.5px] border-[#23201E] bg-[#FAF5EB] py-2 text-[11px] font-black uppercase tracking-[0.14em] text-[#23201E] shadow-[2px_2px_0_#23201E]">
+            Menu
+          </button>
+          <button id="tutReplayTutBtn" type="button" class="btn-press flex-1 rounded-full border-[2.5px] border-[#23201E] bg-[#FAF5EB] py-2 text-[11px] font-black uppercase tracking-[0.14em] text-[#23201E] shadow-[2px_2px_0_#23201E]">
             Replay
           </button>
         </div>
@@ -1286,7 +1289,37 @@
       }
 
       // =========================================================================
-      // RETRO MACINTOSH PALETTE ESCALATION (High-contrast cream + charcoal + green)
+      // DYNAMIC RANDOMIZED RETRO MAC OS 1.0 SESSION PALETTES
+      // Shifts accent color every new session while preserving Cream + Charcoal
+      // =========================================================================
+      const SESSION_PALETTES = [
+        { name: 'Mint Green', accent: '#5CE667', soft: '#DCFCE0', inkAccent: '#14532D' },
+        { name: 'Mac Sky',    accent: '#56CCF2', soft: '#DCF4FC', inkAccent: '#0C4A6E' },
+        { name: 'Coral',      accent: '#FF7A7A', soft: '#FFE2E2', inkAccent: '#7F1D1D' },
+        { name: 'Lemon',      accent: '#FFD84D', soft: '#FFF5CC', inkAccent: '#713F12' },
+        { name: 'Lavender',   accent: '#B794F4', soft: '#EEE6FC', inkAccent: '#4C1D95' },
+        { name: 'Aqua Mint',  accent: '#4CE6B8', soft: '#DBF9EF', inkAccent: '#115E59' }
+      ];
+
+      let activeSessionPalette = SESSION_PALETTES[0];
+      let lastPaletteIdx = -1;
+
+      function applySessionPalette(randomize = true) {
+        let idx = Math.floor(Math.random() * SESSION_PALETTES.length);
+        if (randomize && SESSION_PALETTES.length > 1 && idx === lastPaletteIdx) {
+          idx = (idx + 1 + Math.floor(Math.random() * (SESSION_PALETTES.length - 1))) % SESSION_PALETTES.length;
+        }
+        lastPaletteIdx = idx;
+        activeSessionPalette = SESSION_PALETTES[idx];
+        const rootStyle = document.documentElement.style;
+        rootStyle.setProperty('--mac-green', activeSessionPalette.accent);
+        rootStyle.setProperty('--mac-green-soft', activeSessionPalette.soft);
+        const themeMeta = document.querySelector('meta[name="theme-color"]');
+        if (themeMeta) themeMeta.setAttribute('content', activeSessionPalette.accent);
+      }
+
+      // =========================================================================
+      // RETRO MACINTOSH PALETTE ESCALATION (Every 20 points)
       // =========================================================================
       const PALETTES = [
         { name: 'Ink', primary: '#23201E', ring: 'rgba(35, 32, 30, 0.28)', glow: 'rgba(35, 32, 30, 0.12)', bg: '#FAF5EB' },
@@ -1383,30 +1416,26 @@
       const settingsFsStatus = document.getElementById('settingsFsStatus');
       const settingsHowToBtn = document.getElementById('settingsHowToBtn');
       const tutorialOverlay = document.getElementById('tutorialOverlay');
+      const tutGemCount = document.getElementById('tutGemCount');
+      const tutScoreDisplay = document.getElementById('tutScoreDisplay');
+      const tutComboBadge = document.getElementById('tutComboBadge');
       const tutStepLabel = document.getElementById('tutStepLabel');
-      const tutDots = document.getElementById('tutDots');
-      const tutRestartBtn = document.getElementById('tutRestartBtn');
+      const tutTopTag = document.getElementById('tutTopTag');
       const tutSkipBtn = document.getElementById('tutSkipBtn');
+      const tutPauseBtn = document.getElementById('tutPauseBtn');
+      const tutPauseIcon = document.getElementById('tutPauseIcon');
+      const tutPlayIcon = document.getElementById('tutPlayIcon');
       const tutCard = document.getElementById('tutCard');
-      const tutNavBar = document.getElementById('tutNavBar');
       const tutCompleteCard = document.getElementById('tutCompleteCard');
-      const tutBadge = document.getElementById('tutBadge');
       const tutTitle = document.getElementById('tutTitle');
+      const tutCounter = document.getElementById('tutCounter');
       const tutDesc = document.getElementById('tutDesc');
-      const tutControls = document.getElementById('tutControls');
-      const tutCtrlTap = document.getElementById('tutCtrlTap');
-      const tutCtrlSpace = document.getElementById('tutCtrlSpace');
-      const tutCtrlArrows = document.getElementById('tutCtrlArrows');
-      const tutScoreSummary = document.getElementById('tutScoreSummary');
-      const tutPracticeCount = document.getElementById('tutPracticeCount');
-      const tutPracticeBar = document.getElementById('tutPracticeBar');
       const tutStatus = document.getElementById('tutStatus');
-      const tutPrevBtn = document.getElementById('tutPrevBtn');
-      const tutRetryStepBtn = document.getElementById('tutRetryStepBtn');
-      const tutNextBtn = document.getElementById('tutNextBtn');
-      const tutPlayFullBtn = document.getElementById('tutPlayFullBtn');
+      const tutEndlessBtn = document.getElementById('tutEndlessBtn');
+      const tutLevelsBtn = document.getElementById('tutLevelsBtn');
       const tutMenuBtn = document.getElementById('tutMenuBtn');
       const tutReplayTutBtn = document.getElementById('tutReplayTutBtn');
+      let gameMode = 'endless'; // 'endless' | 'levels'
 
       // =========================================================================
       // CANVAS LAYOUT & STATE
@@ -1587,7 +1616,7 @@
       function showToast(text, accent = 'ink') {
         if (!comboToast) return;
         const isGreen = accent === 'gold' || accent === 'emerald';
-        comboToast.className = `pointer-events-none fixed left-1/2 top-28 sm:top-32 z-20 rounded-full border-[2.5px] border-[#23201E] px-4 py-1 text-xs font-black uppercase tracking-[0.16em] whitespace-nowrap shadow-[3px_3px_0_#23201E] ${isGreen ? 'bg-[#5CE667] text-[#23201E]' : 'bg-[#23201E] text-[#FAF5EB]'}`;
+        comboToast.className = `pointer-events-none fixed left-1/2 top-28 sm:top-32 z-20 rounded-full border-[2.5px] border-[#23201E] px-4 py-1 text-xs font-black uppercase tracking-[0.16em] whitespace-nowrap shadow-[3px_3px_0_#23201E] ${isGreen ? 'bg-[var(--mac-green)] text-[#23201E]' : 'bg-[#23201E] text-[#FAF5EB]'}`;
         comboToast.textContent = text;
         void comboToast.offsetWidth;
         comboToast.classList.add('toast-active');
@@ -1764,6 +1793,7 @@
           return;
         }
         state = 'playing';
+        applySessionPalette(true);
         score = 0;
         lastRenderedScore = -1;
         lastTier = 0;
@@ -2298,10 +2328,11 @@
       // =========================================================================
       function draw() {
         const pal = getActivePalette();
-        // Crisp retro Macintosh cream canvas backdrop
+        // Crisp retro Macintosh cream canvas backdrop (shifts subtly on Break Mode)
+        const accent = activeSessionPalette.accent;
         const isBreak = breakTimer > 0;
         const activeColor = isBreak ? '#23201E' : pal.primary;
-        const bgColor = isBreak ? '#DCFCE0' : pal.bg;
+        const bgColor = isBreak ? activeSessionPalette.soft : pal.bg;
 
         ctx.fillStyle = bgColor;
         ctx.fillRect(0, 0, width, height);
@@ -2339,7 +2370,7 @@
         const meterR = innerR * 0.48;
         ctx.beginPath();
         ctx.arc(cx, cy, meterR, 0, Math.PI * 2);
-        ctx.fillStyle = isBreak ? '#5CE667' : '#F1EBD9';
+        ctx.fillStyle = isBreak ? accent : '#F1EBD9';
         ctx.fill();
         ctx.strokeStyle = '#23201E';
         ctx.lineWidth = 2.5;
@@ -2349,7 +2380,7 @@
         if (progress > 0) {
           ctx.beginPath();
           ctx.arc(cx, cy, meterR - 5, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * progress);
-          ctx.strokeStyle = isBreak ? '#23201E' : '#5CE667';
+          ctx.strokeStyle = isBreak ? '#23201E' : accent;
           ctx.lineWidth = 5;
           ctx.lineCap = 'round';
           ctx.stroke();
@@ -2414,7 +2445,7 @@
           ctx.translate(sx, sy);
           ctx.scale(scale, scale);
           ctx.rotate(Math.PI / 4);
-          ctx.fillStyle = '#5CE667';
+          ctx.fillStyle = accent;
           ctx.strokeStyle = '#23201E';
           ctx.lineWidth = 2.6;
           ctx.fillRect(-6.5, -6.5, 13, 13);
@@ -2494,7 +2525,7 @@
           const a = Math.max(0, p.life / p.maxLife);
           ctx.globalAlpha = a;
           const sz = Math.max(2, p.r * 1.6 * a);
-          ctx.fillStyle = (p.color === '#fbbf24' || p.color === '#fde047') ? '#5CE667' : '#23201E';
+          ctx.fillStyle = (p.color === '#fbbf24' || p.color === '#fde047' || p.color === accent) ? accent : '#23201E';
           ctx.strokeStyle = '#23201E';
           ctx.lineWidth = 1;
           ctx.fillRect(p.x - sz / 2, p.y - sz / 2, sz, sz);
@@ -2521,8 +2552,10 @@
         ctx.restore();
 
         if (flashAlpha > 0) {
-          ctx.fillStyle = `rgba(92, 230, 103, ${Math.min(0.42, flashAlpha)})`;
+          ctx.fillStyle = activeSessionPalette.soft;
+          ctx.globalAlpha = Math.min(0.45, flashAlpha);
           ctx.fillRect(0, 0, width, height);
+          ctx.globalAlpha = 1;
         }
       }
 
@@ -2555,7 +2588,7 @@
           ctx.stroke();
           ctx.globalAlpha = 1;
         } else if (style === 'rainbow') {
-          const retroCols = ['#23201E', '#5CE667', '#23201E', '#FAF5EB'];
+          const retroCols = ['#23201E', activeSessionPalette.accent, '#23201E', '#FAF5EB'];
           for (let i = 1; i < trail.length; i++) {
             const p0 = trail[i - 1];
             const p1 = trail[i];
@@ -2605,20 +2638,20 @@
           ctx.rotate(angle * 2);
           ctx.fillStyle = '#23201E';
           ctx.fillRect(-orbR, -orbR, orbR * 2, orbR * 2);
-          ctx.fillStyle = '#5CE667';
+          ctx.fillStyle = activeSessionPalette.accent;
           ctx.fillRect(-orbR * 0.45, -orbR * 0.45, orbR * 0.9, orbR * 0.9);
         } else if (skin === 'void') {
           ctx.beginPath();
           ctx.arc(0, 0, orbR + 1, 0, Math.PI * 2);
           ctx.fillStyle = '#23201E';
           ctx.fill();
-          ctx.strokeStyle = '#5CE667';
+          ctx.strokeStyle = activeSessionPalette.accent;
           ctx.lineWidth = 3;
           ctx.stroke();
         } else if (skin === 'solar') {
           ctx.beginPath();
           ctx.arc(0, 0, orbR + 2, 0, Math.PI * 2);
-          ctx.fillStyle = '#5CE667';
+          ctx.fillStyle = activeSessionPalette.accent;
           ctx.fill();
           ctx.strokeStyle = '#23201E';
           ctx.lineWidth = 3;
@@ -2650,13 +2683,13 @@
           const equipped = save.equippedOrb === item.id;
           const row = document.createElement('button');
           row.type = 'button';
-          row.className = `btn-press flex items-center justify-between rounded-xl p-3 border-[2.5px] border-[#23201E] text-left shadow-[3px_3px_0_#23201E] ${equipped ? 'bg-[#5CE667]' : 'bg-[#FAF5EB]'}`;
+          row.className = `btn-press flex items-center justify-between rounded-xl p-3 border-[2.5px] border-[#23201E] text-left shadow-[3px_3px_0_#23201E] ${equipped ? 'bg-[var(--mac-green)]' : 'bg-[#FAF5EB]'}`;
           row.innerHTML = `
             <div>
               <div class="text-sm font-extrabold text-[#23201E]">${item.name}</div>
               <div class="text-[11px] font-medium text-[#5A534B]">${item.desc}</div>
             </div>
-            <div class="rounded-lg px-3 py-1.5 text-xs font-black border-2 border-[#23201E] ${equipped ? 'bg-[#23201E] text-[#FAF5EB]' : owned ? 'bg-[#F1EBD9] text-[#23201E]' : 'bg-[#5CE667] text-[#23201E]'}">
+            <div class="rounded-lg px-3 py-1.5 text-xs font-black border-2 border-[#23201E] ${equipped ? 'bg-[#23201E] text-[#FAF5EB]' : owned ? 'bg-[#F1EBD9] text-[#23201E]' : 'bg-[var(--mac-green)] text-[#23201E]'}">
               ${equipped ? 'ON' : owned ? 'EQUIP' : `◆ ${item.cost}`}
             </div>
           `;
@@ -2685,13 +2718,13 @@
           const equipped = save.equippedTrail === item.id;
           const row = document.createElement('button');
           row.type = 'button';
-          row.className = `btn-press flex items-center justify-between rounded-xl p-3 border-[2.5px] border-[#23201E] text-left shadow-[3px_3px_0_#23201E] ${equipped ? 'bg-[#5CE667]' : 'bg-[#FAF5EB]'}`;
+          row.className = `btn-press flex items-center justify-between rounded-xl p-3 border-[2.5px] border-[#23201E] text-left shadow-[3px_3px_0_#23201E] ${equipped ? 'bg-[var(--mac-green)]' : 'bg-[#FAF5EB]'}`;
           row.innerHTML = `
             <div>
               <div class="text-sm font-extrabold text-[#23201E]">${item.name}</div>
               <div class="text-[11px] font-medium text-[#5A534B]">${item.desc}</div>
             </div>
-            <div class="rounded-lg px-3 py-1.5 text-xs font-black border-2 border-[#23201E] ${equipped ? 'bg-[#23201E] text-[#FAF5EB]' : owned ? 'bg-[#F1EBD9] text-[#23201E]' : 'bg-[#5CE667] text-[#23201E]'}">
+            <div class="rounded-lg px-3 py-1.5 text-xs font-black border-2 border-[#23201E] ${equipped ? 'bg-[#23201E] text-[#FAF5EB]' : owned ? 'bg-[#F1EBD9] text-[#23201E]' : 'bg-[var(--mac-green)] text-[#23201E]'}">
               ${equipped ? 'ON' : owned ? 'EQUIP' : `◆ ${item.cost}`}
             </div>
           `;
@@ -2725,11 +2758,11 @@
           card.innerHTML = `
             <div class="flex items-center justify-between gap-2 mb-2">
               <div class="text-xs font-extrabold text-[#23201E]">${m.label}</div>
-              <div class="text-[11px] font-black text-[#23201E] shrink-0 rounded-full border-2 border-[#23201E] bg-[#5CE667] px-2 py-0.5">+◆${m.reward}</div>
+              <div class="text-[11px] font-black text-[#23201E] shrink-0 rounded-full border-2 border-[#23201E] bg-[var(--mac-green)] px-2 py-0.5">+◆${m.reward}</div>
             </div>
             <div class="flex items-center gap-2">
               <div class="h-2.5 flex-1 rounded-full bg-[#F1EBD9] border-2 border-[#23201E] overflow-hidden">
-                <div class="h-full ${done ? 'bg-[#5CE667]' : 'bg-[#23201E]'}" style="width:${pct}%"></div>
+                <div class="h-full ${done ? 'bg-[var(--mac-green)]' : 'bg-[#23201E]'}" style="width:${pct}%"></div>
               </div>
               <span class="text-[10px] font-extrabold text-[#23201E] tabular-nums">${m.progress}/${m.target}</span>
             </div>
@@ -2878,7 +2911,7 @@
         leaderboardList.innerHTML = '';
         lbModeBadge.textContent = mode === 'global' ? 'Global' : 'Local';
         lbModeBadge.className = mode === 'global'
-          ? 'rounded-full bg-[#5CE667] border-2 border-[#23201E] px-2 py-0.5 text-[9px] font-black uppercase tracking-widest text-[#23201E]'
+          ? 'rounded-full bg-[var(--mac-green)] border-2 border-[#23201E] px-2 py-0.5 text-[9px] font-black uppercase tracking-widest text-[#23201E]'
           : 'rounded-full bg-[#F1EBD9] border-2 border-[#23201E] px-2 py-0.5 text-[9px] font-black uppercase tracking-widest text-[#23201E]';
         lbSubtitle.textContent = mode === 'global'
           ? 'Live scores across all players'
@@ -2905,7 +2938,7 @@
           const isMe = entry.id === save.playerId;
           const row = document.createElement('div');
           row.className = isMe
-            ? 'flex items-center gap-3 rounded-xl bg-[#5CE667] border-[2.5px] border-[#23201E] px-3 py-2.5 shadow-[3px_3px_0_#23201E]'
+            ? 'flex items-center gap-3 rounded-xl bg-[var(--mac-green)] border-[2.5px] border-[#23201E] px-3 py-2.5 shadow-[3px_3px_0_#23201E]'
             : 'flex items-center gap-3 rounded-xl bg-[#FAF5EB] border-2 border-[#23201E] px-3 py-2.5';
 
           const rank = document.createElement('div');
@@ -2987,217 +3020,202 @@
       // Diamonds, daily missions, Game Over, and Firebase leaderboard!
       // =========================================================================
       const TUT_STATES = {
-        INTRO: 'INTRO',
-        LEARN_ORBITS: 'LEARN_ORBITS',
         SWITCH_ORBITS: 'SWITCH_ORBITS',
-        COLLECT_DIAMOND: 'COLLECT_DIAMOND',
-        AVOID_OBSTACLE: 'AVOID_OBSTACLE',
-        PRACTICE: 'PRACTICE',
+        COLLECT_GEMS: 'COLLECT_GEMS',
+        DODGE_SPIKES: 'DODGE_SPIKES',
+        SPARK_TIMING: 'SPARK_TIMING',
+        COMBO_REWARD: 'COMBO_REWARD',
         COMPLETED: 'COMPLETED'
       };
 
       const TUT_SEQUENCE = [
-        TUT_STATES.LEARN_ORBITS,
         TUT_STATES.SWITCH_ORBITS,
-        TUT_STATES.COLLECT_DIAMOND,
-        TUT_STATES.AVOID_OBSTACLE,
-        TUT_STATES.PRACTICE,
+        TUT_STATES.COLLECT_GEMS,
+        TUT_STATES.DODGE_SPIKES,
+        TUT_STATES.SPARK_TIMING,
+        TUT_STATES.COMBO_REWARD,
         TUT_STATES.COMPLETED
       ];
 
-      const TUT_TOTAL_STEPS = TUT_SEQUENCE.length;
       const isTouchDevice = ('ontouchstart' in window) || (navigator.maxTouchPoints > 0);
-      const TUT_CONTROL_LABEL = isTouchDevice ? 'Tap' : 'Space';
+      const TUT_CONTROL_VERB = isTouchDevice ? 'TAP' : 'PRESS SPACE';
 
       const tut = {
-        phase: TUT_STATES.INTRO,
+        phase: TUT_STATES.SWITCH_ORBITS,
         step: 1,
+        paused: false,
         done: false,
-        visitedInner: false,
-        visitedOuter: false,
+        score: 0,
+        gems: 0,
+        combo: 1,
         switchCount: 0,
+        gemsCollected: 0,
+        dodges: 0,
         targetRing: 0,
-        practicePoints: 0,
-        practiceGoal: 4,
-        practiceDiamonds: 0,
-        practiceDodges: 0,
-        practiceSpawnTimer: 0,
-        practiceShardTimer: 0,
+        spark: null, // { angle, ring, radius }
         autoAdvanceTimer: 0,
         hitCooldown: 0,
+        hitStop: 0,
         pulse: 0
       };
 
-      function syncTutControlHints() {
-        if (!tutCtrlTap || !tutCtrlSpace || !tutCtrlArrows) return;
-        if (isTouchDevice) {
-          tutCtrlTap.className = 'rounded-md bg-[#5CE667] border-2 border-[#23201E] px-2.5 py-0.5 text-[#23201E]';
-          tutCtrlSpace.className = 'hidden';
-          tutCtrlArrows.className = 'hidden';
-        } else {
-          tutCtrlTap.textContent = 'Click';
-          tutCtrlTap.className = 'rounded-md bg-[#FAF5EB] border-2 border-[#23201E] px-2 py-0.5 text-[#23201E]';
-          tutCtrlSpace.className = 'rounded-md bg-[#5CE667] border-2 border-[#23201E] px-2.5 py-0.5 text-[#23201E]';
-          tutCtrlArrows.className = 'rounded-md bg-[#FAF5EB] border-2 border-[#23201E] px-2 py-0.5 text-[#23201E]';
-        }
-      }
-
-      function renderTutProgress() {
-        tutStepLabel.textContent = `${tut.step} / ${TUT_TOTAL_STEPS}`;
-        tutDots.innerHTML = '';
-        for (let i = 1; i <= TUT_TOTAL_STEPS; i++) {
-          const dot = document.createElement('span');
-          if (i < tut.step) {
-            dot.className = 'h-2 w-2.5 rounded-full bg-[#5CE667] border border-[#23201E] transition-all duration-200';
-          } else if (i === tut.step) {
-            dot.className = 'h-2 w-4 rounded-full bg-[#23201E] transition-all duration-200';
+      function syncTutHud() {
+        if (tutScoreDisplay) tutScoreDisplay.textContent = String(tut.score);
+        if (tutGemCount) tutGemCount.textContent = String(tut.gems);
+        if (tutComboBadge) {
+          if (tut.combo > 1) {
+            tutComboBadge.textContent = `COMBO x${tut.combo}`;
+            tutComboBadge.classList.remove('opacity-0', 'scale-90');
+            tutComboBadge.classList.add('opacity-100', 'scale-100');
           } else {
-            dot.className = 'h-1.5 w-1.5 rounded-full bg-[#C9C1AF] transition-all duration-200';
+            tutComboBadge.classList.add('opacity-0', 'scale-90');
+            tutComboBadge.classList.remove('opacity-100', 'scale-100');
           }
-          tutDots.appendChild(dot);
         }
       }
 
-      function setTutStatus(text, tone = 'cyan') {
+      function setTutStatus(text, tone = 'ink') {
+        if (!tutStatus) return;
         const toneMap = {
-          cyan: 'text-[#23201E]',
-          gold: 'text-[#15803D]',
-          emerald: 'text-[#15803D]',
-          rose: 'text-[#B91C1C]'
+          ink: 'text-[#23201E]',
+          accent: 'text-[#14532D]',
+          warn: 'text-[#B91C1C]'
         };
         tutStatus.textContent = text;
-        tutStatus.className = `mt-1.5 min-h-[16px] text-[11px] font-black tracking-wide ${toneMap[tone] || toneMap.cyan}`;
+        tutStatus.className = `min-h-[14px] text-[10px] font-black uppercase tracking-wider mt-0.5 ${toneMap[tone] || toneMap.ink}`;
       }
 
-      function updatePracticeHUD() {
-        const pct = Math.min(100, Math.round((tut.practicePoints / tut.practiceGoal) * 100));
-        tutPracticeCount.textContent = `${tut.practicePoints} / ${tut.practiceGoal}`;
-        tutPracticeBar.style.width = `${pct}%`;
+      function setTutCounter(text) {
+        if (!tutCounter) return;
+        if (!text) {
+          tutCounter.classList.add('hidden');
+        } else {
+          tutCounter.textContent = text;
+          tutCounter.classList.remove('hidden');
+        }
       }
 
-      function spawnTutDiamond() {
+      function spawnStep2Gems() {
         shards = [];
-        const dRing = ring === 1 ? 0 : 1;
-        tut.targetRing = dRing;
-        spawnShard({ forcedRing: dRing, angleOffset: 1.45, minGap: 0 });
+        // 4 diamond gems spread across BOTH inner and outer orbits
+        const offsets = [
+          { off: 0.9, r: 0 },
+          { off: 1.75, r: 1 },
+          { off: 2.65, r: 0 },
+          { off: 3.5, r: 1 }
+        ];
+        offsets.forEach((o) => {
+          spawnShard({ forcedRing: o.r, angleOffset: o.off, minGap: 0 });
+        });
       }
 
-      function spawnTutHazard() {
+      function spawnStep3Spike() {
         hazards = [];
+        spawnHazard({ forcedType: 'spike', forcedRing: ring, angleOffset: 1.95, minGap: 0, life: 99 });
+      }
+
+      function spawnStep4SparkAndSpike() {
+        hazards = [];
+        const spikeOffset = 2.2;
         const hRing = ring;
-        tut.targetRing = hRing === 1 ? 0 : 1;
-        spawnHazard({ forcedType: 'spike', forcedRing: hRing, angleOffset: 1.9, minGap: 0, life: 99 });
+        spawnHazard({ forcedType: 'spike', forcedRing: hRing, angleOffset: spikeOffset, minGap: 0, life: 99 });
+        tut.spark = {
+          angle: normalizeAngle(angle + (spikeOffset - 0.34) * direction),
+          ring: hRing
+        };
+      }
+
+      function spawnStep5GemArc() {
+        shards = [];
+        const arcRing = ring;
+        for (let i = 0; i < 5; i++) {
+          spawnShard({ forcedRing: arcRing, angleOffset: 0.95 + i * 0.34, minGap: 0 });
+        }
       }
 
       function transitionTutorialPhase(phase) {
         tut.phase = phase;
         tut.step = TUT_SEQUENCE.indexOf(phase) + 1;
         tut.done = false;
-        tut.switchCount = 0;
-        tut.visitedInner = false;
-        tut.visitedOuter = false;
         tut.autoAdvanceTimer = 0;
         tut.hitCooldown = 0;
-        tut.practicePoints = 0;
-        tut.practiceDiamonds = 0;
-        tut.practiceDodges = 0;
-        tut.practiceSpawnTimer = 1.1;
-        tut.practiceShardTimer = 0.5;
+        tut.hitStop = 0;
+        tut.spark = null;
         hazards = [];
         shards = [];
-        renderTutProgress();
-        syncTutControlHints();
+        setTutStatus('');
+
+        if (tutTopTag) {
+          tutTopTag.classList.toggle('hidden', phase === TUT_STATES.COMPLETED);
+        }
+        if (tutStepLabel) {
+          tutStepLabel.textContent = `TUTORIAL • ${Math.min(tut.step, 5)}/5`;
+        }
 
         if (phase === TUT_STATES.COMPLETED) {
           tutCard.classList.add('hidden');
-          if (tutNavBar) tutNavBar.classList.add('hidden');
           tutCompleteCard.classList.remove('hidden');
-          tutSkipBtn.textContent = 'Exit';
+          tutSkipBtn.textContent = 'EXIT';
           save.seenTutorial = true;
           persistSave();
           triggerZoom(ZOOM_CONFIG.milestone);
-          spawnExplosion(cx, cy - 20, '#5CE667', 24);
-          spawnExplosion(cx, cy - 20, '#23201E', 18);
+          spawnExplosion(cx, cy - 20, activeSessionPalette.accent, 22);
+          spawnExplosion(cx, cy - 20, '#23201E', 16);
           spawnRipple(cx, cy, '#23201E', innerR * 0.4, outerR * 1.45, 3);
           sfx.playBreak();
+          syncTutHud();
           return;
         }
 
         tutCard.classList.remove('hidden');
-        if (tutNavBar) tutNavBar.classList.remove('hidden');
         tutCompleteCard.classList.add('hidden');
-        tutSkipBtn.textContent = 'Skip';
-        tutControls.classList.add('hidden');
-        tutControls.classList.remove('flex');
-        tutScoreSummary.classList.add('hidden');
-        tutPrevBtn.classList.toggle('hidden', tut.step <= 1);
-        tutRetryStepBtn.classList.add('hidden');
-        tutNextBtn.classList.add('hidden');
+        tutSkipBtn.textContent = 'SKIP';
 
-        if (phase === TUT_STATES.LEARN_ORBITS) {
+        if (phase === TUT_STATES.SWITCH_ORBITS) {
+          tut.switchCount = 0;
+          tut.combo = 1;
           ring = 1;
           currentR = outerR;
-          tutBadge.textContent = 'Stage 1 • Learn Orbits';
-          tutTitle.textContent = 'Two Orbits';
-          tutDesc.textContent = 'Stay alive! Tap to try moving.';
-          tutControls.classList.remove('hidden');
-          tutControls.classList.add('flex');
-          setTutStatus('', 'cyan');
-          tutNextBtn.textContent = 'Next';
-          tutNextBtn.classList.remove('hidden');
-        } else if (phase === TUT_STATES.SWITCH_ORBITS) {
-          ring = 1;
-          currentR = outerR;
-          tut.visitedOuter = true;
           tut.targetRing = 0;
-          tutBadge.textContent = 'Stage 2 • Switch Orbits';
-          tutTitle.textContent = 'Switch Rings';
-          tutDesc.textContent = isTouchDevice
-            ? 'Tap to jump between rings.'
-            : 'Press Space (or ↑ ↓) to jump rings.';
-          tutControls.classList.remove('hidden');
-          tutControls.classList.add('flex');
-          tutRetryStepBtn.classList.remove('hidden');
-          setTutStatus(`Waiting for ${TUT_CONTROL_LABEL}...`, 'cyan');
-        } else if (phase === TUT_STATES.COLLECT_DIAMOND) {
-          tutBadge.textContent = 'Stage 3 • Collect Diamonds';
-          tutTitle.textContent = 'Collect Diamond ◆';
-          tutDesc.textContent = '10 ◆ = Break Obstacles mode!';
-          tutControls.classList.remove('hidden');
-          tutControls.classList.add('flex');
-          tutRetryStepBtn.classList.remove('hidden');
-          spawnTutDiamond();
-          setTutStatus('Switch to grab the ◆', 'gold');
-        } else if (phase === TUT_STATES.AVOID_OBSTACLE) {
-          tutBadge.textContent = 'Stage 4 • Avoid Obstacles';
-          tutTitle.textContent = 'Dodge Obstacle!';
-          tutDesc.textContent = 'Switch to the safe dashed ring.';
-          tutControls.classList.remove('hidden');
-          tutControls.classList.add('flex');
-          tutRetryStepBtn.classList.remove('hidden');
-          spawnTutHazard();
-          setTutStatus('Spike incoming!', 'rose');
-        } else if (phase === TUT_STATES.PRACTICE) {
-          tutBadge.textContent = 'Stage 5 • Practice Run';
-          tutTitle.textContent = 'Play & Break!';
-          tutDesc.textContent = 'Collect ◆ & dodge spikes (safe mode).';
-          tutScoreSummary.classList.remove('hidden');
-          tutRetryStepBtn.classList.remove('hidden');
-          updatePracticeHUD();
-          spawnShard({ forcedRing: ring === 1 ? 0 : 1, angleOffset: 1.2, minGap: 0 });
-          setTutStatus('Hits won’t end practice!', 'cyan');
+          tutTitle.textContent = `${TUT_CONTROL_VERB} TO SWITCH ORBIT`;
+          tutDesc.textContent = 'Jump between the inner and outer rings';
+          setTutCounter('0/2');
+        } else if (phase === TUT_STATES.COLLECT_GEMS) {
+          tut.gemsCollected = 0;
+          tutTitle.textContent = 'COLLECT THE GEMS';
+          tutDesc.textContent = 'Switch orbits to grab all 4 diamonds';
+          setTutCounter('0/4');
+          spawnStep2Gems();
+        } else if (phase === TUT_STATES.DODGE_SPIKES) {
+          tut.dodges = 0;
+          tutTitle.textContent = 'DODGE THE SPIKES';
+          tutDesc.textContent = 'Switch orbit before you hit one';
+          setTutCounter('0/2');
+          spawnStep3Spike();
+        } else if (phase === TUT_STATES.SPARK_TIMING) {
+          tutTitle.textContent = 'STAY ON THIS ORBIT';
+          tutDesc.textContent = `${isTouchDevice ? 'Tap' : 'Press Space'} when the ball touches the spark`;
+          setTutCounter('SPARK');
+          spawnStep4SparkAndSpike();
+        } else if (phase === TUT_STATES.COMBO_REWARD) {
+          tut.combo = 4;
+          tut.gemsCollected = 0;
+          tutTitle.textContent = 'COMBO x4!';
+          tutDesc.textContent = 'Every gem now counts ×4';
+          setTutCounter('0/5');
+          spawnStep5GemArc();
         }
+        syncTutHud();
       }
 
-      // Backward-compatible wrapper alias used by existing buttons
       function setupTutorialStep(stepNum) {
-        const clamped = Math.max(1, Math.min(TUT_TOTAL_STEPS, stepNum));
+        const clamped = Math.max(1, Math.min(TUT_SEQUENCE.length, stepNum));
         transitionTutorialPhase(TUT_SEQUENCE[clamped - 1]);
       }
 
       function startTutorial() {
         closeAllModals();
-        tut.phase = TUT_STATES.INTRO;
+        applySessionPalette(true);
         state = 'tutorial';
         if (hud) hud.classList.add('hidden');
         titleOverlay.classList.add('hidden');
@@ -3206,6 +3224,13 @@
         scoreContainer.classList.add('opacity-0');
         tutorialOverlay.classList.remove('hidden');
         tutorialOverlay.classList.add('flex');
+
+        tut.paused = false;
+        tut.score = 0;
+        tut.gems = 0;
+        tut.combo = 1;
+        if (tutPauseIcon) tutPauseIcon.classList.remove('hidden');
+        if (tutPlayIcon) tutPlayIcon.classList.add('hidden');
 
         score = 0;
         breakTimer = 0;
@@ -3222,12 +3247,14 @@
         trail = [];
         resetCamera();
 
-        transitionTutorialPhase(TUT_STATES.LEARN_ORBITS);
+        transitionTutorialPhase(TUT_STATES.SWITCH_ORBITS);
       }
 
       function exitTutorial(launchFullGame = false) {
         save.seenTutorial = true;
         persistSave();
+        tut.paused = false;
+        tut.spark = null;
         tutorialOverlay.classList.add('hidden');
         tutorialOverlay.classList.remove('flex');
         if (hud) hud.classList.remove('hidden');
@@ -3238,6 +3265,9 @@
         if (launchFullGame) {
           if (ensurePlayerName()) {
             startGame();
+            if (gameMode === 'levels') {
+              showToast('LEVELS MODE • LEVEL 1', 'gold');
+            }
             return;
           }
           state = 'title';
@@ -3257,47 +3287,66 @@
 
       // Called directly by the real shared switchRing() function!
       function onTutorialOrbitSwitch(tx, ty) {
-        if (tut.phase === TUT_STATES.SWITCH_ORBITS && !tut.done) {
-          tut.switchCount++;
-          if (ring === 0) tut.visitedInner = true;
-          if (ring === 1) tut.visitedOuter = true;
-          tut.targetRing = ring === 1 ? 0 : 1;
-          spawnRipple(tx, ty, '#22d3ee', 6, 40, 2.5);
+        if (tut.paused || tut.done) return;
 
-          if (tut.visitedInner && tut.visitedOuter && tut.switchCount >= 2) {
+        if (tut.phase === TUT_STATES.SWITCH_ORBITS) {
+          tut.switchCount++;
+          tut.targetRing = ring === 1 ? 0 : 1;
+          setTutCounter(`${Math.min(tut.switchCount, 2)}/2`);
+          spawnRipple(tx, ty, '#23201E', 6, 40, 2.5);
+          if (tut.switchCount >= 2) {
             tut.done = true;
-            tut.autoAdvanceTimer = 1.0;
+            tut.autoAdvanceTimer = 0.85;
             triggerZoom(ZOOM_CONFIG.diamond);
-            setTutStatus('Great! You switched orbits!', 'emerald');
-            floatingTexts.push({ x: tx, y: ty - 14, text: 'SWITCHED!', color: '#34d399', life: 0.9, maxLife: 0.9 });
+            floatingTexts.push({ x: tx, y: ty - 14, text: 'NICE!', color: '#23201E', life: 0.8, maxLife: 0.8 });
+            setTutStatus('Great switches!', 'accent');
           } else {
-            setTutStatus('Nice! Now switch back to the outer ring.', 'cyan');
+            setTutStatus('Switch once more!', 'ink');
+          }
+        } else if (tut.phase === TUT_STATES.SPARK_TIMING && tut.spark) {
+          const dSpark = angleDiff(angle, tut.spark.angle);
+          if (dSpark < 0.42) {
+            // Timed right inside the SPARK window!
+            tut.done = true;
+            tut.spark = null;
+            tut.combo = 4;
+            tut.score += 8;
+            tut.hitStop = prefersReducedMotion ? 0 : 0.14;
+            tut.autoAdvanceTimer = 1.05;
+            triggerZoom(1.09);
+            shakeMag = canUseCameraEffects() ? 7 : 0;
+            flashAlpha = prefersReducedMotion ? 0 : 0.28;
+            sfx.playNearMiss();
+            vibrate([30, 20, 40]);
+            spawnExplosion(tx, ty, activeSessionPalette.accent, 22);
+            spawnExplosion(tx, ty, '#23201E', 10);
+            spawnRipple(tx, ty, '#23201E', 8, 66, 3);
+            floatingTexts.push({ x: tx, y: ty - 18, text: 'COMBO x4!', color: '#23201E', life: 1.0, maxLife: 1.0 });
+            setTutStatus('PERFECT TIMING • COMBO x4!', 'accent');
+            syncTutHud();
+          } else {
+            setTutStatus('Wait for the ball to reach SPARK', 'warn');
           }
         }
       }
 
-      function completePracticeGoal(label, x, y, color) {
-        tut.practicePoints++;
-        updatePracticeHUD();
-        floatingTexts.push({ x, y: y - 14, text: label, color, life: 0.85, maxLife: 0.85 });
-        if (tut.practicePoints >= tut.practiceGoal) {
-          tut.done = true;
-          tut.autoAdvanceTimer = 1.0;
-          triggerZoom(ZOOM_CONFIG.milestone);
-          setTutStatus('Awesome run! Finishing tutorial...', 'emerald');
-        } else {
-          setTutStatus(`${label} — ${tut.practicePoints} / ${tut.practiceGoal} done!`, 'emerald');
-        }
-      }
-
       function updateTutorial(dt) {
+        if (tut.paused) return;
         tut.pulse += dt * 4.5;
         if (tut.hitCooldown > 0) tut.hitCooldown -= dt;
 
-        // Progressive gentle speed during Practice; forgiving speed during single-skill stages
-        let tutSpeed = 1.0;
-        if (tut.phase === TUT_STATES.AVOID_OBSTACLE) tutSpeed = 0.9;
-        else if (tut.phase === TUT_STATES.PRACTICE) tutSpeed = 1.05 + tut.practicePoints * 0.08;
+        // Crisp brief hitstop/slow-mo feel on Spark combo burst!
+        if (tut.hitStop > 0) {
+          tut.hitStop -= dt;
+          return;
+        }
+
+        // Smooth comfortable speed across all tutorial steps (keeps orbiting on Completed!)
+        let tutSpeed = 1.05;
+        if (tut.phase === TUT_STATES.DODGE_SPIKES) tutSpeed = 0.98;
+        else if (tut.phase === TUT_STATES.SPARK_TIMING) tutSpeed = 0.95;
+        else if (tut.phase === TUT_STATES.COMBO_REWARD) tutSpeed = 1.25;
+        else if (tut.phase === TUT_STATES.COMPLETED) tutSpeed = 0.9;
 
         angle = normalizeAngle(angle + direction * tutSpeed * dt);
         const targetR = getRingRadius(ring);
@@ -3306,7 +3355,7 @@
 
         if (tut.autoAdvanceTimer > 0) {
           tut.autoAdvanceTimer -= dt;
-          if (tut.autoAdvanceTimer <= 0 && tut.step < TUT_TOTAL_STEPS) {
+          if (tut.autoAdvanceTimer <= 0 && tut.step < TUT_SEQUENCE.length) {
             setupTutorialStep(tut.step + 1);
           }
           return;
@@ -3315,22 +3364,8 @@
         const ox = cx + Math.cos(angle) * currentR;
         const oy = cy + Math.sin(angle) * currentR;
 
-        // Stage 5: Live simplified Practice mini-game spawning via REAL spawners!
-        if (tut.phase === TUT_STATES.PRACTICE && !tut.done) {
-          tut.practiceSpawnTimer -= dt;
-          if (tut.practiceSpawnTimer <= 0) {
-            spawnHazard({ forcedType: 'spike', minGap: 1.05 });
-            tut.practiceSpawnTimer = Math.max(1.25, 2.0 - tut.practicePoints * 0.14);
-          }
-          tut.practiceShardTimer -= dt;
-          if (tut.practiceShardTimer <= 0) {
-            spawnShard({ minGap: 0.35 });
-            tut.practiceShardTimer = 1.35 + Math.random() * 0.5;
-          }
-        }
-
-        // REAL Diamond Collision Check (Stages 3 & 5) — never modifies save.shards or real score!
-        if ((tut.phase === TUT_STATES.COLLECT_DIAMOND || tut.phase === TUT_STATES.PRACTICE) && !tut.done) {
+        // Step 2 (COLLECT_GEMS) & Step 5 (COMBO_REWARD): Real diamond collisions
+        if ((tut.phase === TUT_STATES.COLLECT_GEMS || tut.phase === TUT_STATES.COMBO_REWARD) && !tut.done) {
           for (let i = shards.length - 1; i >= 0; i--) {
             const s = shards[i];
             s.pulse += dt * 5;
@@ -3341,34 +3376,42 @@
 
             if (dist < orbR + 16 || (s.ring === ring && angleDiff(angle, s.angle) < 0.16)) {
               shards.splice(i, 1);
-              sfx.playShard(3);
+              tut.gems++;
+              tut.gemsCollected++;
+              const pts = tut.phase === TUT_STATES.COMBO_REWARD ? 4 : 1;
+              tut.score += pts;
+              sfx.playShard(tut.gemsCollected);
               triggerZoom(ZOOM_CONFIG.diamond);
-              spawnExplosion(sx, sy, '#fbbf24', 14);
-              spawnRipple(sx, sy, '#fbbf24', 6, 46, 2.6);
+              spawnExplosion(sx, sy, activeSessionPalette.accent, 12);
+              spawnRipple(sx, sy, '#23201E', 5, 42, 2.5);
+              floatingTexts.push({ x: sx, y: sy - 12, text: `+${pts}`, color: '#23201E', life: 0.85, maxLife: 0.85 });
+              syncTutHud();
 
-              if (tut.phase === TUT_STATES.COLLECT_DIAMOND) {
-                tut.done = true;
-                tut.autoAdvanceTimer = 1.05;
-                floatingTexts.push({ x: sx, y: sy - 14, text: '+1 ◆', color: '#fde047', life: 0.9, maxLife: 0.9 });
-                setTutStatus('Diamond collected! Great job!', 'emerald');
+              if (tut.phase === TUT_STATES.COLLECT_GEMS) {
+                setTutCounter(`${tut.gemsCollected}/4`);
+                if (tut.gemsCollected >= 4) {
+                  tut.done = true;
+                  tut.autoAdvanceTimer = 0.85;
+                  setTutStatus('All 4 collected!', 'accent');
+                }
               } else {
-                tut.practiceDiamonds++;
-                completePracticeGoal('+1 ◆', sx, sy, '#fde047');
+                setTutCounter(`${tut.gemsCollected}/5`);
+                if (tut.gemsCollected >= 5 || shards.length === 0) {
+                  tut.done = true;
+                  tut.autoAdvanceTimer = 0.95;
+                  triggerZoom(ZOOM_CONFIG.milestone);
+                  setTutStatus('COMBO SWEEP COMPLETE!', 'accent');
+                }
               }
               return;
             }
           }
         }
 
-        // REAL Hazard Collision & Safe-Avoidance Check (Stages 4 & 5) — NEVER triggers Game Over!
-        if ((tut.phase === TUT_STATES.AVOID_OBSTACLE || tut.phase === TUT_STATES.PRACTICE) && !tut.done) {
+        // Step 3 (DODGE_SPIKES) & Step 4 (SPARK_TIMING): Real spike collisions (forgiving!)
+        if ((tut.phase === TUT_STATES.DODGE_SPIKES || tut.phase === TUT_STATES.SPARK_TIMING) && !tut.done) {
           for (let i = hazards.length - 1; i >= 0; i--) {
             const h = hazards[i];
-            h.life -= dt;
-            if (h.life <= 0) {
-              hazards.splice(i, 1);
-              continue;
-            }
             const hr = getRingRadius(h.ring);
             const hx = cx + Math.cos(h.angle) * hr;
             const hy = cy + Math.sin(h.angle) * hr;
@@ -3376,40 +3419,57 @@
             const dAng = angleDiff(angle, h.angle);
 
             if (dist < orbR + 6 && tut.hitCooldown <= 0) {
-              tut.hitCooldown = 0.85;
-              spawnExplosion(hx, hy, '#fb7185', 10);
-              spawnRipple(hx, hy, '#fb7185', 6, 42, 2.2);
+              tut.hitCooldown = 0.75;
+              spawnExplosion(hx, hy, '#23201E', 10);
+              spawnRipple(hx, hy, '#23201E', 6, 40, 2.2);
               sfx.playCrash();
-              vibrate(35);
-              floatingTexts.push({ x: hx, y: hy - 14, text: 'TRY AGAIN', color: '#fda4af', life: 0.85, maxLife: 0.85 });
-
-              if (tut.phase === TUT_STATES.AVOID_OBSTACLE) {
-                setTutStatus(`Oops! ${TUT_CONTROL_LABEL} sooner to dodge — try again!`, 'rose');
-                spawnTutHazard();
+              vibrate(30);
+              floatingTexts.push({ x: hx, y: hy - 14, text: 'TRY AGAIN', color: '#23201E', life: 0.8, maxLife: 0.8 });
+              if (tut.phase === TUT_STATES.DODGE_SPIKES) {
+                setTutStatus('Oops! Switch sooner — try again', 'warn');
+                spawnStep3Spike();
               } else {
-                hazards.splice(i, 1);
-                setTutStatus('Ouch! Safe mode — keep practicing!', 'rose');
+                setTutStatus('Tap when the ball touches SPARK!', 'warn');
+                spawnStep4SparkAndSpike();
               }
               return;
             }
 
-            // Detected real safe dodge as obstacle passes orb on the opposite ring!
-            if (!h.passed && ring !== h.ring && dAng < 0.24) {
+            if (tut.phase === TUT_STATES.DODGE_SPIKES && !h.passed && ring !== h.ring && dAng < 0.24) {
               h.passed = true;
+              tut.dodges++;
+              tut.score += 2;
+              setTutCounter(`${tut.dodges}/2`);
               triggerZoom(ZOOM_CONFIG.nearMiss);
               sfx.playNearMiss();
-              spawnExplosion(ox, oy, '#38bdf8', 10);
-              spawnRipple(ox, oy, '#38bdf8', 6, 48, 2.4);
+              spawnExplosion(ox, oy, activeSessionPalette.accent, 10);
+              spawnRipple(ox, oy, '#23201E', 6, 48, 2.5);
+              floatingTexts.push({ x: ox, y: oy - 16, text: 'CLEAN!', color: '#23201E', life: 0.9, maxLife: 0.9 });
+              syncTutHud();
 
-              if (tut.phase === TUT_STATES.AVOID_OBSTACLE) {
+              if (tut.dodges >= 2) {
                 tut.done = true;
-                tut.autoAdvanceTimer = 1.05;
-                floatingTexts.push({ x: ox, y: oy - 16, text: 'DODGED!', color: '#38bdf8', life: 0.9, maxLife: 0.9 });
-                setTutStatus('Clean dodge! Now try a mini practice run!', 'emerald');
+                tut.autoAdvanceTimer = 0.95;
+                setTutStatus('Clean dodges!', 'accent');
               } else {
-                tut.practiceDodges++;
-                completePracticeGoal('DODGED!', ox, oy, '#38bdf8');
+                setTutStatus('CLEAN! Dodge one more', 'accent');
+                setTimeout(() => {
+                  if (state === 'tutorial' && tut.phase === TUT_STATES.DODGE_SPIKES && !tut.done) {
+                    spawnStep3Spike();
+                  }
+                }, 520);
               }
+            }
+
+            // Step 4: If player passed spark safely without timing it, softly respawn spark+spike
+            if (tut.phase === TUT_STATES.SPARK_TIMING && !h.passed && ring !== h.ring && dAng < 0.22) {
+              h.passed = true;
+              setTutStatus('Stay on ring & tap right at SPARK!', 'ink');
+              setTimeout(() => {
+                if (state === 'tutorial' && tut.phase === TUT_STATES.SPARK_TIMING && !tut.done) {
+                  spawnStep4SparkAndSpike();
+                }
+              }, 480);
             }
           }
         }
@@ -3418,23 +3478,14 @@
       function drawTutorialHighlights() {
         const pulse = 0.5 + 0.5 * Math.sin(tut.pulse);
 
-        if (tut.phase === TUT_STATES.LEARN_ORBITS) {
-          ctx.save();
-          ctx.font = '900 10px Inter, sans-serif';
-          ctx.textAlign = 'center';
-          ctx.textBaseline = 'middle';
-          ctx.fillStyle = '#23201E';
-          ctx.fillText('OUTER ORBIT', cx, cy - outerR - 16);
-          ctx.fillText('INNER ORBIT', cx, cy - innerR + 16);
-          ctx.restore();
-        } else if (tut.phase === TUT_STATES.SWITCH_ORBITS && !tut.done) {
+        if (tut.phase === TUT_STATES.SWITCH_ORBITS && !tut.done) {
           const targetR = getRingRadius(tut.targetRing);
           ctx.save();
           ctx.beginPath();
           ctx.arc(cx, cy, targetR, 0, Math.PI * 2);
-          ctx.strokeStyle = `rgba(35, 32, 30, ${0.5 + pulse * 0.45})`;
-          ctx.lineWidth = 3.2;
-          ctx.setLineDash([8, 7]);
+          ctx.strokeStyle = '#23201E';
+          ctx.lineWidth = 2.8;
+          ctx.setLineDash([7, 7]);
           ctx.stroke();
           ctx.setLineDash([]);
           const x1 = cx + Math.cos(angle) * currentR;
@@ -3445,28 +3496,10 @@
           ctx.moveTo(x1, y1);
           ctx.lineTo(x2, y2);
           ctx.strokeStyle = '#23201E';
-          ctx.lineWidth = 2.8;
-          ctx.stroke();
-          ctx.restore();
-        } else if (tut.phase === TUT_STATES.COLLECT_DIAMOND && !tut.done && shards.length > 0) {
-          const s = shards[0];
-          const sr = getRingRadius(s.ring);
-          const sx = cx + Math.cos(s.angle) * sr;
-          const sy = cy + Math.sin(s.angle) * sr;
-          ctx.save();
-          ctx.beginPath();
-          ctx.arc(sx, sy, 16 + pulse * 6, 0, Math.PI * 2);
-          ctx.strokeStyle = '#23201E';
           ctx.lineWidth = 2.5;
-          ctx.setLineDash([5, 4]);
           ctx.stroke();
-          ctx.setLineDash([]);
-          ctx.font = '900 10px Inter, sans-serif';
-          ctx.fillStyle = '#23201E';
-          ctx.textAlign = 'center';
-          ctx.fillText('COLLECT', sx, sy - 26);
           ctx.restore();
-        } else if (tut.phase === TUT_STATES.AVOID_OBSTACLE && !tut.done && hazards.length > 0) {
+        } else if (tut.phase === TUT_STATES.DODGE_SPIKES && !tut.done && hazards.length > 0) {
           const h = hazards[0];
           const hr = getRingRadius(h.ring);
           const hx = cx + Math.cos(h.angle) * hr;
@@ -3474,21 +3507,46 @@
           const safeR = getRingRadius(h.ring === 1 ? 0 : 1);
           ctx.save();
           ctx.beginPath();
-          ctx.arc(hx, hy, 18 + pulse * 6, 0, Math.PI * 2);
+          ctx.arc(hx, hy, 18 + pulse * 5, 0, Math.PI * 2);
           ctx.strokeStyle = '#23201E';
-          ctx.lineWidth = 2.8;
+          ctx.lineWidth = 2.4;
           ctx.stroke();
           ctx.beginPath();
           ctx.arc(cx, cy, safeR, 0, Math.PI * 2);
-          ctx.strokeStyle = '#16A34A';
+          ctx.strokeStyle = activeSessionPalette.accent;
           ctx.lineWidth = 3;
           ctx.setLineDash([7, 7]);
           ctx.stroke();
           ctx.setLineDash([]);
+          ctx.restore();
+        } else if (tut.phase === TUT_STATES.SPARK_TIMING && !tut.done && tut.spark) {
+          const sr = getRingRadius(tut.spark.ring);
+          const sx = cx + Math.cos(tut.spark.angle) * sr;
+          const sy = cy + Math.sin(tut.spark.angle) * sr;
+          ctx.save();
+          // Glowing retro SPARK node + pulsing labeled ring
+          ctx.beginPath();
+          ctx.arc(sx, sy, 13 + pulse * 7, 0, Math.PI * 2);
+          ctx.strokeStyle = '#23201E';
+          ctx.lineWidth = 2.2;
+          ctx.setLineDash([4, 4]);
+          ctx.stroke();
+          ctx.setLineDash([]);
+          ctx.beginPath();
+          ctx.arc(sx, sy, 8, 0, Math.PI * 2);
+          ctx.fillStyle = activeSessionPalette.accent;
+          ctx.fill();
+          ctx.strokeStyle = '#23201E';
+          ctx.lineWidth = 2.5;
+          ctx.stroke();
+          // Crisp pill label pointing to SPARK
           ctx.font = '900 10px Inter, sans-serif';
-          ctx.fillStyle = '#23201E';
           ctx.textAlign = 'center';
-          ctx.fillText('DODGE', hx, hy - 28);
+          ctx.lineWidth = 4;
+          ctx.strokeStyle = '#FAF5EB';
+          ctx.strokeText('SPARK', sx, sy - 24);
+          ctx.fillStyle = '#23201E';
+          ctx.fillText('SPARK', sx, sy - 24);
           ctx.restore();
         }
       }
@@ -3634,18 +3692,23 @@
       skipTutorialBtn.onclick = dismissHowToPlay;
       infoGotItBtn.onclick = dismissHowToPlay;
 
-      tutPrevBtn.onclick = () => {
-        if (tut.step > 1) setupTutorialStep(tut.step - 1);
-      };
-      tutNextBtn.onclick = () => {
-        if (tut.step < TUT_TOTAL_STEPS) setupTutorialStep(tut.step + 1);
-      };
-      tutRetryStepBtn.onclick = () => setupTutorialStep(tut.step);
-      tutRestartBtn.onclick = () => startTutorial();
-      tutReplayTutBtn.onclick = () => startTutorial();
       tutSkipBtn.onclick = () => exitTutorial(false);
       tutMenuBtn.onclick = () => exitTutorial(false);
-      tutPlayFullBtn.onclick = () => exitTutorial(true);
+      tutReplayTutBtn.onclick = () => startTutorial();
+      tutEndlessBtn.onclick = () => {
+        gameMode = 'endless';
+        exitTutorial(true);
+      };
+      tutLevelsBtn.onclick = () => {
+        gameMode = 'levels';
+        exitTutorial(true);
+      };
+      tutPauseBtn.onclick = () => {
+        tut.paused = !tut.paused;
+        tutPauseIcon.classList.toggle('hidden', tut.paused);
+        tutPlayIcon.classList.toggle('hidden', !tut.paused);
+        setTutStatus(tut.paused ? 'PAUSED' : '', 'ink');
+      };
 
       // Leaderboard modal wiring
       const openLeaderboard = () => {
@@ -3730,6 +3793,7 @@
       }
 
       window.onload = function () {
+        applySessionPalette(true);
         resize();
         syncSettingsUI();
         syncPlayerInputs();
