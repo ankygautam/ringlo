@@ -3022,6 +3022,7 @@
         DODGE_SPIKES: 'DODGE_SPIKES',
         SPARK_TIMING: 'SPARK_TIMING',
         COMBO_REWARD: 'COMBO_REWARD',
+        BREAK_MODE: 'BREAK_MODE',
         COMPLETED: 'COMPLETED'
       };
 
@@ -3031,6 +3032,7 @@
         TUT_STATES.DODGE_SPIKES,
         TUT_STATES.SPARK_TIMING,
         TUT_STATES.COMBO_REWARD,
+        TUT_STATES.BREAK_MODE,
         TUT_STATES.COMPLETED
       ];
 
@@ -3048,6 +3050,7 @@
         switchCount: 0,
         gemsCollected: 0,
         dodges: 0,
+        smashed: 0,
         targetRing: 0,
         spark: null, // { angle, ring, radius }
         autoAdvanceTimer: 0,
@@ -3130,6 +3133,19 @@
         }
       }
 
+      function spawnStep6BreakSpikes() {
+        hazards = [];
+        // 3 real spikes spread across both inner & outer rings for smashing
+        const spots = [
+          { off: 1.15, r: ring },
+          { off: 2.15, r: ring === 1 ? 0 : 1 },
+          { off: 3.15, r: ring }
+        ];
+        spots.forEach((sp) => {
+          spawnHazard({ forcedType: 'spike', forcedRing: sp.r, angleOffset: sp.off, minGap: 0, life: 99 });
+        });
+      }
+
       function transitionTutorialPhase(phase) {
         tut.phase = phase;
         tut.step = TUT_SEQUENCE.indexOf(phase) + 1;
@@ -3146,10 +3162,11 @@
           tutTopTag.classList.toggle('hidden', phase === TUT_STATES.COMPLETED);
         }
         if (tutStepLabel) {
-          tutStepLabel.textContent = `TUTORIAL • ${Math.min(tut.step, 5)}/5`;
+          tutStepLabel.textContent = `TUTORIAL • ${Math.min(tut.step, 6)}/6`;
         }
 
         if (phase === TUT_STATES.COMPLETED) {
+          breakTimer = 0;
           tutCard.classList.add('hidden');
           tutCompleteCard.classList.remove('hidden');
           tutSkipBtn.textContent = 'EXIT';
@@ -3197,10 +3214,27 @@
         } else if (phase === TUT_STATES.COMBO_REWARD) {
           tut.combo = 4;
           tut.gemsCollected = 0;
+          breakTimer = 0;
           tutTitle.textContent = 'COMBO x4!';
           tutDesc.textContent = 'Every gem now counts ×4';
           setTutCounter('0/5');
           spawnStep5GemArc();
+        } else if (phase === TUT_STATES.BREAK_MODE) {
+          tut.smashed = 0;
+          tut.combo = 4;
+          breakTimer = 14.0;
+          shardStreak = 0;
+          flashAlpha = prefersReducedMotion ? 0 : 0.32;
+          shakeMag = canUseCameraEffects() ? 7 : 0;
+          triggerZoom(ZOOM_CONFIG.breakMode);
+          spawnRipple(cx, cy, '#23201E', innerR * 0.4, outerR * 1.4, 4);
+          sfx.playBreak();
+          vibrate([40, 30, 40]);
+          tutTitle.textContent = 'BREAK MODE!';
+          tutDesc.textContent = 'Switch rings to smash through all 3 spikes';
+          setTutCounter('0/3');
+          setTutStatus('You are unstoppable right now!', 'accent');
+          spawnStep6BreakSpikes();
         }
         syncTutHud();
       }
@@ -3252,6 +3286,7 @@
         persistSave();
         tut.paused = false;
         tut.spark = null;
+        breakTimer = 0;
         tutorialOverlay.classList.add('hidden');
         tutorialOverlay.classList.remove('flex');
         if (hud) hud.classList.remove('hidden');
@@ -3343,6 +3378,11 @@
         if (tut.phase === TUT_STATES.DODGE_SPIKES) tutSpeed = 0.98;
         else if (tut.phase === TUT_STATES.SPARK_TIMING) tutSpeed = 0.95;
         else if (tut.phase === TUT_STATES.COMBO_REWARD) tutSpeed = 1.25;
+        else if (tut.phase === TUT_STATES.BREAK_MODE) {
+          tutSpeed = 1.2;
+          // Keep Break Mode active during this tutorial stage until all spikes are smashed
+          breakTimer = Math.max(2.0, breakTimer - dt * 0.4);
+        }
         else if (tut.phase === TUT_STATES.COMPLETED) tutSpeed = 0.9;
 
         angle = normalizeAngle(angle + direction * tutSpeed * dt);
@@ -3399,6 +3439,43 @@
                   triggerZoom(ZOOM_CONFIG.milestone);
                   setTutStatus('COMBO SWEEP COMPLETE!', 'accent');
                 }
+              }
+              return;
+            }
+          }
+        }
+
+        // Step 6 (BREAK_MODE): Smash straight through real spikes for +5 each!
+        if (tut.phase === TUT_STATES.BREAK_MODE && !tut.done) {
+          for (let i = hazards.length - 1; i >= 0; i--) {
+            const h = hazards[i];
+            const hr = getRingRadius(h.ring);
+            const hx = cx + Math.cos(h.angle) * hr;
+            const hy = cy + Math.sin(h.angle) * hr;
+            const dist = Math.hypot(ox - hx, oy - hy);
+
+            if (dist < orbR + 14) {
+              hazards.splice(i, 1);
+              tut.smashed++;
+              tut.score += 5;
+              shakeMag = canUseCameraEffects() ? 7 : 0;
+              triggerZoom(ZOOM_CONFIG.nearMiss);
+              sfx.playSmash();
+              vibrate(25);
+              spawnExplosion(hx, hy, activeSessionPalette.accent, 14);
+              spawnExplosion(hx, hy, '#23201E', 8);
+              spawnRipple(hx, hy, '#23201E', 6, 52, 3);
+              floatingTexts.push({ x: hx, y: hy - 14, text: 'SMASH +5', color: '#23201E', life: 0.9, maxLife: 0.9 });
+              setTutCounter(`${tut.smashed}/3`);
+              syncTutHud();
+
+              if (tut.smashed >= 3 || hazards.length === 0) {
+                tut.done = true;
+                tut.autoAdvanceTimer = 0.95;
+                triggerZoom(ZOOM_CONFIG.milestone);
+                setTutStatus('ALL SPIKES SMASHED!', 'accent');
+              } else {
+                setTutStatus(`SMASH! ${3 - tut.smashed} left`, 'accent');
               }
               return;
             }
@@ -3545,6 +3622,29 @@
           ctx.fillStyle = '#23201E';
           ctx.fillText('SPARK', sx, sy - 24);
           ctx.restore();
+        } else if (tut.phase === TUT_STATES.BREAK_MODE && !tut.done && hazards.length > 0) {
+          // Highlight each spike as smashable during tutorial Break Mode
+          for (const h of hazards) {
+            const hr = getRingRadius(h.ring);
+            const hx = cx + Math.cos(h.angle) * hr;
+            const hy = cy + Math.sin(h.angle) * hr;
+            ctx.save();
+            ctx.beginPath();
+            ctx.arc(hx, hy, 18 + pulse * 5, 0, Math.PI * 2);
+            ctx.strokeStyle = '#23201E';
+            ctx.lineWidth = 2.4;
+            ctx.setLineDash([5, 4]);
+            ctx.stroke();
+            ctx.setLineDash([]);
+            ctx.font = '900 10px Inter, sans-serif';
+            ctx.textAlign = 'center';
+            ctx.lineWidth = 4;
+            ctx.strokeStyle = '#FAF5EB';
+            ctx.strokeText('SMASH', hx, hy - 26);
+            ctx.fillStyle = '#23201E';
+            ctx.fillText('SMASH', hx, hy - 26);
+            ctx.restore();
+          }
         }
       }
 
