@@ -476,8 +476,27 @@
 
   <!-- Title Screen Overlay -->
   <div id="titleOverlay" class="fixed inset-0 z-30 flex flex-col items-center justify-between menu-pad">
+    <!-- Top Interactive Playing Section (merged into Start style) -->
+    <div class="w-full max-w-xs mt-14 sm:mt-14">
+      <div id="topInteractiveSection" class="glass overflow-hidden rounded-2xl p-0 flex items-stretch">
+        <div class="flex-1 min-w-0 px-3.5 py-2.5 text-left flex flex-col justify-center">
+          <div class="inline-flex items-center gap-1.5 text-[10px] font-black uppercase tracking-[0.16em] text-[#23201E]">
+            <span class="h-2 w-2 rounded-full bg-[#5CE667] border border-[#23201E] shrink-0"></span>
+            Interactive Play
+          </div>
+          <div class="text-[11px] font-bold text-[#6E675E] leading-tight mt-0.5 truncate">Learn by playing first</div>
+        </div>
+        <button id="menuHowToBtn" type="button" class="btn-press shrink-0 flex items-center gap-1.5 bg-[#23201E] text-[#FAF5EB] hover:bg-[#5CE667] hover:text-[#23201E] border-l-[2.5px] border-[#23201E] px-4 text-[11px] font-black uppercase tracking-[0.14em] transition-colors">
+          Try
+          <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="2.8" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+
     <!-- Animated Hero Header -->
-    <div class="flex flex-col items-center text-center mt-10 sm:mt-12 logo-float">
+    <div class="flex flex-col items-center text-center mt-4 sm:mt-6 logo-float">
       <div class="mb-2.5 inline-flex items-center gap-2 rounded-full border border-cyan-400/30 bg-cyan-500/10 px-3.5 py-1 text-[10px] font-extrabold uppercase tracking-[0.24em] text-cyan-300 shadow-[0_0_20px_rgba(34,211,238,0.16)]">
         <span class="h-1.5 w-1.5 rounded-full bg-cyan-400 animate-pulse"></span>
         One-Tap Arcade
@@ -490,7 +509,7 @@
       </p>
     </div>
 
-    <div class="flex-1 min-h-[24px]"></div>
+    <div class="flex-1 min-h-[16px]"></div>
 
     <!-- Bottom Action Stack -->
     <div class="w-full max-w-xs flex flex-col gap-2.5">
@@ -542,21 +561,13 @@
         Play
       </button>
 
-      <!-- Secondary Navigation Grid -->
-      <div class="grid grid-cols-4 gap-2">
+      <!-- Secondary Navigation Grid (Quests removed) -->
+      <div class="grid grid-cols-3 gap-2">
         <button id="openShopBtn" type="button" class="btn-press glass flex flex-col items-center justify-center gap-1 rounded-2xl py-2.5 text-slate-200 hover:border-cyan-400/50">
           <svg class="h-4 w-4 text-cyan-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M12 3l2.2 4.5L19 8.2l-3.5 3.4.8 4.8L12 14.1l-4.3 2.3.8-4.8L5 8.2l4.8-.7L12 3z"/>
           </svg>
           <span class="text-[10px] font-bold uppercase tracking-wider">Skins</span>
-        </button>
-
-        <button id="openMissionsBtn" type="button" class="btn-press glass relative flex flex-col items-center justify-center gap-1 rounded-2xl py-2.5 text-slate-200 hover:border-amber-400/50">
-          <span id="missionDot" class="hidden absolute top-1.5 right-1.5 h-2 w-2 rounded-full bg-amber-400 shadow-[0_0_8px_#fbbf24]"></span>
-          <svg class="h-4 w-4 text-amber-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/>
-          </svg>
-          <span class="text-[10px] font-bold uppercase tracking-wider">Quests</span>
         </button>
 
         <button id="openLeaderboardBtn" type="button" class="btn-press glass flex flex-col items-center justify-center gap-1 rounded-2xl py-2.5 text-slate-200 hover:border-purple-400/50">
@@ -574,14 +585,6 @@
           <span class="text-[10px] font-bold uppercase tracking-wider">Set</span>
         </button>
       </div>
-
-      <!-- Small HOW TO PLAY button -->
-      <button id="menuHowToBtn" type="button" class="btn-press mx-auto mt-0.5 inline-flex items-center gap-1.5 rounded-full border border-slate-700/60 bg-slate-900/60 px-4 py-1.5 text-[10px] font-bold uppercase tracking-[0.18em] text-slate-300 hover:border-cyan-400/50 hover:text-cyan-200">
-        <svg class="h-3.5 w-3.5 text-cyan-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
-        </svg>
-        How to Play
-      </button>
     </div>
   </div>
 
@@ -1664,7 +1667,7 @@
         }
 
         const hasClaimable = save.missions.some(m => !m.claimed && m.progress >= m.target);
-        missionDot.classList.toggle('hidden', !hasClaimable);
+        if (missionDot) missionDot.classList.toggle('hidden', !hasClaimable);
       }
 
       function updateMissionProgress(id, value) {
@@ -3655,11 +3658,13 @@
       goShopBtn.onclick = openShop;
       closeShopBtn.onclick = () => hideModal(shopModal);
 
-      // Missions modal wiring
-      openMissionsBtn.onclick = () => {
-        renderMissions();
-        showModal(missionsModal);
-      };
+      // Missions modal wiring (menu button removed; guarded safely)
+      if (openMissionsBtn) {
+        openMissionsBtn.onclick = () => {
+          renderMissions();
+          showModal(missionsModal);
+        };
+      }
       closeMissionsBtn.onclick = () => hideModal(missionsModal);
 
       // Settings modal wiring
