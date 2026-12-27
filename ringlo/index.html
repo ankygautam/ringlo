@@ -459,15 +459,8 @@
       </div>
     </div>
 
-    <!-- Right: Diamonds Counter -->
-    <div class="pointer-events-auto flex items-center gap-2">
-      <button id="diamondsHudBtn" type="button" class="btn-press glass flex h-10 items-center gap-1.5 rounded-xl px-3 text-amber-300 hover:border-amber-400/50" aria-label="Diamonds balance and info" title="What are Diamonds?">
-        <svg class="h-4 w-4 fill-amber-400 drop-shadow-[0_0_6px_rgba(251,191,36,0.85)]" viewBox="0 0 24 24">
-          <path d="M12 2L4.5 12 12 22l7.5-10L12 2z"/>
-        </svg>
-        <span id="shardCountHud" class="text-sm font-extrabold tabular-nums">0</span>
-      </button>
-    </div>
+    <!-- Right: Spacer to keep center score perfectly aligned -->
+    <div class="w-[88px] shrink-0" aria-hidden="true"></div>
   </div>
 
   <!-- Transient Combo / Tier / Record Toast -->
@@ -1562,7 +1555,7 @@
       }
 
       function animateDiamondsBump() {
-        if (prefersReducedMotion) return;
+        if (prefersReducedMotion || !diamondsHudBtn) return;
         diamondsHudBtn.classList.remove('hud-bump');
         void diamondsHudBtn.offsetWidth;
         diamondsHudBtn.classList.add('hud-bump');
@@ -1597,7 +1590,7 @@
       }
 
       function syncHud() {
-        shardCountHud.textContent = save.shards;
+        if (shardCountHud) shardCountHud.textContent = save.shards;
         titleBestScore.textContent = save.highScore;
         if (titleBestStat) titleBestStat.textContent = save.highScore;
         if (titleDiamondsStat) titleDiamondsStat.textContent = save.shards;
@@ -3845,9 +3838,9 @@
         syncHud();
       };
 
-      // Diamonds pill opens quick reference guide cleanly (? button removed)
+      // Diamonds pill removed; guard safely
       if (openInfoBtn) openInfoBtn.onclick = () => openHowToPlay(false);
-      diamondsHudBtn.onclick = () => openHowToPlay(false);
+      if (diamondsHudBtn) diamondsHudBtn.onclick = () => openHowToPlay(false);
       infoLaunchTutBtn.onclick = () => {
         hideModal(infoModal);
         startTutorial();
