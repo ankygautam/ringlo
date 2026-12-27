@@ -4,169 +4,611 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Arcade — 3xample.ca</title>
-  <meta name="description" content="Minimal arcade hub featuring RINGLO." />
+  <meta name="description" content="Retro Macintosh-inspired minimal arcade hub featuring RINGLO." />
   <meta property="og:title" content="3xample.ca Arcade — RINGLO" />
   <meta property="og:description" content="Add your name and try to beat the top leaderboard in RINGLO." />
   <meta property="og:type" content="website" />
   <meta name="twitter:card" content="summary" />
   <meta name="twitter:title" content="3xample.ca Arcade — RINGLO" />
   <meta name="twitter:description" content="Add your name and try to beat the top leaderboard in RINGLO." />
+  <meta name="theme-color" content="#5CE667" />
   <link rel="icon" type="image/svg+xml" href="./ringlo/favicon.svg" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800;900&display=swap" rel="stylesheet" />
   <style>
     *, *::before, *::after {
       box-sizing: border-box;
     }
 
     :root {
-      --bg: #080c16;
-      --surface: rgba(15, 23, 42, 0.72);
-      --border: rgba(148, 163, 184, 0.16);
-      --text: #f8fafc;
-      --muted: #94a3b8;
-      --accent: #22d3ee;
+      --mac-green: #5CE667;
+      --mac-cream: #FAF5EB;
+      --mac-cream-alt: #F1EBD9;
+      --mac-ink: #23201E;
+      --mac-muted: #7C756C;
     }
 
     html, body {
       margin: 0;
       padding: 0;
       min-height: 100%;
-      background:
-        radial-gradient(640px circle at 50% 42%, rgba(34, 211, 238, 0.09), transparent 65%),
-        var(--bg);
-      color: var(--text);
-      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: var(--mac-green);
+      color: var(--mac-ink);
+      font-family: 'Inter', 'Helvetica Neue', Arial, sans-serif;
       -webkit-font-smoothing: antialiased;
     }
 
     body {
-      display: flex;
-      flex-direction: column;
       min-height: 100vh;
       min-height: 100dvh;
-      padding: 32px 24px;
+      display: flex;
+      flex-direction: column;
     }
 
-    main {
+    /* Classic Mac top menu bar */
+    .menubar {
+      height: 32px;
+      background: var(--mac-cream);
+      border-bottom: 2.5px solid var(--mac-ink);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 14px;
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+      user-select: none;
+    }
+
+    .menubar-left {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .menubar-brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: 900;
+    }
+
+    .menubar-item {
+      font-weight: 600;
+      color: var(--mac-ink);
+    }
+
+    .menubar-clock {
+      font-variant-numeric: tabular-nums;
+      font-weight: 700;
+      font-size: 12px;
+    }
+
+    /* Desktop workspace */
+    .desktop {
       flex: 1;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 28px 20px;
+      overflow: hidden;
+    }
+
+    /* Monochrome desktop shortcut icons (left column like reference) */
+    .desktop-icons {
+      position: fixed;
+      top: 56px;
+      left: 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 22px;
+      z-index: 2;
+    }
+
+    .desk-shortcut {
       display: flex;
       flex-direction: column;
       align-items: center;
-      justify-content: center;
+      gap: 6px;
+      text-decoration: none;
+      color: var(--mac-ink);
+      width: 68px;
       text-align: center;
-      gap: 44px;
-    }
-
-    .intro h1 {
-      margin: 0;
-      font-size: clamp(2rem, 5vw, 2.75rem);
+      font-size: 11px;
       font-weight: 800;
-      letter-spacing: -0.04em;
-      line-height: 1.05;
+      transition: transform 0.12s ease;
     }
 
-    .intro p {
-      margin: 10px 0 0;
-      font-size: 0.95rem;
-      color: var(--muted);
-      font-weight: 400;
+    .desk-shortcut:hover {
+      transform: translateY(-2px);
+    }
+
+    .desk-icon-box {
+      width: 52px;
+      height: 52px;
+      border-radius: 14px;
+      border: 2.5px solid var(--mac-ink);
+      background: var(--mac-green);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .desk-shortcut span {
+      padding: 1px 6px;
+      border-radius: 4px;
+      background: rgba(250, 245, 235, 0.85);
+      border: 1.5px solid var(--mac-ink);
+    }
+
+    /* Classic Macintosh App Window */
+    .mac-window {
+      position: relative;
+      z-index: 5;
+      width: 100%;
+      max-width: 720px;
+      background: var(--mac-cream);
+      border: 3px solid var(--mac-ink);
+      border-radius: 16px;
+      box-shadow: 9px 9px 0 var(--mac-ink);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Window Title Bar */
+    .titlebar {
+      display: grid;
+      grid-template-columns: 76px 1fr 76px;
+      align-items: center;
+      padding: 10px 16px;
+      border-bottom: 2.5px solid var(--mac-ink);
+      background: var(--mac-cream);
+    }
+
+    .win-dots {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .win-dot {
+      width: 13px;
+      height: 13px;
+      border-radius: 999px;
+      border: 2.5px solid var(--mac-ink);
+      background: var(--mac-cream);
+    }
+
+    .win-dot.filled {
+      background: var(--mac-ink);
+    }
+
+    .win-title {
+      text-align: center;
+      font-size: 16px;
+      font-weight: 900;
+      letter-spacing: -0.02em;
+    }
+
+    /* Bold Toolbar */
+    .toolbar {
+      display: grid;
+      grid-template-columns: 200px 1fr;
+      border-bottom: 2.5px solid var(--mac-ink);
+      background: var(--mac-cream);
+    }
+
+    .toolbar-left {
+      padding: 9px 14px;
+      border-right: 2.5px solid var(--mac-ink);
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .toolbar-right {
+      padding: 9px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 14px;
+      font-weight: 800;
+    }
+
+    .toolbar-meta {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--mac-ink);
+    }
+
+    /* Window Body: Sidebar + Stipple Scrollbar + Main Pane */
+    .win-body {
+      display: grid;
+      grid-template-columns: 200px 16px 1fr;
+      min-height: 360px;
+    }
+
+    .sidebar {
+      padding: 14px;
+      border-right: 2.5px solid var(--mac-ink);
+      background: var(--mac-cream);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .mac-select {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border: 2.5px solid var(--mac-ink);
+      border-radius: 6px;
+      background: var(--mac-cream);
+      overflow: hidden;
+      font-size: 13px;
+      font-weight: 800;
+    }
+
+    .mac-select-label {
+      padding: 6px 10px;
+    }
+
+    .mac-select-arrow {
+      width: 28px;
+      height: 30px;
+      background: var(--mac-ink);
+      color: var(--mac-cream);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 10px;
+    }
+
+    .tree-header {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 13px;
+      font-weight: 800;
+    }
+
+    .tree-list {
+      margin-left: 7px;
+      padding-left: 12px;
+      border-left: 2px solid var(--mac-ink);
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .tree-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 13px;
+      font-weight: 700;
+      text-decoration: none;
+      color: var(--mac-ink);
+    }
+
+    .tree-item.muted {
+      color: var(--mac-muted);
+      font-weight: 600;
+    }
+
+    .tree-badge {
+      min-width: 22px;
+      height: 20px;
+      padding: 0 6px;
+      border-radius: 999px;
+      background: var(--mac-ink);
+      color: var(--mac-cream);
+      font-size: 11px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .sidebar-foot {
+      margin-top: auto;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--mac-muted);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* Classic Macintosh patterned stipple scrollbar */
+    .mac-scrollbar {
+      border-right: 2.5px solid var(--mac-ink);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      background-color: var(--mac-cream);
+      background-image:
+        radial-gradient(var(--mac-ink) 1px, transparent 1px),
+        radial-gradient(var(--mac-ink) 1px, transparent 1px);
+      background-size: 4px 4px;
+      background-position: 0 0, 2px 2px;
+    }
+
+    .sb-arrow {
+      height: 16px;
+      background: var(--mac-ink);
+      color: var(--mac-cream);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 8px;
+      line-height: 1;
+    }
+
+    /* Main Content Pane */
+    .main-pane {
+      padding: 28px 26px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 20px;
+      background: var(--mac-cream);
+    }
+
+    .intro-note {
+      font-size: 14px;
+      font-weight: 700;
+      line-height: 1.45;
+      color: var(--mac-ink);
+      margin: 0;
     }
 
     .grid {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: center;
-      gap: 28px;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+      gap: 16px;
     }
 
     .app-tile {
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 14px;
+      gap: 10px;
+      padding: 20px 16px;
       text-decoration: none;
-      color: inherit;
+      color: var(--mac-ink);
+      background: var(--mac-cream);
+      border: 2.5px solid var(--mac-ink);
+      border-radius: 12px;
+      box-shadow: 5px 5px 0 var(--mac-ink);
+      transition: transform 0.12s ease, box-shadow 0.12s ease, background-color 0.12s ease;
+    }
+
+    .app-tile:hover,
+    .app-tile:focus-visible {
+      background: var(--mac-green);
+      transform: translate(-2px, -2px);
+      box-shadow: 7px 7px 0 var(--mac-ink);
       outline: none;
-      -webkit-tap-highlight-color: transparent;
+    }
+
+    .app-tile:active {
+      transform: translate(3px, 3px);
+      box-shadow: 2px 2px 0 var(--mac-ink);
     }
 
     .app-icon {
-      width: 112px;
-      height: 112px;
-      border-radius: 28px;
-      background: linear-gradient(160deg, #111a2e 0%, #090e1a 100%);
-      border: 1px solid var(--border);
-      box-shadow:
-        0 20px 50px rgba(0, 0, 0, 0.55),
-        inset 0 1px 0 rgba(255, 255, 255, 0.08);
+      width: 78px;
+      height: 78px;
+      border-radius: 14px;
+      background: var(--mac-cream);
+      border: 2.5px solid var(--mac-ink);
       display: flex;
       align-items: center;
       justify-content: center;
-      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1),
-                  border-color 0.22s ease,
-                  box-shadow 0.22s ease;
-    }
-
-    .app-tile:hover .app-icon,
-    .app-tile:focus-visible .app-icon {
-      transform: translateY(-6px) scale(1.04);
-      border-color: var(--accent, #22d3ee);
-      box-shadow:
-        0 26px 60px rgba(0, 0, 0, 0.65),
-        0 0 36px var(--accent-glow, rgba(34, 211, 238, 0.22)),
-        inset 0 1px 0 rgba(255, 255, 255, 0.14);
-    }
-
-    .app-tile:active .app-icon {
-      transform: translateY(-1px) scale(0.97);
     }
 
     .app-name {
-      font-size: 0.95rem;
-      font-weight: 700;
-      letter-spacing: -0.01em;
-      color: var(--text);
+      font-size: 16px;
+      font-weight: 900;
+      letter-spacing: -0.02em;
     }
 
     .app-meta {
-      margin-top: -10px;
-      font-size: 0.72rem;
-      font-weight: 500;
-      color: var(--muted);
-      letter-spacing: 0.06em;
+      font-size: 11px;
+      font-weight: 800;
       text-transform: uppercase;
+      letter-spacing: 0.08em;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--mac-ink);
+      color: var(--mac-cream);
     }
 
-    footer {
-      text-align: center;
-      font-size: 0.75rem;
-      color: rgba(148, 163, 184, 0.55);
-      letter-spacing: 0.02em;
+    .status-bar {
+      border-top: 2.5px solid var(--mac-ink);
+      padding: 10px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: var(--mac-cream);
     }
 
-    @media (max-width: 480px) {
-      .app-icon {
-        width: 98px;
-        height: 98px;
-        border-radius: 24px;
+    .status-input {
+      flex: 1;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--mac-muted);
+    }
+
+    .mac-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      text-decoration: none;
+      padding: 6px 18px;
+      border: 2.5px solid var(--mac-ink);
+      border-radius: 8px;
+      background: var(--mac-cream);
+      color: var(--mac-ink);
+      font-size: 12px;
+      font-weight: 900;
+      box-shadow: 2px 2px 0 var(--mac-ink);
+      transition: transform 0.1s ease, box-shadow 0.1s ease, background-color 0.12s ease;
+    }
+
+    .mac-btn:hover {
+      background: var(--mac-ink);
+      color: var(--mac-cream);
+    }
+
+    .mac-btn:active {
+      transform: translate(2px, 2px);
+      box-shadow: 0 0 0 var(--mac-ink);
+    }
+
+    @media (max-width: 880px) {
+      .desktop-icons {
+        display: none;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .desktop {
+        padding: 14px 12px;
+      }
+      .toolbar {
+        grid-template-columns: 1fr;
+      }
+      .toolbar-left {
+        display: none;
+      }
+      .win-body {
+        grid-template-columns: 1fr 12px;
+        min-height: 300px;
+      }
+      .sidebar {
+        display: none;
+      }
+      .mac-window {
+        box-shadow: 6px 6px 0 var(--mac-ink);
+      }
+      .titlebar {
+        grid-template-columns: 56px 1fr 56px;
+        padding: 9px 12px;
+      }
+      .menubar-item {
+        display: none;
       }
     }
   </style>
 </head>
 <body>
-  <main>
-    <div class="intro">
-      <h1>Arcade</h1>
-      <p>Add your name and try to beat the top leaderboard.</p>
+  <!-- Classic Macintosh Menu Bar -->
+  <header class="menubar">
+    <div class="menubar-left">
+      <span class="menubar-brand">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <path d="M12 2L4.5 12 12 22l7.5-10L12 2z"/>
+        </svg>
+        3xample.ca
+      </span>
+      <span class="menubar-item">Arcade</span>
+      <span class="menubar-item">Games</span>
     </div>
+    <div id="macClock" class="menubar-clock">12:00</div>
+  </header>
 
-    <nav id="gamesGrid" class="grid" aria-label="Games"></nav>
-  </main>
+  <div class="desktop">
+    <!-- Left Monochrome Desktop Icons -->
+    <nav class="desktop-icons" aria-label="Desktop Shortcuts">
+      <a class="desk-shortcut" href="./ringlo/">
+        <div class="desk-icon-box">
+          <svg width="30" height="30" viewBox="0 0 36 36" fill="none" stroke="#23201E" stroke-width="2.6" aria-hidden="true">
+            <circle cx="18" cy="18" r="13"/>
+            <circle cx="18" cy="18" r="7"/>
+            <circle cx="31" cy="18" r="3" fill="#23201E"/>
+          </svg>
+        </div>
+        <span>RINGLO</span>
+      </a>
+    </nav>
 
-  <footer>3xample.ca</footer>
+    <!-- Main Retro Macintosh Window -->
+    <main class="mac-window">
+      <div class="titlebar">
+        <div class="win-dots" aria-hidden="true">
+          <span class="win-dot filled"></span>
+          <span class="win-dot"></span>
+          <span class="win-dot"></span>
+        </div>
+        <div class="win-title">Arcade</div>
+        <div></div>
+      </div>
+
+      <div class="toolbar">
+        <div class="toolbar-left" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#23201E" stroke-width="2.5"><path d="M12 5v14M5 12h14"/></svg>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#23201E" stroke-width="2.4"><rect x="3" y="3" width="8" height="8" rx="1"/><rect x="13" y="13" width="8" height="8" rx="1"/><circle cx="17" cy="7" r="3"/></svg>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#23201E" stroke-width="2.4"><path d="M8 21h8m-4-4v4m-5-9a5 5 0 0010 0V5H7v7z"/></svg>
+        </div>
+        <div class="toolbar-right">
+          <span># games</span>
+          <span id="gameCountLabel" class="toolbar-meta">Games: [1]</span>
+        </div>
+      </div>
+
+      <div class="win-body">
+        <!-- Left Sidebar -->
+        <aside class="sidebar" aria-label="Game Directory">
+          <div class="mac-select">
+            <span class="mac-select-label">3xample.ca</span>
+            <span class="mac-select-arrow">▼</span>
+          </div>
+
+          <div>
+            <div class="tree-header">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#23201E" stroke-width="2.4" aria-hidden="true">
+                <path d="M3 7a2 2 0 012-2h4l2 2h8a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2V7z"/>
+              </svg>
+              Games
+            </div>
+            <div id="sidebarGameList" class="tree-list" style="margin-top:10px;"></div>
+          </div>
+
+          <div class="sidebar-foot">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+              <circle cx="12" cy="12" r="9"/><path d="M12 8v4l3 2"/>
+            </svg>
+            OS 1.0 Arcade
+          </div>
+        </aside>
+
+        <!-- Classic Stipple Patterned Scrollbar -->
+        <div class="mac-scrollbar" aria-hidden="true">
+          <div class="sb-arrow">▲</div>
+          <div class="sb-arrow">▼</div>
+        </div>
+
+        <!-- Main Games Pane -->
+        <section class="main-pane">
+          <p class="intro-note">Add your name and try to beat the top leaderboard.</p>
+
+          <nav id="gamesGrid" class="grid" aria-label="Games"></nav>
+        </section>
+      </div>
+
+      <!-- Bottom Window Bar -->
+      <footer class="status-bar">
+        <span class="status-input">Select a game icon to launch.</span>
+        <a class="mac-btn" href="./ringlo/">Play</a>
+      </footer>
+    </main>
+  </div>
 
   <script>
     // =========================================================================
@@ -182,60 +624,33 @@
         name: 'RINGLO',
         meta: 'One-Tap',
         href: './ringlo/',
-        accent: 'rgba(34, 211, 238, 0.55)',
-        glow: 'rgba(34, 211, 238, 0.24)',
         iconSvg: `
-          <svg width="72" height="72" viewBox="0 0 72 72" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-            <defs>
-              <filter id="glowCyan" x="-50%" y="-50%" width="200%" height="200%">
-                <feGaussianBlur stdDeviation="2.6" result="blur" />
-                <feMerge>
-                  <feMergeNode in="blur" />
-                  <feMergeNode in="SourceGraphic" />
-                </feMerge>
-              </filter>
-              <filter id="glowAmber" x="-60%" y="-60%" width="220%" height="220%">
-                <feGaussianBlur stdDeviation="2" result="blur" />
-                <feMerge>
-                  <feMergeNode in="blur" />
-                  <feMergeNode in="SourceGraphic" />
-                </feMerge>
-              </filter>
-            </defs>
-            <circle cx="36" cy="36" r="26" stroke="#22d3ee" stroke-opacity="0.32" stroke-width="2.2" />
-            <circle cx="36" cy="36" r="15.5" stroke="#22d3ee" stroke-opacity="0.22" stroke-width="2" />
-            <path d="M 36 10 A 26 26 0 0 1 60.5 27.5" stroke="#22d3ee" stroke-width="2.8" stroke-linecap="round" filter="url(#glowCyan)" />
-            <g filter="url(#glowCyan)">
-              <circle cx="60.5" cy="27.5" r="5.5" fill="#22d3ee" />
-              <circle cx="60.5" cy="27.5" r="2.6" fill="#ffffff" />
+          <svg width="56" height="56" viewBox="0 0 72 72" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <circle cx="36" cy="36" r="26" stroke="#23201E" stroke-opacity="0.35" stroke-width="3" />
+            <circle cx="36" cy="36" r="15.5" stroke="#23201E" stroke-width="3" />
+            <path d="M 36 10 A 26 26 0 0 1 60.5 27.5" stroke="#23201E" stroke-width="4.5" stroke-linecap="round" />
+            <circle cx="60.5" cy="27.5" r="6" fill="#23201E" />
+            <circle cx="60.5" cy="27.5" r="2.2" fill="#FAF5EB" />
+            <g transform="translate(25.2 47.2) rotate(45)">
+              <rect x="-5" y="-5" width="10" height="10" fill="#5CE667" stroke="#23201E" stroke-width="2.6" />
             </g>
-            <g transform="translate(25.2 47.2) rotate(45)" filter="url(#glowAmber)">
-              <rect x="-3.5" y="-3.5" width="7" height="7" rx="1" fill="#fbbf24" />
-            </g>
-            <circle cx="36" cy="36" r="3" fill="#94a3b8" fill-opacity="0.35" />
+            <circle cx="36" cy="36" r="3" fill="#23201E" />
           </svg>
         `
       }
-      // Example — uncomment and add ./your-game/index.html to publish another game:
-      // ,{
-      //   id: 'snake',
-      //   name: 'Snake',
-      //   meta: 'Classic',
-      //   href: './snake/',
-      //   accent: 'rgba(52, 211, 153, 0.55)',
-      //   glow: 'rgba(52, 211, 153, 0.24)',
-      //   iconSvg: '<svg width="56" height="56" viewBox="0 0 56 56" fill="none" xmlns="http://www.w3.org/2000/svg"></svg>'
-      // }
     ];
 
     const grid = document.getElementById('gamesGrid');
-    GAMES.forEach((game) => {
+    const sidebarList = document.getElementById('sidebarGameList');
+    const gameCountLabel = document.getElementById('gameCountLabel');
+
+    gameCountLabel.textContent = `Games: [${GAMES.length}]`;
+
+    GAMES.forEach((game, idx) => {
       const tile = document.createElement('a');
       tile.className = 'app-tile';
       tile.href = game.href;
       tile.setAttribute('aria-label', `Play ${game.name}`);
-      if (game.accent) tile.style.setProperty('--accent', game.accent);
-      if (game.glow) tile.style.setProperty('--accent-glow', game.glow);
 
       const icon = document.createElement('div');
       icon.className = 'app-icon';
@@ -253,7 +668,36 @@
       tile.appendChild(name);
       tile.appendChild(meta);
       grid.appendChild(tile);
+
+      const treeLink = document.createElement('a');
+      treeLink.className = 'tree-item';
+      treeLink.href = game.href;
+      const label = document.createElement('span');
+      label.textContent = `# ${game.id}`;
+      treeLink.appendChild(label);
+      if (idx === 0) {
+        const badge = document.createElement('span');
+        badge.className = 'tree-badge';
+        badge.textContent = '1';
+        treeLink.appendChild(badge);
+      }
+      sidebarList.appendChild(treeLink);
     });
+
+    const soon = document.createElement('div');
+    soon.className = 'tree-item muted';
+    soon.textContent = '# more soon';
+    sidebarList.appendChild(soon);
+
+    // Classic menu bar clock
+    function updateClock() {
+      const el = document.getElementById('macClock');
+      if (!el) return;
+      const d = new Date();
+      el.textContent = d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    }
+    updateClock();
+    setInterval(updateClock, 30000);
   </script>
 </body>
 </html>

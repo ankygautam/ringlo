@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <meta name="theme-color" content="#060913" />
+  <meta name="theme-color" content="#5CE667" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-title" content="RINGLO" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -24,16 +24,12 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --bg-void: #060913;
-      --bg-surface: rgba(13, 20, 36, 0.78);
-      --bg-surface-strong: rgba(10, 16, 30, 0.90);
-      --border-subtle: rgba(148, 163, 184, 0.16);
-      --border-glow: rgba(34, 211, 238, 0.42);
-      --accent-cyan: #22d3ee;
-      --accent-blue: #3b82f6;
-      --accent-purple: #c084fc;
-      --accent-gold: #fbbf24;
-      --accent-rose: #fb7185;
+      --mac-green: #5CE667;
+      --mac-green-soft: #DCFCE0;
+      --mac-cream: #FAF5EB;
+      --mac-cream-alt: #F1EBD9;
+      --mac-ink: #23201E;
+      --mac-muted: #6E675E;
       --ease-spring: cubic-bezier(0.22, 1, 0.36, 1);
     }
 
@@ -51,86 +47,106 @@
       height: 100%;
       overflow: hidden;
       overscroll-behavior: none;
-      background-color: var(--bg-void);
-      font-family: 'Inter', system-ui, -apple-system, sans-serif;
-      color: #f8fafc;
+      background-color: var(--mac-green);
+      font-family: 'Inter', 'Helvetica Neue', Arial, sans-serif;
+      color: var(--mac-ink);
       -webkit-font-smoothing: antialiased;
     }
 
+    /* Frame canvas as a crisp retro Macintosh window on desktop */
+    body {
+      padding: 0;
+    }
     #gameCanvas {
       display: block;
       width: 100%;
       height: 100%;
       touch-action: none;
       cursor: pointer;
+      background: var(--mac-cream);
+    }
+    @media (min-width: 720px) {
+      #gameCanvas {
+        border: 3px solid var(--mac-ink);
+        border-radius: 18px;
+        box-shadow: 8px 8px 0 var(--mac-ink);
+      }
+      body {
+        padding: 14px 18px 20px 14px;
+      }
     }
 
-    /* Premium glass surfaces */
+    /* Classic Macintosh flat cream panels with thick charcoal borders & hard shadows */
     .glass {
-      background: var(--bg-surface);
-      backdrop-filter: blur(18px);
-      -webkit-backdrop-filter: blur(18px);
-      border: 1px solid var(--border-subtle);
-      box-shadow:
-        0 14px 44px rgba(0, 0, 0, 0.52),
-        inset 0 1px 0 rgba(255, 255, 255, 0.07);
+      background: var(--mac-cream) !important;
+      backdrop-filter: none !important;
+      -webkit-backdrop-filter: none !important;
+      border: 2.5px solid var(--mac-ink) !important;
+      box-shadow: 4px 4px 0 var(--mac-ink) !important;
+      color: var(--mac-ink) !important;
     }
 
     .glass-modal {
-      background: var(--bg-surface-strong);
-      backdrop-filter: blur(22px);
-      -webkit-backdrop-filter: blur(22px);
-      border: 1px solid rgba(148, 163, 184, 0.22);
-      box-shadow:
-        0 24px 70px rgba(0, 0, 0, 0.72),
-        inset 0 1px 0 rgba(255, 255, 255, 0.09);
+      background: var(--mac-cream) !important;
+      backdrop-filter: none !important;
+      -webkit-backdrop-filter: none !important;
+      border: 3px solid var(--mac-ink) !important;
+      box-shadow: 8px 8px 0 var(--mac-ink) !important;
+      border-radius: 18px !important;
+      color: var(--mac-ink) !important;
     }
 
     .btn-press {
-      transition: transform 0.14s var(--ease-spring), filter 0.18s ease, border-color 0.18s ease, box-shadow 0.2s ease, background-color 0.18s ease;
+      transition: transform 0.1s ease, box-shadow 0.1s ease, background-color 0.12s ease, color 0.12s ease;
     }
     .btn-press:hover {
-      filter: brightness(1.06);
+      background-color: var(--mac-green-soft);
     }
     .btn-press:active {
-      transform: scale(0.95);
+      transform: translate(2px, 2px) !important;
+      box-shadow: 1px 1px 0 var(--mac-ink) !important;
     }
 
-    /* Primary PLAY / REPLAY shimmer */
+    /* Primary PLAY / REPLAY retro high-contrast button */
     .btn-primary {
       position: relative;
       overflow: hidden;
-      background: linear-gradient(135deg, #22d3ee 0%, #0ea5e9 52%, #6366f1 100%);
-      box-shadow:
-        0 10px 34px rgba(14, 165, 233, 0.36),
-        inset 0 1px 0 rgba(255, 255, 255, 0.38);
+      background: var(--mac-ink) !important;
+      color: var(--mac-cream) !important;
+      border: 2.5px solid var(--mac-ink) !important;
+      box-shadow: 5px 5px 0 var(--mac-green), 5px 5px 0 2.5px var(--mac-ink) !important;
     }
-    .btn-primary::after {
-      content: '';
-      position: absolute;
-      inset: 0;
-      background: linear-gradient(110deg, transparent 22%, rgba(255, 255, 255, 0.32) 48%, transparent 72%);
-      transform: translateX(-120%);
-      animation: btnShimmer 3.4s ease-in-out infinite;
-      pointer-events: none;
+    .btn-primary svg {
+      fill: var(--mac-cream) !important;
+      stroke: var(--mac-cream) !important;
     }
-    @keyframes btnShimmer {
-      0%, 55% { transform: translateX(-120%); }
-      100% { transform: translateX(130%); }
+    .btn-primary:hover {
+      background: var(--mac-green) !important;
+      color: var(--mac-ink) !important;
+      box-shadow: 5px 5px 0 var(--mac-ink) !important;
+    }
+    .btn-primary:hover svg {
+      fill: var(--mac-ink) !important;
+      stroke: var(--mac-ink) !important;
     }
 
-    .glow-text {
-      text-shadow: 0 0 22px rgba(34, 211, 238, 0.5);
-    }
-    .glow-gold {
-      text-shadow: 0 0 20px rgba(251, 191, 36, 0.5);
+    /* Crisp flat typography (no neon blurs) */
+    .glow-text, .glow-gold {
+      text-shadow: none !important;
     }
 
     /* Safe-area spacing for notched phones */
     .hud-pad {
-      padding-top: max(1rem, env(safe-area-inset-top));
-      padding-left: max(1rem, env(safe-area-inset-left));
-      padding-right: max(1rem, env(safe-area-inset-right));
+      padding-top: max(1.1rem, env(safe-area-inset-top));
+      padding-left: max(1.1rem, env(safe-area-inset-left));
+      padding-right: max(1.1rem, env(safe-area-inset-right));
+    }
+    @media (min-width: 720px) {
+      .hud-pad {
+        padding-top: 28px;
+        padding-left: 30px;
+        padding-right: 34px;
+      }
     }
     .menu-pad {
       padding-top: max(1.5rem, env(safe-area-inset-top));
@@ -139,83 +155,173 @@
       padding-right: max(1.25rem, env(safe-area-inset-right));
     }
 
+    /* High-contrast retro theme mapping for Tailwind utilities inside modals & overlays */
+    .bg-slate-900\/80, .bg-slate-900\/75, .bg-slate-900\/70, .bg-slate-900\/60, .bg-slate-950\/82, .bg-slate-950\/80, .bg-slate-950\/75 {
+      background-color: var(--mac-cream-alt) !important;
+    }
+    .bg-slate-800, .bg-slate-800\/90, .bg-slate-800\/85, .bg-slate-800\/80 {
+      background-color: var(--mac-cream) !important;
+    }
+    .bg-slate-700, .bg-slate-700\/80 {
+      background-color: #DCD4C2 !important;
+    }
+    [class*="bg-[#060913]"] {
+      background-color: rgba(92, 230, 103, 0.88) !important;
+      backdrop-filter: none !important;
+      -webkit-backdrop-filter: none !important;
+    }
+    [class*="bg-cyan-500/1"], [class*="bg-cyan-500/2"], [class*="bg-cyan-400"], [class*="bg-emerald-500/1"], [class*="bg-emerald-500/2"], [class*="bg-amber-400/2"], [class*="bg-rose-500/1"] {
+      background-color: var(--mac-green) !important;
+    }
+    .bg-emerald-400, .bg-purple-400 {
+      background-color: var(--mac-ink) !important;
+      color: var(--mac-cream) !important;
+    }
+    .text-white, .text-slate-100, .text-slate-200, .text-slate-300,
+    .text-cyan-200, .text-cyan-300, .text-sky-300, .text-purple-200, .text-purple-300,
+    .text-emerald-300, .text-amber-200, .text-amber-300, .text-yellow-200, .text-rose-200, .text-rose-300 {
+      color: var(--mac-ink) !important;
+    }
+    .text-slate-400, .text-slate-500 {
+      color: var(--mac-muted) !important;
+    }
+    .text-rose-400 {
+      color: #B91C1C !important;
+    }
+    .text-slate-950 {
+      color: var(--mac-ink) !important;
+    }
+    .btn-primary.text-slate-950 {
+      color: var(--mac-cream) !important;
+    }
+    .fill-amber-400, .fill-amber-300 {
+      fill: var(--mac-green) !important;
+      stroke: var(--mac-ink) !important;
+      stroke-width: 2px !important;
+      filter: none !important;
+    }
+    .bg-clip-text {
+      -webkit-background-clip: unset !important;
+      background-clip: unset !important;
+      background: none !important;
+      color: var(--mac-ink) !important;
+      padding: 0 6px;
+      border: 3px solid var(--mac-ink);
+      border-radius: 10px;
+      background-color: var(--mac-green) !important;
+      margin-left: 2px;
+    }
+    [class*="border-slate-"], [class*="border-cyan-"], [class*="border-amber-"], [class*="border-purple-"], [class*="border-rose-"], [class*="border-emerald-"], [class*="border-sky-"] {
+      border-color: var(--mac-ink) !important;
+    }
+    [class*="shadow-["] {
+      box-shadow: none !important;
+    }
+    .drop-shadow-\[0_0_28px_rgba\(34\,211\,238\,0\.38\)\] {
+      filter: none !important;
+    }
+    input::placeholder {
+      color: var(--mac-muted) !important;
+    }
+
+    /* Classic Macintosh stipple-patterned scrollbar inside scrollable modals */
+    .no-scrollbar {
+      scrollbar-width: thin;
+      scrollbar-color: var(--mac-ink) var(--mac-cream-alt);
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      width: 12px;
+      display: block;
+    }
+    .no-scrollbar::-webkit-scrollbar-track {
+      background-color: var(--mac-cream);
+      border: 2px solid var(--mac-ink);
+      border-radius: 6px;
+      background-image:
+        radial-gradient(var(--mac-ink) 1px, transparent 1px),
+        radial-gradient(var(--mac-ink) 1px, transparent 1px);
+      background-size: 4px 4px;
+      background-position: 0 0, 2px 2px;
+    }
+    .no-scrollbar::-webkit-scrollbar-thumb {
+      background: var(--mac-ink);
+      border: 2px solid var(--mac-cream);
+      border-radius: 6px;
+    }
+
     /* Logo subtle animation */
     @keyframes logoFloat {
       0%, 100% { transform: translateY(0px); }
-      50% { transform: translateY(-4px); }
+      50% { transform: translateY(-3px); }
     }
     .logo-float {
       animation: logoFloat 4.2s ease-in-out infinite;
     }
 
-    /* Score / HUD micro-interaction animations */
     @keyframes scorePop {
       0% { transform: scale(1); }
-      38% { transform: scale(1.2); }
+      38% { transform: scale(1.16); }
       100% { transform: scale(1); }
     }
     .score-pop {
-      animation: scorePop 0.22s var(--ease-spring);
+      animation: scorePop 0.2s var(--ease-spring);
     }
 
     @keyframes hudBump {
       0% { transform: scale(1); }
-      40% { transform: scale(1.16); border-color: rgba(251, 191, 36, 0.8); }
+      40% { transform: scale(1.14); background-color: var(--mac-green) !important; }
       100% { transform: scale(1); }
     }
     .hud-bump {
-      animation: hudBump 0.26s var(--ease-spring);
+      animation: hudBump 0.24s var(--ease-spring);
     }
 
-    /* Combo & tier toast banner */
     @keyframes toastPop {
-      0% { opacity: 0; transform: translate(-50%, 10px) scale(0.86); }
-      16% { opacity: 1; transform: translate(-50%, 0) scale(1.04); }
-      28% { opacity: 1; transform: translate(-50%, 0) scale(1); }
-      80% { opacity: 1; transform: translate(-50%, -4px) scale(1); }
-      100% { opacity: 0; transform: translate(-50%, -14px) scale(0.95); }
+      0% { opacity: 0; transform: translate(-50%, 10px) scale(0.9); }
+      16% { opacity: 1; transform: translate(-50%, 0) scale(1.02); }
+      80% { opacity: 1; transform: translate(-50%, -2px) scale(1); }
+      100% { opacity: 0; transform: translate(-50%, -12px) scale(0.96); }
     }
     .toast-active {
       animation: toastPop 1.35s var(--ease-spring) forwards;
     }
 
-    /* Modal & Game Over entrance */
     @keyframes modalIn {
-      from { opacity: 0; transform: translateY(14px) scale(0.96); }
+      from { opacity: 0; transform: translateY(12px) scale(0.97); }
       to { opacity: 1; transform: translateY(0) scale(1); }
     }
     .modal-enter {
-      animation: modalIn 0.24s var(--ease-spring) both;
+      animation: modalIn 0.2s var(--ease-spring) both;
     }
 
     @keyframes goShake {
       0%, 100% { transform: translateX(0); }
-      20% { transform: translateX(-6px); }
-      40% { transform: translateX(6px); }
-      60% { transform: translateX(-4px); }
-      80% { transform: translateX(4px); }
+      20% { transform: translateX(-5px); }
+      40% { transform: translateX(5px); }
+      60% { transform: translateX(-3px); }
+      80% { transform: translateX(3px); }
     }
     .shake-x {
-      animation: goShake 0.34s ease;
+      animation: goShake 0.3s ease;
     }
 
     @keyframes recordGlow {
-      0%, 100% { box-shadow: 0 0 0 rgba(251, 191, 36, 0.2); transform: scale(1); }
-      50% { box-shadow: 0 0 22px rgba(251, 191, 36, 0.45); transform: scale(1.03); }
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.04); }
     }
     .record-pulse {
-      animation: recordGlow 1.8s ease-in-out infinite;
+      animation: recordGlow 1.6s ease-in-out infinite;
     }
 
     @keyframes headingIn {
-      0% { opacity: 0; transform: translateY(-8px) scale(0.92); letter-spacing: 0.28em; }
-      100% { opacity: 1; transform: translateY(0) scale(1); letter-spacing: 0.16em; }
+      0% { opacity: 0; transform: translateY(-6px); }
+      100% { opacity: 1; transform: translateY(0); }
     }
     .heading-enter {
-      animation: headingIn 0.38s var(--ease-spring) both;
+      animation: headingIn 0.28s var(--ease-spring) both;
     }
 
-    /* Animated mini-demos inside How to Play */
+    /* Animated mini-demos inside quick-ref modal */
     @keyframes demoOrbJump {
       0%, 38% { transform: rotate(0deg) translateX(22px); }
       48%, 88% { transform: rotate(150deg) translateX(12px); }
@@ -226,8 +332,8 @@
       animation: demoOrbJump 2.8s ease-in-out infinite;
     }
     @keyframes demoDiamondPulse {
-      0%, 100% { transform: translate(32px, 32px) rotate(45deg) scale(1); opacity: 0.9; }
-      50% { transform: translate(32px, 32px) rotate(45deg) scale(1.22); opacity: 1; }
+      0%, 100% { transform: translate(32px, 32px) rotate(45deg) scale(1); }
+      50% { transform: translate(32px, 32px) rotate(45deg) scale(1.2); }
     }
     .demo-diamond {
       animation: demoDiamondPulse 1.5s ease-in-out infinite;
@@ -249,8 +355,8 @@
       animation: demoHazardSpin 4.2s linear infinite;
     }
     @keyframes demoBarGrow {
-      0%, 100% { transform: scaleY(0.55); opacity: 0.7; }
-      50% { transform: scaleY(1); opacity: 1; }
+      0%, 100% { transform: scaleY(0.55); }
+      50% { transform: scaleY(1); }
     }
     .demo-bar {
       transform-origin: bottom;
@@ -259,48 +365,35 @@
     .demo-bar-2 { animation-delay: 0.25s; }
     .demo-bar-3 { animation-delay: 0.5s; }
 
-    /* Custom toggle switch */
+    /* Retro Macintosh toggle switch */
     .toggle-track {
-      width: 44px;
+      width: 46px;
       height: 24px;
       border-radius: 999px;
-      background: rgba(51, 65, 85, 0.9);
-      border: 1px solid rgba(148, 163, 184, 0.25);
+      background: var(--mac-cream);
+      border: 2.5px solid var(--mac-ink);
       position: relative;
-      transition: background-color 0.2s ease, border-color 0.2s ease;
+      transition: background-color 0.16s ease;
     }
     .toggle-track[data-on="true"] {
-      background: rgba(34, 211, 238, 0.28);
-      border-color: rgba(34, 211, 238, 0.75);
+      background: var(--mac-green);
     }
     .toggle-thumb {
       position: absolute;
       top: 2px;
       left: 2px;
-      width: 18px;
-      height: 18px;
+      width: 15px;
+      height: 15px;
       border-radius: 999px;
-      background: #94a3b8;
-      transition: transform 0.2s var(--ease-spring), background-color 0.2s ease;
+      background: var(--mac-ink);
+      transition: transform 0.18s var(--ease-spring);
     }
     .toggle-track[data-on="true"] .toggle-thumb {
-      transform: translateX(20px);
-      background: #22d3ee;
-      box-shadow: 0 0 10px rgba(34, 211, 238, 0.7);
+      transform: translateX(22px);
     }
 
-    .no-scrollbar::-webkit-scrollbar {
-      display: none;
-    }
-    .no-scrollbar {
-      -ms-overflow-style: none;
-      scrollbar-width: none;
-    }
-
-    /* Respect reduced-motion accessibility preferences */
     @media (prefers-reduced-motion: reduce) {
       .logo-float,
-      .btn-primary::after,
       .record-pulse,
       .demo-orb,
       .demo-diamond,
@@ -321,7 +414,7 @@
     }
   </style>
 </head>
-<body class="relative w-full h-full overflow-hidden bg-[#060913]">
+<body class="relative w-full h-full overflow-hidden">
 
   <!-- Main Game Canvas -->
   <canvas id="gameCanvas"></canvas>
@@ -1188,13 +1281,13 @@
       }
 
       // =========================================================================
-      // PALETTE ESCALATION (Every 20 points: Cyan -> Purple -> Amber -> Crimson)
+      // RETRO MACINTOSH PALETTE ESCALATION (High-contrast cream + charcoal + green)
       // =========================================================================
       const PALETTES = [
-        { name: 'Cyan', primary: '#22d3ee', ring: 'rgba(34, 211, 238, 0.28)', glow: 'rgba(34, 211, 238, 0.45)', bg: '#0B1528' },
-        { name: 'Purple', primary: '#c084fc', ring: 'rgba(192, 132, 252, 0.28)', glow: 'rgba(192, 132, 252, 0.45)', bg: '#150B26' },
-        { name: 'Amber', primary: '#fbbf24', ring: 'rgba(251, 191, 36, 0.28)', glow: 'rgba(251, 191, 36, 0.45)', bg: '#1F1407' },
-        { name: 'Crimson', primary: '#fb7185', ring: 'rgba(251, 113, 133, 0.3)', glow: 'rgba(251, 113, 133, 0.5)', bg: '#210A12' }
+        { name: 'Ink', primary: '#23201E', ring: 'rgba(35, 32, 30, 0.28)', glow: 'rgba(35, 32, 30, 0.12)', bg: '#FAF5EB' },
+        { name: 'Forest', primary: '#14532D', ring: 'rgba(20, 83, 45, 0.28)', glow: 'rgba(92, 230, 103, 0.18)', bg: '#F4FBF4' },
+        { name: 'Mono', primary: '#171717', ring: 'rgba(23, 23, 23, 0.30)', glow: 'rgba(23, 23, 23, 0.12)', bg: '#F3EFE6' },
+        { name: 'Signal', primary: '#991B1B', ring: 'rgba(153, 27, 27, 0.26)', glow: 'rgba(153, 27, 27, 0.14)', bg: '#FCF5F0' }
       ];
 
       function getActivePalette() {
@@ -1331,12 +1424,11 @@
 
       function resize() {
         const dpr = Math.min(window.devicePixelRatio || 1, 2);
-        width = window.innerWidth;
-        height = window.innerHeight;
+        const rect = canvas.getBoundingClientRect();
+        width = Math.max(1, Math.round(rect.width || window.innerWidth));
+        height = Math.max(1, Math.round(rect.height || window.innerHeight));
         canvas.width = Math.floor(width * dpr);
         canvas.height = Math.floor(height * dpr);
-        canvas.style.width = width + 'px';
-        canvas.style.height = height + 'px';
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
         cx = width / 2;
@@ -1485,15 +1577,10 @@
       // =========================================================================
       // HUD & FEEDBACK HELPERS
       // =========================================================================
-      function showToast(text, accent = 'cyan') {
+      function showToast(text, accent = 'ink') {
         if (!comboToast) return;
-        const styles = {
-          cyan: 'border-cyan-400/55 text-cyan-200 shadow-[0_0_24px_rgba(34,211,238,0.35)]',
-          gold: 'border-amber-400/65 text-amber-200 shadow-[0_0_24px_rgba(251,191,36,0.4)]',
-          purple: 'border-purple-400/60 text-purple-200 shadow-[0_0_24px_rgba(192,132,252,0.35)]',
-          rose: 'border-rose-400/60 text-rose-200 shadow-[0_0_24px_rgba(251,113,133,0.35)]'
-        };
-        comboToast.className = `pointer-events-none fixed left-1/2 top-28 sm:top-32 z-20 rounded-full border bg-slate-950/82 px-4 py-1 text-xs font-black uppercase tracking-[0.2em] backdrop-blur-md whitespace-nowrap ${styles[accent] || styles.cyan}`;
+        const isGreen = accent === 'gold' || accent === 'emerald';
+        comboToast.className = `pointer-events-none fixed left-1/2 top-28 sm:top-32 z-20 rounded-full border-[2.5px] border-[#23201E] px-4 py-1 text-xs font-black uppercase tracking-[0.16em] whitespace-nowrap shadow-[3px_3px_0_#23201E] ${isGreen ? 'bg-[#5CE667] text-[#23201E]' : 'bg-[#23201E] text-[#FAF5EB]'}`;
         comboToast.textContent = text;
         void comboToast.offsetWidth;
         comboToast.classList.add('toast-active');
@@ -2203,28 +2290,21 @@
       // =========================================================================
       function draw() {
         const pal = getActivePalette();
+        // Crisp retro Macintosh cream canvas backdrop
         const isBreak = breakTimer > 0;
-        const activeColor = isBreak ? '#fbbf24' : pal.primary;
-        const maxDim = Math.max(width, height);
+        const activeColor = isBreak ? '#23201E' : pal.primary;
+        const bgColor = isBreak ? '#DCFCE0' : pal.bg;
 
-        // Deep midnight radial backdrop
-        const bgGrad = ctx.createRadialGradient(cx, cy, 16, cx, cy, maxDim * 0.78);
-        bgGrad.addColorStop(0, isBreak ? '#291c05' : pal.bg);
-        bgGrad.addColorStop(0.55, '#090f1e');
-        bgGrad.addColorStop(1, '#050811');
-        ctx.fillStyle = bgGrad;
+        ctx.fillStyle = bgColor;
         ctx.fillRect(0, 0, width, height);
 
-        // Subtle drifting starfield for depth
-        const starSpan = maxDim * 0.56;
+        // Subtle 1-bit dithered halftone dots (nostalgic Macintosh texture)
+        ctx.fillStyle = 'rgba(35, 32, 30, 0.08)';
         for (const st of bgStars) {
-          const sx = cx + Math.cos(st.angle) * (st.dist * starSpan);
-          const sy = cy + Math.sin(st.angle) * (st.dist * starSpan);
-          const a = st.alpha * (0.72 + Math.sin(st.twinkle) * 0.28);
-          ctx.fillStyle = `rgba(226, 232, 240, ${a.toFixed(3)})`;
-          ctx.beginPath();
-          ctx.arc(sx, sy, st.r, 0, Math.PI * 2);
-          ctx.fill();
+          const sx = cx + Math.cos(st.angle) * (st.dist * Math.max(width, height) * 0.54);
+          const sy = cy + Math.sin(st.angle) * (st.dist * Math.max(width, height) * 0.54);
+          const sz = Math.max(2, Math.round(st.r * 1.4));
+          ctx.fillRect(Math.round(sx), Math.round(sy), sz, sz);
         }
 
         ctx.save();
@@ -2237,13 +2317,13 @@
         }
         ctx.translate(-cx, -cy);
 
-        // Subtle decorative outer ambient halo ring
-        const haloPulse = prefersReducedMotion ? 1 : (1 + Math.sin(bgPulse * 1.4) * 0.025);
+        // Subtle dashed outer drafting halo
+        const haloPulse = prefersReducedMotion ? 1 : (1 + Math.sin(bgPulse * 1.4) * 0.02);
         ctx.beginPath();
         ctx.arc(cx, cy, outerR * 1.24 * haloPulse, 0, Math.PI * 2);
-        ctx.strokeStyle = isBreak ? 'rgba(251, 191, 36, 0.08)' : 'rgba(148, 163, 184, 0.07)';
-        ctx.lineWidth = 1.25;
-        ctx.setLineDash([4, 10]);
+        ctx.strokeStyle = 'rgba(35, 32, 30, 0.16)';
+        ctx.lineWidth = 1.5;
+        ctx.setLineDash([4, 8]);
         ctx.stroke();
         ctx.setLineDash([]);
 
@@ -2251,38 +2331,35 @@
         const meterR = innerR * 0.48;
         ctx.beginPath();
         ctx.arc(cx, cy, meterR, 0, Math.PI * 2);
-        ctx.strokeStyle = 'rgba(148, 163, 184, 0.14)';
-        ctx.lineWidth = 6;
+        ctx.fillStyle = isBreak ? '#5CE667' : '#F1EBD9';
+        ctx.fill();
+        ctx.strokeStyle = '#23201E';
+        ctx.lineWidth = 2.5;
         ctx.stroke();
 
         const progress = isBreak ? breakTimer / 5.0 : shardStreak / 10;
         if (progress > 0) {
           ctx.beginPath();
-          ctx.arc(cx, cy, meterR, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * progress);
-          ctx.strokeStyle = isBreak ? '#fbbf24' : activeColor;
-          ctx.lineWidth = 6;
+          ctx.arc(cx, cy, meterR - 5, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * progress);
+          ctx.strokeStyle = isBreak ? '#23201E' : '#5CE667';
+          ctx.lineWidth = 5;
           ctx.lineCap = 'round';
-          ctx.shadowColor = isBreak ? '#fbbf24' : activeColor;
-          ctx.shadowBlur = 10;
           ctx.stroke();
-          ctx.shadowBlur = 0;
         }
 
-        ctx.fillStyle = isBreak ? '#fde047' : 'rgba(203, 213, 225, 0.52)';
-        ctx.font = '800 10px Inter, sans-serif';
+        ctx.fillStyle = '#23201E';
+        ctx.font = '900 10px Inter, sans-serif';
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
         ctx.fillText(isBreak ? 'BREAK' : `${shardStreak}/10`, cx, cy);
 
-        // Concentric Orbit Rings with subtle highlight on active ring
+        // Concentric Orbit Rings (crisp ink linework)
         [innerR, outerR].forEach((r, idx) => {
           const isCurrent = (state === 'playing' || state === 'tutorial') && ring === idx;
           ctx.beginPath();
           ctx.arc(cx, cy, r, 0, Math.PI * 2);
-          ctx.strokeStyle = isBreak
-            ? (isCurrent ? 'rgba(251, 191, 36, 0.55)' : 'rgba(251, 191, 36, 0.25)')
-            : (isCurrent ? `${pal.primary}66` : pal.ring);
-          ctx.lineWidth = isCurrent ? 3 : 2;
+          ctx.strokeStyle = isCurrent ? activeColor : pal.ring;
+          ctx.lineWidth = isCurrent ? 3.5 : 2.2;
           ctx.stroke();
         });
 
@@ -2296,7 +2373,7 @@
           const a = Math.max(0, arc.life / arc.maxLife);
           ctx.save();
           ctx.globalAlpha = a * 0.85;
-          ctx.strokeStyle = arc.color;
+          ctx.strokeStyle = '#23201E';
           ctx.lineWidth = 3 * a;
           ctx.lineCap = 'round';
           ctx.beginPath();
@@ -2306,12 +2383,12 @@
           ctx.restore();
         }
 
-        // Expanding ripples
+        // Expanding ripples (flat crisp ink circles)
         for (const rp of ripples) {
           const a = Math.max(0, rp.life / rp.maxLife);
           ctx.save();
-          ctx.globalAlpha = a * 0.7;
-          ctx.strokeStyle = rp.color;
+          ctx.globalAlpha = a * 0.75;
+          ctx.strokeStyle = '#23201E';
           ctx.lineWidth = rp.lineWidth * a;
           ctx.beginPath();
           ctx.arc(rp.x, rp.y, rp.r, 0, Math.PI * 2);
@@ -2319,26 +2396,27 @@
           ctx.restore();
         }
 
-        // Golden Diamonds
+        // Collectible Diamonds (Bright Mac Green #5CE667 + thick charcoal outline!)
         for (const s of shards) {
           const sr = getRingRadius(s.ring);
           const sx = cx + Math.cos(s.angle) * sr;
           const sy = cy + Math.sin(s.angle) * sr;
-          const scale = 1 + Math.sin(s.pulse) * 0.18;
+          const scale = 1 + Math.sin(s.pulse) * 0.14;
           ctx.save();
           ctx.translate(sx, sy);
           ctx.scale(scale, scale);
           ctx.rotate(Math.PI / 4);
-          ctx.fillStyle = '#fbbf24';
-          ctx.shadowColor = '#fbbf24';
-          ctx.shadowBlur = 14;
-          ctx.fillRect(-5.5, -5.5, 11, 11);
-          ctx.fillStyle = '#fffbeb';
+          ctx.fillStyle = '#5CE667';
+          ctx.strokeStyle = '#23201E';
+          ctx.lineWidth = 2.6;
+          ctx.fillRect(-6.5, -6.5, 13, 13);
+          ctx.strokeRect(-6.5, -6.5, 13, 13);
+          ctx.fillStyle = '#FAF5EB';
           ctx.fillRect(-2, -2, 4, 4);
           ctx.restore();
         }
 
-        // Hazards
+        // Hazards (high-contrast flat monochrome charcoal vector shapes)
         for (const h of hazards) {
           const hr = getRingRadius(h.ring);
           const hx = cx + Math.cos(h.angle) * hr;
@@ -2348,36 +2426,45 @@
           ctx.rotate(h.angle + Math.PI / 2);
 
           if (h.type === 'flipper') {
-            ctx.fillStyle = '#a855f7';
-            ctx.shadowColor = '#c084fc';
-            ctx.shadowBlur = 16;
+            ctx.fillStyle = '#FAF5EB';
+            ctx.strokeStyle = '#23201E';
+            ctx.lineWidth = 3;
             ctx.beginPath();
             ctx.arc(0, 0, 12, 0, Math.PI * 2);
             ctx.fill();
-            ctx.fillStyle = '#ffffff';
+            ctx.stroke();
+            ctx.fillStyle = '#23201E';
             ctx.font = '900 13px Inter, sans-serif';
             ctx.textAlign = 'center';
             ctx.textBaseline = 'middle';
             ctx.fillText('⇄', 0, 0.5);
           } else if (h.type === 'pulse' && h.pulsePhase < 1.0) {
             const blink = Math.sin(h.pulsePhase * 24) > 0;
-            ctx.fillStyle = blink ? '#facc15' : 'rgba(250, 204, 21, 0.45)';
-            ctx.shadowColor = '#facc15';
-            ctx.shadowBlur = 12;
+            ctx.fillStyle = blink ? '#23201E' : '#FAF5EB';
+            ctx.strokeStyle = '#23201E';
+            ctx.lineWidth = 2.5;
+            ctx.setLineDash([4, 3]);
             ctx.fillRect(-10, -10, 20, 20);
+            ctx.strokeRect(-10, -10, 20, 20);
+            ctx.setLineDash([]);
           } else if (h.type === 'gate') {
-            ctx.fillStyle = '#f43f5e';
-            ctx.shadowColor = '#fb7185';
-            ctx.shadowBlur = 14;
+            ctx.fillStyle = '#23201E';
             ctx.fillRect(-16, -6, 32, 12);
+            ctx.fillStyle = '#FAF5EB';
+            ctx.fillRect(-11, -1.5, 22, 3);
           } else {
-            ctx.fillStyle = '#ef4444';
-            ctx.shadowColor = '#ef4444';
-            ctx.shadowBlur = 14;
+            ctx.fillStyle = '#23201E';
             ctx.beginPath();
             ctx.moveTo(0, -13);
             ctx.lineTo(11, 10);
             ctx.lineTo(-11, 10);
+            ctx.closePath();
+            ctx.fill();
+            ctx.fillStyle = '#FAF5EB';
+            ctx.beginPath();
+            ctx.moveTo(0, -5);
+            ctx.lineTo(3.5, 5.5);
+            ctx.lineTo(-3.5, 5.5);
             ctx.closePath();
             ctx.fill();
           }
@@ -2394,24 +2481,31 @@
           drawOrb(px, py, activeColor, isBreak);
         }
 
-        // Particles
+        // Particles (crisp retro pixel squares!)
         for (const p of particles) {
           const a = Math.max(0, p.life / p.maxLife);
           ctx.globalAlpha = a;
-          ctx.fillStyle = p.color;
-          ctx.beginPath();
-          ctx.arc(p.x, p.y, p.r * a, 0, Math.PI * 2);
-          ctx.fill();
+          const sz = Math.max(2, p.r * 1.6 * a);
+          ctx.fillStyle = (p.color === '#fbbf24' || p.color === '#fde047') ? '#5CE667' : '#23201E';
+          ctx.strokeStyle = '#23201E';
+          ctx.lineWidth = 1;
+          ctx.fillRect(p.x - sz / 2, p.y - sz / 2, sz, sz);
+          if (p.color === '#fbbf24' || p.color === '#fde047') {
+            ctx.strokeRect(p.x - sz / 2, p.y - sz / 2, sz, sz);
+          }
         }
         ctx.globalAlpha = 1;
 
-        // Floating Texts
+        // Floating Texts (high-contrast charcoal labels with cream stroke halo)
         for (const ft of floatingTexts) {
           const a = Math.max(0, ft.life / ft.maxLife);
           ctx.globalAlpha = a;
-          ctx.fillStyle = ft.color;
           ctx.font = '900 13px Inter, sans-serif';
           ctx.textAlign = 'center';
+          ctx.lineWidth = 4;
+          ctx.strokeStyle = '#FAF5EB';
+          ctx.strokeText(ft.text, ft.x, ft.y);
+          ctx.fillStyle = '#23201E';
           ctx.fillText(ft.text, ft.x, ft.y);
         }
         ctx.globalAlpha = 1;
@@ -2419,7 +2513,7 @@
         ctx.restore();
 
         if (flashAlpha > 0) {
-          ctx.fillStyle = `rgba(255, 255, 255, ${flashAlpha})`;
+          ctx.fillStyle = `rgba(92, 230, 103, ${Math.min(0.42, flashAlpha)})`;
           ctx.fillRect(0, 0, width, height);
         }
       }
@@ -2432,9 +2526,9 @@
           for (let i = 0; i < trail.length; i += 2) {
             const t = trail[i];
             const f = i / trail.length;
-            ctx.fillStyle = activeColor;
-            ctx.globalAlpha = f * 0.65;
-            const sz = Math.max(3, orbR * f * 0.9);
+            ctx.fillStyle = '#23201E';
+            ctx.globalAlpha = f * 0.7;
+            const sz = Math.max(3, orbR * f * 0.95);
             ctx.fillRect(t.x - sz / 2, t.y - sz / 2, sz, sz);
           }
           ctx.globalAlpha = 1;
@@ -2447,12 +2541,13 @@
             if (i === 0) ctx.moveTo(t.x, t.y);
             else ctx.lineTo(t.x + jx, t.y + jy);
           }
-          ctx.strokeStyle = activeColor;
+          ctx.strokeStyle = '#23201E';
           ctx.lineWidth = 3;
-          ctx.globalAlpha = 0.75;
+          ctx.globalAlpha = 0.8;
           ctx.stroke();
           ctx.globalAlpha = 1;
         } else if (style === 'rainbow') {
+          const retroCols = ['#23201E', '#5CE667', '#23201E', '#FAF5EB'];
           for (let i = 1; i < trail.length; i++) {
             const p0 = trail[i - 1];
             const p1 = trail[i];
@@ -2460,10 +2555,10 @@
             ctx.beginPath();
             ctx.moveTo(p0.x, p0.y);
             ctx.lineTo(p1.x, p1.y);
-            ctx.strokeStyle = `hsl(${(i * 18 + performance.now() * 0.25) % 360}, 95%, 65%)`;
-            ctx.lineWidth = Math.max(2, orbR * 1.15 * f);
+            ctx.strokeStyle = retroCols[i % retroCols.length];
+            ctx.lineWidth = Math.max(2.5, orbR * 1.15 * f);
             ctx.lineCap = 'round';
-            ctx.globalAlpha = f * 0.8;
+            ctx.globalAlpha = f * 0.85;
             ctx.stroke();
           }
           ctx.globalAlpha = 1;
@@ -2476,9 +2571,9 @@
             ctx.moveTo(p0.x, p0.y);
             ctx.lineTo(p1.x, p1.y);
             ctx.strokeStyle = activeColor;
-            ctx.lineWidth = Math.max(1.5, orbR * 1.1 * f);
+            ctx.lineWidth = Math.max(1.8, orbR * 0.95 * f);
             ctx.lineCap = 'round';
-            ctx.globalAlpha = f * 0.55;
+            ctx.globalAlpha = f * 0.45;
             ctx.stroke();
           }
           ctx.globalAlpha = 1;
@@ -2489,46 +2584,49 @@
         const skin = isBreak ? 'solar' : save.equippedOrb;
         ctx.save();
         ctx.translate(x, y);
-        ctx.shadowColor = activeColor;
-        ctx.shadowBlur = 22;
 
         if (skin === 'ghost') {
           ctx.beginPath();
           ctx.arc(0, 0, orbR, 0, Math.PI * 2);
-          ctx.strokeStyle = activeColor;
+          ctx.fillStyle = '#FAF5EB';
+          ctx.fill();
+          ctx.strokeStyle = '#23201E';
           ctx.lineWidth = 3.5;
           ctx.stroke();
         } else if (skin === 'glitch') {
           ctx.rotate(angle * 2);
-          ctx.fillStyle = activeColor;
+          ctx.fillStyle = '#23201E';
           ctx.fillRect(-orbR, -orbR, orbR * 2, orbR * 2);
-          ctx.fillStyle = '#ffffff';
+          ctx.fillStyle = '#5CE667';
           ctx.fillRect(-orbR * 0.45, -orbR * 0.45, orbR * 0.9, orbR * 0.9);
         } else if (skin === 'void') {
           ctx.beginPath();
           ctx.arc(0, 0, orbR + 1, 0, Math.PI * 2);
-          ctx.fillStyle = '#090d16';
+          ctx.fillStyle = '#23201E';
           ctx.fill();
-          ctx.strokeStyle = activeColor;
+          ctx.strokeStyle = '#5CE667';
           ctx.lineWidth = 3;
           ctx.stroke();
         } else if (skin === 'solar') {
           ctx.beginPath();
           ctx.arc(0, 0, orbR + 2, 0, Math.PI * 2);
-          ctx.fillStyle = '#fbbf24';
+          ctx.fillStyle = '#5CE667';
           ctx.fill();
+          ctx.strokeStyle = '#23201E';
+          ctx.lineWidth = 3;
+          ctx.stroke();
           ctx.beginPath();
-          ctx.arc(0, 0, orbR * 0.55, 0, Math.PI * 2);
-          ctx.fillStyle = '#fffbeb';
+          ctx.arc(0, 0, orbR * 0.42, 0, Math.PI * 2);
+          ctx.fillStyle = '#23201E';
           ctx.fill();
         } else {
           ctx.beginPath();
           ctx.arc(0, 0, orbR, 0, Math.PI * 2);
-          ctx.fillStyle = activeColor;
+          ctx.fillStyle = '#23201E';
           ctx.fill();
           ctx.beginPath();
-          ctx.arc(0, 0, orbR * 0.48, 0, Math.PI * 2);
-          ctx.fillStyle = '#ffffff';
+          ctx.arc(0, 0, orbR * 0.38, 0, Math.PI * 2);
+          ctx.fillStyle = '#FAF5EB';
           ctx.fill();
         }
         ctx.restore();
@@ -2544,13 +2642,13 @@
           const equipped = save.equippedOrb === item.id;
           const row = document.createElement('button');
           row.type = 'button';
-          row.className = `btn-press flex items-center justify-between rounded-2xl p-3 border text-left ${equipped ? 'bg-cyan-500/15 border-cyan-400/60' : 'bg-slate-900/75 border-slate-700/60 hover:border-slate-500'}`;
+          row.className = `btn-press flex items-center justify-between rounded-xl p-3 border-[2.5px] border-[#23201E] text-left shadow-[3px_3px_0_#23201E] ${equipped ? 'bg-[#5CE667]' : 'bg-[#FAF5EB]'}`;
           row.innerHTML = `
             <div>
-              <div class="text-sm font-bold text-white">${item.name}</div>
-              <div class="text-[11px] text-slate-400">${item.desc}</div>
+              <div class="text-sm font-extrabold text-[#23201E]">${item.name}</div>
+              <div class="text-[11px] font-medium text-[#5A534B]">${item.desc}</div>
             </div>
-            <div class="rounded-xl px-3 py-1.5 text-xs font-extrabold ${equipped ? 'bg-cyan-400 text-slate-950' : owned ? 'bg-slate-700 text-slate-200' : 'bg-amber-500/20 text-amber-300 border border-amber-400/30'}">
+            <div class="rounded-lg px-3 py-1.5 text-xs font-black border-2 border-[#23201E] ${equipped ? 'bg-[#23201E] text-[#FAF5EB]' : owned ? 'bg-[#F1EBD9] text-[#23201E]' : 'bg-[#5CE667] text-[#23201E]'}">
               ${equipped ? 'ON' : owned ? 'EQUIP' : `◆ ${item.cost}`}
             </div>
           `;
@@ -2579,13 +2677,13 @@
           const equipped = save.equippedTrail === item.id;
           const row = document.createElement('button');
           row.type = 'button';
-          row.className = `btn-press flex items-center justify-between rounded-2xl p-3 border text-left ${equipped ? 'bg-purple-500/15 border-purple-400/60' : 'bg-slate-900/75 border-slate-700/60 hover:border-slate-500'}`;
+          row.className = `btn-press flex items-center justify-between rounded-xl p-3 border-[2.5px] border-[#23201E] text-left shadow-[3px_3px_0_#23201E] ${equipped ? 'bg-[#5CE667]' : 'bg-[#FAF5EB]'}`;
           row.innerHTML = `
             <div>
-              <div class="text-sm font-bold text-white">${item.name}</div>
-              <div class="text-[11px] text-slate-400">${item.desc}</div>
+              <div class="text-sm font-extrabold text-[#23201E]">${item.name}</div>
+              <div class="text-[11px] font-medium text-[#5A534B]">${item.desc}</div>
             </div>
-            <div class="rounded-xl px-3 py-1.5 text-xs font-extrabold ${equipped ? 'bg-purple-400 text-slate-950' : owned ? 'bg-slate-700 text-slate-200' : 'bg-amber-500/20 text-amber-300 border border-amber-400/30'}">
+            <div class="rounded-lg px-3 py-1.5 text-xs font-black border-2 border-[#23201E] ${equipped ? 'bg-[#23201E] text-[#FAF5EB]' : owned ? 'bg-[#F1EBD9] text-[#23201E]' : 'bg-[#5CE667] text-[#23201E]'}">
               ${equipped ? 'ON' : owned ? 'EQUIP' : `◆ ${item.cost}`}
             </div>
           `;
@@ -2615,23 +2713,23 @@
           const done = m.progress >= m.target;
           const pct = Math.min(100, Math.round((m.progress / m.target) * 100));
           const card = document.createElement('div');
-          card.className = 'rounded-2xl bg-slate-900/80 border border-slate-700/60 p-3.5';
+          card.className = 'rounded-xl bg-[#FAF5EB] border-[2.5px] border-[#23201E] p-3.5 shadow-[3px_3px_0_#23201E]';
           card.innerHTML = `
             <div class="flex items-center justify-between gap-2 mb-2">
-              <div class="text-xs font-bold text-slate-100">${m.label}</div>
-              <div class="text-[11px] font-extrabold text-amber-300 shrink-0">+◆${m.reward}</div>
+              <div class="text-xs font-extrabold text-[#23201E]">${m.label}</div>
+              <div class="text-[11px] font-black text-[#23201E] shrink-0 rounded-full border-2 border-[#23201E] bg-[#5CE667] px-2 py-0.5">+◆${m.reward}</div>
             </div>
             <div class="flex items-center gap-2">
-              <div class="h-2 flex-1 rounded-full bg-slate-800 overflow-hidden">
-                <div class="h-full rounded-full ${done ? 'bg-emerald-400' : 'bg-cyan-400'}" style="width:${pct}%"></div>
+              <div class="h-2.5 flex-1 rounded-full bg-[#F1EBD9] border-2 border-[#23201E] overflow-hidden">
+                <div class="h-full ${done ? 'bg-[#5CE667]' : 'bg-[#23201E]'}" style="width:${pct}%"></div>
               </div>
-              <span class="text-[10px] font-bold text-slate-400 tabular-nums">${m.progress}/${m.target}</span>
+              <span class="text-[10px] font-extrabold text-[#23201E] tabular-nums">${m.progress}/${m.target}</span>
             </div>
           `;
           if (done && !m.claimed) {
             const btn = document.createElement('button');
             btn.type = 'button';
-            btn.className = 'btn-press mt-2.5 w-full rounded-xl bg-emerald-400 py-2 text-xs font-black uppercase tracking-wider text-slate-950';
+            btn.className = 'btn-press mt-2.5 w-full rounded-lg bg-[#23201E] border-2 border-[#23201E] py-2 text-xs font-black uppercase tracking-wider text-[#FAF5EB]';
             btn.textContent = `Claim +${m.reward} Diamonds`;
             btn.onclick = () => {
               m.claimed = true;
@@ -2772,8 +2870,8 @@
         leaderboardList.innerHTML = '';
         lbModeBadge.textContent = mode === 'global' ? 'Global' : 'Local';
         lbModeBadge.className = mode === 'global'
-          ? 'rounded-full bg-emerald-500/20 border border-emerald-400/40 px-2 py-0.5 text-[9px] font-extrabold uppercase tracking-widest text-emerald-300'
-          : 'rounded-full bg-slate-800 border border-slate-600/60 px-2 py-0.5 text-[9px] font-extrabold uppercase tracking-widest text-slate-300';
+          ? 'rounded-full bg-[#5CE667] border-2 border-[#23201E] px-2 py-0.5 text-[9px] font-black uppercase tracking-widest text-[#23201E]'
+          : 'rounded-full bg-[#F1EBD9] border-2 border-[#23201E] px-2 py-0.5 text-[9px] font-black uppercase tracking-widest text-[#23201E]';
         lbSubtitle.textContent = mode === 'global'
           ? 'Live scores across all players'
           : 'Scores saved on this device';
@@ -2799,18 +2897,11 @@
           const isMe = entry.id === save.playerId;
           const row = document.createElement('div');
           row.className = isMe
-            ? 'flex items-center gap-3 rounded-2xl bg-cyan-500/15 border border-cyan-400/60 px-3 py-2.5'
-            : 'flex items-center gap-3 rounded-2xl bg-slate-900/75 border border-slate-700/60 px-3 py-2.5';
+            ? 'flex items-center gap-3 rounded-xl bg-[#5CE667] border-[2.5px] border-[#23201E] px-3 py-2.5 shadow-[3px_3px_0_#23201E]'
+            : 'flex items-center gap-3 rounded-xl bg-[#FAF5EB] border-2 border-[#23201E] px-3 py-2.5';
 
           const rank = document.createElement('div');
-          const rankColor = idx === 0
-            ? 'bg-amber-400/20 text-amber-300 border-amber-400/50'
-            : idx === 1
-              ? 'bg-slate-300/20 text-slate-200 border-slate-300/50'
-              : idx === 2
-                ? 'bg-orange-400/20 text-orange-300 border-orange-400/50'
-                : 'bg-slate-800 text-slate-400 border-slate-700/60';
-          rank.className = `flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border text-xs font-black tabular-nums ${rankColor}`;
+          rank.className = `flex h-7 w-7 shrink-0 items-center justify-center rounded-full border-2 border-[#23201E] text-xs font-black tabular-nums ${idx < 3 ? 'bg-[#23201E] text-[#FAF5EB]' : 'bg-[#F1EBD9] text-[#23201E]'}`;
           rank.textContent = `#${idx + 1}`;
 
           const nameWrap = document.createElement('div');
@@ -3318,12 +3409,11 @@
 
         if (tut.phase === TUT_STATES.LEARN_ORBITS) {
           ctx.save();
-          ctx.font = '800 10px Inter, sans-serif';
+          ctx.font = '900 10px Inter, sans-serif';
           ctx.textAlign = 'center';
           ctx.textBaseline = 'middle';
-          ctx.fillStyle = `rgba(34, 211, 238, ${0.55 + pulse * 0.4})`;
+          ctx.fillStyle = '#23201E';
           ctx.fillText('OUTER ORBIT', cx, cy - outerR - 16);
-          ctx.fillStyle = `rgba(192, 132, 252, ${0.55 + pulse * 0.4})`;
           ctx.fillText('INNER ORBIT', cx, cy - innerR + 16);
           ctx.restore();
         } else if (tut.phase === TUT_STATES.SWITCH_ORBITS && !tut.done) {
@@ -3331,9 +3421,9 @@
           ctx.save();
           ctx.beginPath();
           ctx.arc(cx, cy, targetR, 0, Math.PI * 2);
-          ctx.strokeStyle = `rgba(34, 211, 238, ${0.45 + pulse * 0.45})`;
-          ctx.lineWidth = 3;
-          ctx.setLineDash([8, 8]);
+          ctx.strokeStyle = `rgba(35, 32, 30, ${0.5 + pulse * 0.45})`;
+          ctx.lineWidth = 3.2;
+          ctx.setLineDash([8, 7]);
           ctx.stroke();
           ctx.setLineDash([]);
           const x1 = cx + Math.cos(angle) * currentR;
@@ -3343,8 +3433,8 @@
           ctx.beginPath();
           ctx.moveTo(x1, y1);
           ctx.lineTo(x2, y2);
-          ctx.strokeStyle = '#22d3ee';
-          ctx.lineWidth = 2.5;
+          ctx.strokeStyle = '#23201E';
+          ctx.lineWidth = 2.8;
           ctx.stroke();
           ctx.restore();
         } else if (tut.phase === TUT_STATES.COLLECT_DIAMOND && !tut.done && shards.length > 0) {
@@ -3354,12 +3444,14 @@
           const sy = cy + Math.sin(s.angle) * sr;
           ctx.save();
           ctx.beginPath();
-          ctx.arc(sx, sy, 16 + pulse * 7, 0, Math.PI * 2);
-          ctx.strokeStyle = `rgba(251, 191, 36, ${0.45 + pulse * 0.45})`;
+          ctx.arc(sx, sy, 16 + pulse * 6, 0, Math.PI * 2);
+          ctx.strokeStyle = '#23201E';
           ctx.lineWidth = 2.5;
+          ctx.setLineDash([5, 4]);
           ctx.stroke();
-          ctx.font = '800 10px Inter, sans-serif';
-          ctx.fillStyle = '#fde047';
+          ctx.setLineDash([]);
+          ctx.font = '900 10px Inter, sans-serif';
+          ctx.fillStyle = '#23201E';
           ctx.textAlign = 'center';
           ctx.fillText('COLLECT', sx, sy - 26);
           ctx.restore();
@@ -3371,19 +3463,19 @@
           const safeR = getRingRadius(h.ring === 1 ? 0 : 1);
           ctx.save();
           ctx.beginPath();
-          ctx.arc(hx, hy, 18 + pulse * 7, 0, Math.PI * 2);
-          ctx.strokeStyle = `rgba(251, 113, 133, ${0.5 + pulse * 0.45})`;
-          ctx.lineWidth = 2.5;
+          ctx.arc(hx, hy, 18 + pulse * 6, 0, Math.PI * 2);
+          ctx.strokeStyle = '#23201E';
+          ctx.lineWidth = 2.8;
           ctx.stroke();
           ctx.beginPath();
           ctx.arc(cx, cy, safeR, 0, Math.PI * 2);
-          ctx.strokeStyle = `rgba(52, 211, 153, ${0.35 + pulse * 0.4})`;
-          ctx.lineWidth = 2.5;
+          ctx.strokeStyle = '#16A34A';
+          ctx.lineWidth = 3;
           ctx.setLineDash([7, 7]);
           ctx.stroke();
           ctx.setLineDash([]);
-          ctx.font = '800 10px Inter, sans-serif';
-          ctx.fillStyle = '#fda4af';
+          ctx.font = '900 10px Inter, sans-serif';
+          ctx.fillStyle = '#23201E';
           ctx.textAlign = 'center';
           ctx.fillText('DODGE', hx, hy - 28);
           ctx.restore();
