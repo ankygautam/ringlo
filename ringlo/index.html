@@ -790,17 +790,11 @@
         </div>
       </div>
 
-      <!-- Completion State (YOU'RE READY!) Panel at the Bottom -->
-      <div id="tutCompleteCard" class="hidden glass-modal modal-enter rounded-2xl p-4 text-center">
-        <h2 class="text-xl sm:text-2xl font-black uppercase tracking-[0.04em] text-[#23201E] leading-none">You're Ready!</h2>
-        <div class="mt-3.5 grid grid-cols-2 gap-2.5">
-          <button id="tutReplayTutBtn" type="button" class="btn-press rounded-xl border-[2.5px] border-[#23201E] bg-[#FAF5EB] py-3 text-xs font-black uppercase tracking-[0.14em] text-[#23201E] shadow-[3px_3px_0_#23201E]">
-            Replay
-          </button>
-          <button id="tutEnterGameBtn" type="button" class="btn-press btn-primary rounded-xl py-3 text-xs font-black uppercase tracking-[0.14em]">
-            Enter Game
-          </button>
-        </div>
+      <!-- Completion State: Single minimal Start the Game button -->
+      <div id="tutCompleteCard" class="hidden modal-enter">
+        <button id="tutEnterGameBtn" type="button" class="btn-press btn-primary w-full rounded-2xl py-4 text-base font-black uppercase tracking-[0.18em]">
+          Start the Game
+        </button>
       </div>
     </div>
   </div>
@@ -1410,7 +1404,6 @@
       const tutDesc = document.getElementById('tutDesc');
       const tutStatus = document.getElementById('tutStatus');
       const tutEnterGameBtn = document.getElementById('tutEnterGameBtn');
-      const tutReplayTutBtn = document.getElementById('tutReplayTutBtn');
       let gameMode = 'endless'; // 'endless' | 'levels'
 
       // =========================================================================
@@ -3767,7 +3760,6 @@
       infoGotItBtn.onclick = dismissHowToPlay;
 
       tutSkipBtn.onclick = () => exitTutorial(false);
-      tutReplayTutBtn.onclick = () => startTutorial();
       tutEnterGameBtn.onclick = () => {
         gameMode = 'endless';
         exitTutorial(true);
