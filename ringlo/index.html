@@ -531,23 +531,13 @@
         Play
       </button>
 
-      <!-- Secondary Navigation Grid (Minimal: Top & Settings) -->
-      <div class="grid grid-cols-2 gap-2">
-        <button id="openLeaderboardBtn" type="button" class="btn-press glass flex flex-col items-center justify-center gap-1 rounded-2xl py-2.5 text-slate-200 hover:border-purple-400/50">
-          <svg class="h-4 w-4 text-purple-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M8 21h8m-4-4v4m-5-9a5 5 0 0010 0V5H7v7zm10-4h2a2 2 0 01-2 2M7 8H5a2 2 0 002 2"/>
-          </svg>
-          <span class="text-[10px] font-bold uppercase tracking-wider">Top <span id="titleBestScore" class="hidden">0</span></span>
-        </button>
-
-        <button id="openSettingsBtn" type="button" class="btn-press glass flex flex-col items-center justify-center gap-1 rounded-2xl py-2.5 text-slate-200 hover:border-sky-400/50">
-          <svg class="h-4 w-4 text-sky-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/>
-            <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
-          </svg>
-          <span class="text-[10px] font-bold uppercase tracking-wider">Set</span>
-        </button>
-      </div>
+      <!-- Secondary Navigation (Minimal: Leaderboard only) -->
+      <button id="openLeaderboardBtn" type="button" class="btn-press glass w-full flex items-center justify-center gap-2 rounded-2xl py-3 text-slate-200 hover:border-purple-400/50">
+        <svg class="h-4 w-4 text-purple-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M8 21h8m-4-4v4m-5-9a5 5 0 0010 0V5H7v7zm10-4h2a2 2 0 01-2 2M7 8H5a2 2 0 002 2"/>
+        </svg>
+        <span class="text-xs font-black uppercase tracking-[0.16em]">Leaderboard <span id="titleBestScore" class="hidden">0</span></span>
+      </button>
     </div>
   </div>
 
@@ -3907,11 +3897,13 @@
       }
       closeMissionsBtn.onclick = () => hideModal(missionsModal);
 
-      // Settings modal wiring
-      openSettingsBtn.onclick = () => {
-        syncSettingsUI();
-        showModal(settingsModal);
-      };
+      // Settings modal wiring (main menu button removed; guarded safely)
+      if (openSettingsBtn) {
+        openSettingsBtn.onclick = () => {
+          syncSettingsUI();
+          showModal(settingsModal);
+        };
+      }
       closeSettingsBtn.onclick = () => hideModal(settingsModal);
       settingsDoneBtn.onclick = () => hideModal(settingsModal);
       settingsSoundToggle.onclick = () => {
