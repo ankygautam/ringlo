@@ -120,16 +120,21 @@
 
     <div class="w-full max-w-xs flex flex-col gap-3">
       <!-- Player Name Input -->
-      <div class="glass flex items-center gap-2 rounded-2xl px-3.5 py-2.5 border border-slate-700/60 focus-within:border-cyan-400/60 transition-colors">
-        <svg class="h-4 w-4 shrink-0 text-cyan-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/>
-        </svg>
-        <input id="playerNameInput" type="text" maxlength="20" placeholder="Enter your name" autocomplete="nickname" spellcheck="false"
-          class="w-full bg-transparent text-sm font-bold text-white placeholder-slate-400 outline-none select-text"
-          style="user-select:text;-webkit-user-select:text;" />
-        <button id="saveNameBtn" type="button" class="btn-press shrink-0 rounded-lg bg-cyan-500/20 border border-cyan-400/40 px-2.5 py-1 text-[10px] font-extrabold uppercase tracking-wider text-cyan-300 hover:bg-cyan-500/30">
-          Save
-        </button>
+      <div class="flex flex-col gap-1.5">
+        <div id="titleNameBox" class="glass flex items-center gap-2 rounded-2xl px-3.5 py-2.5 border border-slate-700/60 focus-within:border-cyan-400/60 transition-colors">
+          <svg class="h-4 w-4 shrink-0 text-cyan-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/>
+          </svg>
+          <input id="playerNameInput" type="text" maxlength="20" placeholder="Enter your name (required)" autocomplete="nickname" spellcheck="false" required
+            class="w-full bg-transparent text-sm font-bold text-white placeholder-slate-400 outline-none select-text"
+            style="user-select:text;-webkit-user-select:text;" />
+          <button id="saveNameBtn" type="button" class="btn-press shrink-0 rounded-lg bg-cyan-500/20 border border-cyan-400/40 px-2.5 py-1 text-[10px] font-extrabold uppercase tracking-wider text-cyan-300 hover:bg-cyan-500/30">
+            Save
+          </button>
+        </div>
+        <div id="titleNameError" class="hidden text-center text-[11px] font-bold text-rose-400">
+          Please enter your name to play
+        </div>
       </div>
 
       <button id="playBtn" class="btn-press w-full rounded-2xl bg-gradient-to-r from-cyan-400 to-sky-500 py-4 text-lg font-black uppercase tracking-widest text-slate-950 shadow-[0_0_32px_rgba(34,211,238,0.45)] hover:brightness-110">
@@ -182,7 +187,7 @@
       <!-- Quick Name / Leaderboard Submit -->
       <div class="mt-3 rounded-2xl bg-slate-900/80 border border-slate-700/50 p-2.5">
         <div id="goNameRow" class="flex items-center gap-1.5">
-          <input id="goNameInput" type="text" maxlength="20" placeholder="Add name for leaderboard" autocomplete="nickname" spellcheck="false"
+          <input id="goNameInput" type="text" maxlength="20" placeholder="Name required for leaderboard" autocomplete="nickname" spellcheck="false" required
             class="min-w-0 flex-1 rounded-xl bg-slate-950/70 border border-slate-700/60 px-2.5 py-1.5 text-xs font-bold text-white placeholder-slate-500 outline-none focus:border-cyan-400/60 select-text"
             style="user-select:text;-webkit-user-select:text;" />
           <button id="goSaveScoreBtn" type="button" class="btn-press shrink-0 rounded-xl bg-cyan-400 px-3 py-1.5 text-[11px] font-black uppercase tracking-wider text-slate-950">
@@ -628,6 +633,8 @@
       const infoGotItBtn = document.getElementById('infoGotItBtn');
       const titleOverlay = document.getElementById('titleOverlay');
       const titleBestScore = document.getElementById('titleBestScore');
+      const titleNameBox = document.getElementById('titleNameBox');
+      const titleNameError = document.getElementById('titleNameError');
       const playerNameInput = document.getElementById('playerNameInput');
       const saveNameBtn = document.getElementById('saveNameBtn');
       const playBtn = document.getElementById('playBtn');
@@ -782,7 +789,45 @@
       // =========================================================================
       // START / RESET / GAME OVER
       // =========================================================================
+      function showNameRequiredError() {
+        titleNameBox.classList.remove('border-slate-700/60');
+        titleNameBox.classList.add('border-rose-400');
+        titleNameError.classList.remove('hidden');
+        playerNameInput.focus();
+      }
+
+      function clearNameRequiredError() {
+        titleNameBox.classList.remove('border-rose-400');
+        titleNameBox.classList.add('border-slate-700/60');
+        titleNameError.classList.add('hidden');
+      }
+
+      function ensurePlayerName() {
+        const candidate = sanitizeName(playerNameInput ? playerNameInput.value : save.playerName);
+        if (candidate) {
+          savePlayerName(candidate);
+          clearNameRequiredError();
+          return true;
+        }
+        if (sanitizeName(save.playerName)) {
+          clearNameRequiredError();
+          return true;
+        }
+        showNameRequiredError();
+        return false;
+      }
+
       function startGame() {
+        if (!ensurePlayerName()) {
+          if (state !== 'title') {
+            state = 'title';
+            gameOverOverlay.classList.add('hidden');
+            gameOverOverlay.classList.remove('flex');
+            titleOverlay.classList.remove('hidden');
+            scoreContainer.classList.add('opacity-0');
+          }
+          return;
+        }
         state = 'playing';
         score = 0;
         scoreTimer = 0;
@@ -1844,14 +1889,22 @@
 
       function handleSaveTitleName() {
         const clean = savePlayerName(playerNameInput.value);
-        saveNameBtn.textContent = clean ? 'Saved!' : 'Save';
-        if (clean && save.highScore > 0) {
+        if (!clean) {
+          showNameRequiredError();
+          return;
+        }
+        clearNameRequiredError();
+        saveNameBtn.textContent = 'Saved!';
+        if (save.highScore > 0) {
           submitScoreToLeaderboard(save.highScore);
         }
         setTimeout(() => { saveNameBtn.textContent = 'Save'; }, 1200);
         playerNameInput.blur();
       }
       saveNameBtn.onclick = handleSaveTitleName;
+      playerNameInput.addEventListener('input', () => {
+        if (sanitizeName(playerNameInput.value)) clearNameRequiredError();
+      });
       playerNameInput.addEventListener('keydown', (e) => {
         if (e.key === 'Enter') handleSaveTitleName();
       });
@@ -1877,10 +1930,6 @@
       });
 
       playBtn.onclick = () => {
-        // Save any typed name automatically before starting
-        if (playerNameInput && playerNameInput.value.trim()) {
-          savePlayerName(playerNameInput.value);
-        }
         startGame();
       };
       retryBtn.onclick = () => { if (!gameOverLock) startGame(); };
