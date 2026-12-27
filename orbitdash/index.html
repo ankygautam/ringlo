@@ -625,6 +625,101 @@
     </div>
   </div>
 
+  <!-- Interactive Playable Tutorial Overlay -->
+  <div id="tutorialOverlay" class="pointer-events-none fixed inset-0 z-30 hidden flex-col justify-between menu-pad">
+    <!-- Top Bar: Progress, Restart, Skip/Exit -->
+    <div class="pointer-events-auto mx-auto flex w-full max-w-md items-center justify-between gap-2">
+      <div class="glass flex items-center gap-2 rounded-2xl px-3 py-2">
+        <span class="h-2 w-2 rounded-full bg-cyan-400 animate-pulse"></span>
+        <span id="tutStepLabel" class="text-[11px] font-black uppercase tracking-[0.16em] text-cyan-300 tabular-nums">1 / 6</span>
+        <div id="tutDots" class="flex items-center gap-1 ml-1"></div>
+      </div>
+
+      <div class="flex items-center gap-1.5">
+        <button id="tutRestartBtn" type="button" class="btn-press glass flex h-9 items-center justify-center rounded-xl px-2.5 text-[10px] font-extrabold uppercase tracking-wider text-slate-200 hover:border-cyan-400/50" aria-label="Restart Tutorial" title="Restart">
+          Restart
+        </button>
+        <button id="tutSkipBtn" type="button" class="btn-press glass flex h-9 items-center justify-center rounded-xl px-3 text-[10px] font-extrabold uppercase tracking-wider text-amber-300 hover:border-amber-400/50">
+          Skip
+        </button>
+      </div>
+    </div>
+
+    <!-- Bottom Guided Instruction Card -->
+    <div class="pointer-events-auto mx-auto w-full max-w-sm">
+      <!-- Steps 1-5 Card -->
+      <div id="tutCard" class="glass-modal modal-enter rounded-3xl p-4 sm:p-5 text-center">
+        <div id="tutBadge" class="inline-flex items-center gap-1.5 rounded-full bg-cyan-500/15 border border-cyan-400/40 px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-[0.18em] text-cyan-300">
+          Step 1
+        </div>
+        <h2 id="tutTitle" class="mt-2 text-lg sm:text-xl font-black text-white tracking-tight">Welcome to Orbit Dash!</h2>
+        <p id="tutDesc" class="mt-1 text-xs sm:text-[13px] text-slate-300 leading-relaxed">Two orbits. One mission. Stay alive!</p>
+
+        <!-- Real Control Pills -->
+        <div id="tutControls" class="mt-2.5 hidden items-center justify-center gap-1.5 text-[10px] font-bold">
+          <span class="rounded-lg bg-slate-800/90 border border-cyan-400/40 px-2 py-1 text-cyan-200">Tap / Click</span>
+          <span class="rounded-lg bg-slate-800/90 border border-slate-700 px-2 py-1 text-slate-200">Space</span>
+          <span class="rounded-lg bg-slate-800/90 border border-slate-700 px-2 py-1 text-slate-200">↑ / ↓</span>
+        </div>
+
+        <!-- Step 5 Scoring Summary Pills -->
+        <div id="tutScoreSummary" class="mt-2.5 hidden grid-cols-2 gap-1.5 text-left text-[10px]">
+          <div class="rounded-xl bg-slate-900/80 border border-slate-700/60 px-2.5 py-1.5">
+            <div class="font-black text-white">+1 pt</div>
+            <div class="text-slate-400">Every 0.85s survived</div>
+          </div>
+          <div class="rounded-xl bg-slate-900/80 border border-amber-500/30 px-2.5 py-1.5">
+            <div class="font-black text-amber-300">+1 pt • +1 ◆</div>
+            <div class="text-slate-400">Each diamond picked</div>
+          </div>
+          <div class="rounded-xl bg-slate-900/80 border border-sky-500/30 px-2.5 py-1.5">
+            <div class="font-black text-sky-300">Near-Miss</div>
+            <div class="text-slate-400">Combo bonus points</div>
+          </div>
+          <div class="rounded-xl bg-slate-900/80 border border-purple-500/30 px-2.5 py-1.5">
+            <div class="font-black text-purple-300">Every 20 pts</div>
+            <div class="text-slate-400">Faster level &amp; theme</div>
+          </div>
+        </div>
+
+        <!-- Live Feedback Status -->
+        <div id="tutStatus" class="mt-2.5 min-h-[18px] text-[11px] font-extrabold tracking-wide text-cyan-300"></div>
+
+        <!-- Action Buttons -->
+        <div class="mt-2.5 flex items-center justify-center gap-2">
+          <button id="tutRetryStepBtn" type="button" class="hidden btn-press flex-1 rounded-xl bg-slate-800/85 border border-slate-700/70 py-2.5 text-[11px] font-extrabold uppercase tracking-wider text-slate-200 hover:border-cyan-400/50">
+            Retry Step
+          </button>
+          <button id="tutNextBtn" type="button" class="hidden btn-press btn-primary flex-1 rounded-xl py-2.5 text-xs font-black uppercase tracking-[0.18em] text-slate-950">
+            Next
+          </button>
+        </div>
+      </div>
+
+      <!-- Step 6: Completion Card -->
+      <div id="tutCompleteCard" class="hidden glass-modal modal-enter rounded-3xl p-5 text-center">
+        <div class="record-pulse mx-auto mb-2 inline-flex items-center gap-1.5 rounded-full bg-emerald-500/15 border border-emerald-400/50 px-3 py-1 text-[10px] font-black uppercase tracking-[0.18em] text-emerald-300">
+          Tutorial Complete!
+        </div>
+        <h2 class="text-2xl font-black text-white tracking-tight">You're Ready to Dash</h2>
+        <p class="mt-1 text-xs text-slate-300">Switch fast, collect <span class="text-amber-300 font-bold">◆ Diamonds</span>, trigger Break Mode at 10, and climb the global leaderboard.</p>
+
+        <button id="tutPlayFullBtn" type="button" class="btn-press btn-primary mt-4 w-full rounded-2xl py-3.5 text-sm font-black uppercase tracking-[0.2em] text-slate-950">
+          Play Full Game
+        </button>
+
+        <div class="mt-2.5 grid grid-cols-2 gap-2">
+          <button id="tutMenuBtn" type="button" class="btn-press rounded-xl bg-slate-800/85 border border-slate-700/70 py-2.5 text-[11px] font-bold uppercase tracking-wider text-slate-200 hover:border-slate-500">
+            Main Menu
+          </button>
+          <button id="tutReplayTutBtn" type="button" class="btn-press rounded-xl bg-slate-800/85 border border-slate-700/70 py-2.5 text-[11px] font-bold uppercase tracking-wider text-cyan-300 hover:border-cyan-400/50">
+            Replay Tutorial
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- Settings Modal -->
   <div id="settingsModal" class="fixed inset-0 z-40 hidden items-center justify-center bg-[#060913]/80 backdrop-blur-md p-4">
     <div class="glass-modal modal-enter w-full max-w-sm rounded-3xl p-5">
@@ -655,6 +750,14 @@
           <span id="settingsHapticsTrack" class="toggle-track" data-on="true"><span class="toggle-thumb"></span></span>
         </button>
 
+        <button id="settingsCameraToggle" type="button" class="btn-press flex items-center justify-between rounded-2xl bg-slate-900/80 border border-slate-700/60 px-4 py-3 text-left">
+          <div>
+            <div class="text-sm font-bold text-white">Camera Effects</div>
+            <div class="text-[11px] text-slate-400">Dynamic zoom &amp; screen shake</div>
+          </div>
+          <span id="settingsCameraTrack" class="toggle-track" data-on="true"><span class="toggle-thumb"></span></span>
+        </button>
+
         <button id="settingsFullscreenBtn" type="button" class="btn-press flex items-center justify-between rounded-2xl bg-slate-900/80 border border-slate-700/60 px-4 py-3 text-left">
           <div>
             <div class="text-sm font-bold text-white">Fullscreen Mode</div>
@@ -667,8 +770,8 @@
 
         <button id="settingsHowToBtn" type="button" class="btn-press flex items-center justify-between rounded-2xl bg-slate-900/80 border border-slate-700/60 px-4 py-3 text-left">
           <div>
-            <div class="text-sm font-bold text-white">How to Play</div>
-            <div class="text-[11px] text-slate-400">4-step animated guide</div>
+            <div class="text-sm font-bold text-white">Interactive Tutorial</div>
+            <div class="text-[11px] text-slate-400">Play the 6-step guided practice</div>
           </div>
           <svg class="h-5 w-5 text-sky-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/>
@@ -874,6 +977,7 @@
               missions: Array.isArray(data.missions) && data.missions.length === 3 ? data.missions : createDailyMissions(),
               muted: Boolean(data.muted),
               haptics: data.haptics === undefined ? true : Boolean(data.haptics),
+              cameraEffects: data.cameraEffects === undefined ? true : Boolean(data.cameraEffects),
               seenTutorial: Boolean(data.seenTutorial),
               playerId: typeof data.playerId === 'string' && data.playerId ? data.playerId : generatePlayerId(),
               playerName: sanitizeName(data.playerName),
@@ -893,6 +997,7 @@
           missions: createDailyMissions(),
           muted: false,
           haptics: true,
+          cameraEffects: true,
           seenTutorial: false,
           playerId: generatePlayerId(),
           playerName: '',
@@ -1161,9 +1266,29 @@
       const settingsSoundTrack = document.getElementById('settingsSoundTrack');
       const settingsHapticsToggle = document.getElementById('settingsHapticsToggle');
       const settingsHapticsTrack = document.getElementById('settingsHapticsTrack');
+      const settingsCameraToggle = document.getElementById('settingsCameraToggle');
+      const settingsCameraTrack = document.getElementById('settingsCameraTrack');
       const settingsFullscreenBtn = document.getElementById('settingsFullscreenBtn');
       const settingsFsStatus = document.getElementById('settingsFsStatus');
       const settingsHowToBtn = document.getElementById('settingsHowToBtn');
+      const tutorialOverlay = document.getElementById('tutorialOverlay');
+      const tutStepLabel = document.getElementById('tutStepLabel');
+      const tutDots = document.getElementById('tutDots');
+      const tutRestartBtn = document.getElementById('tutRestartBtn');
+      const tutSkipBtn = document.getElementById('tutSkipBtn');
+      const tutCard = document.getElementById('tutCard');
+      const tutCompleteCard = document.getElementById('tutCompleteCard');
+      const tutBadge = document.getElementById('tutBadge');
+      const tutTitle = document.getElementById('tutTitle');
+      const tutDesc = document.getElementById('tutDesc');
+      const tutControls = document.getElementById('tutControls');
+      const tutScoreSummary = document.getElementById('tutScoreSummary');
+      const tutStatus = document.getElementById('tutStatus');
+      const tutRetryStepBtn = document.getElementById('tutRetryStepBtn');
+      const tutNextBtn = document.getElementById('tutNextBtn');
+      const tutPlayFullBtn = document.getElementById('tutPlayFullBtn');
+      const tutMenuBtn = document.getElementById('tutMenuBtn');
+      const tutReplayTutBtn = document.getElementById('tutReplayTutBtn');
 
       // =========================================================================
       // CANVAS LAYOUT & STATE
@@ -1205,8 +1330,82 @@
       }
       window.addEventListener('resize', resize);
 
+      // Dynamic Camera Zoom Configuration (render-only; collisions unchanged)
+      const ZOOM_CONFIG = {
+        base: 1.0,
+        diamond: 1.04,
+        milestone: 1.06,
+        nearMiss: 1.07,
+        breakMode: 1.10,
+        breakHold: 1.04,
+        tierBonusMax: 0.03,
+        maxZoom: 1.12
+      };
+
+      let cameraZoom = ZOOM_CONFIG.base;
+      let cameraImpulse = 0;
+      let lastZoomMilestone = 0;
+
+      function canUseCameraEffects() {
+        return Boolean(save.cameraEffects && !prefersReducedMotion);
+      }
+
+      function getMaxSafeViewportZoom() {
+        const minHalf = Math.min(width, height) * 0.5;
+        const safeFit = minHalf / Math.max(1, outerR + orbR + 20);
+        return Math.max(1.0, Math.min(ZOOM_CONFIG.maxZoom, safeFit));
+      }
+
+      function triggerZoom(peakScale) {
+        if (!canUseCameraEffects()) return;
+        const boost = Math.max(0, peakScale - ZOOM_CONFIG.base);
+        if (boost > cameraImpulse) {
+          cameraImpulse = Math.min(0.14, boost);
+        }
+      }
+
+      function resetCamera() {
+        cameraZoom = ZOOM_CONFIG.base;
+        cameraImpulse = 0;
+        lastZoomMilestone = 0;
+      }
+
+      function updateCameraZoom(dt) {
+        if (!canUseCameraEffects() || state === 'title' || state === 'gameover') {
+          cameraImpulse *= Math.exp(-8 * dt);
+          if (cameraImpulse < 0.0005) cameraImpulse = 0;
+          cameraZoom += (ZOOM_CONFIG.base - cameraZoom) * Math.min(1, dt * 8);
+          if (Math.abs(cameraZoom - ZOOM_CONFIG.base) < 0.0005) cameraZoom = ZOOM_CONFIG.base;
+          return;
+        }
+
+        // Decay temporary zoom impulse smoothly back to 0
+        cameraImpulse *= Math.exp(-4.0 * dt);
+        if (cameraImpulse < 0.0005) cameraImpulse = 0;
+
+        let baseTarget = ZOOM_CONFIG.base;
+        if (state === 'playing') {
+          const tier = Math.floor(score / 20);
+          // Subtle progressive tension zoom in later levels (capped cleanly)
+          baseTarget += Math.min(ZOOM_CONFIG.tierBonusMax, tier * 0.006);
+          if (breakTimer > 0) {
+            baseTarget = Math.max(baseTarget, ZOOM_CONFIG.breakHold);
+          }
+          // Subtle controlled breathing pulse at higher difficulty
+          if (tier >= 1) {
+            const pulseAmp = Math.min(0.009, 0.002 + tier * 0.0015);
+            baseTarget += Math.sin(bgPulse * (1.8 + Math.min(tier * 0.15, 1.2))) * pulseAmp;
+          }
+        }
+
+        const maxAllowed = getMaxSafeViewportZoom();
+        const desired = Math.max(ZOOM_CONFIG.base, Math.min(maxAllowed, baseTarget + cameraImpulse));
+        const lerpRate = desired > cameraZoom ? 10 : 6.2;
+        cameraZoom += (desired - cameraZoom) * Math.min(1, dt * lerpRate);
+      }
+
       // Game State
-      let state = 'title'; // 'title' | 'playing' | 'gameover'
+      let state = 'title'; // 'title' | 'playing' | 'tutorial' | 'gameover'
       let score = 0;
       let lastRenderedScore = -1;
       let lastTier = 0;
@@ -1311,6 +1510,7 @@
         soundOffIcon.classList.toggle('hidden', !save.muted);
         if (settingsSoundTrack) settingsSoundTrack.dataset.on = String(!save.muted);
         if (settingsHapticsTrack) settingsHapticsTrack.dataset.on = String(Boolean(save.haptics));
+        if (settingsCameraTrack) settingsCameraTrack.dataset.on = String(Boolean(save.cameraEffects));
         if (settingsFullscreenBtn) {
           const canFs = Boolean(document.documentElement.requestFullscreen);
           settingsFullscreenBtn.classList.toggle('hidden', !canFs);
@@ -1372,16 +1572,23 @@
         }
       }
 
-      // Check for level-up transitions during gameplay
+      // Check for level-up transitions & score milestones during gameplay
       function checkTierUp() {
         const tier = Math.floor(score / 20);
         if (tier > lastTier) {
           lastTier = tier;
           const pal = getActivePalette();
           spawnRipple(cx, cy, pal.primary, innerR * 0.5, outerR * 1.45, 3.5);
+          triggerZoom(ZOOM_CONFIG.milestone);
           sfx.playTierUp();
           const accentKey = pal.name === 'Purple' ? 'purple' : pal.name === 'Amber' ? 'gold' : pal.name === 'Crimson' ? 'rose' : 'cyan';
           showToast(`LEVEL ${tier + 1} • ${pal.name.toUpperCase()}`, accentKey);
+        }
+        const milestone = Math.floor(score / 50);
+        if (milestone > lastZoomMilestone && score >= 50) {
+          lastZoomMilestone = milestone;
+          triggerZoom(ZOOM_CONFIG.milestone);
+          spawnRipple(cx, cy, '#fbbf24', innerR * 0.45, outerR * 1.5, 3);
         }
       }
 
@@ -1461,6 +1668,7 @@
         flashAlpha = 0;
         shakeMag = 0;
         gameOverLock = false;
+        resetCamera();
 
         angle = -Math.PI / 2;
         direction = 1;
@@ -1477,6 +1685,8 @@
         shardSpawnTimer = 0.4;
 
         titleOverlay.classList.add('hidden');
+        tutorialOverlay.classList.add('hidden');
+        tutorialOverlay.classList.remove('flex');
         gameOverOverlay.classList.add('hidden');
         gameOverOverlay.classList.remove('flex');
         scoreContainer.classList.remove('opacity-0');
@@ -1503,7 +1713,7 @@
         spawnExplosion(px, py, '#fb7185', 28);
         spawnExplosion(px, py, '#ffffff', 14);
         spawnRipple(px, py, '#fb7185', 8, 90, 4);
-        shakeMag = prefersReducedMotion ? 0 : 14;
+        shakeMag = canUseCameraEffects() ? 14 : 0;
         flashAlpha = prefersReducedMotion ? 0 : 0.48;
         sfx.playCrash();
         vibrate([60, 40, 120]);
@@ -1595,7 +1805,8 @@
             checkTierUp();
             hitStopTimer = prefersReducedMotion ? 0 : 0.048;
             flashAlpha = prefersReducedMotion ? 0 : 0.22;
-            shakeMag = prefersReducedMotion ? 0 : 5;
+            shakeMag = canUseCameraEffects() ? 5 : 0;
+            triggerZoom(ZOOM_CONFIG.nearMiss);
             sfx.playNearMiss();
             vibrate(25);
 
@@ -1738,10 +1949,22 @@
           angle = normalizeAngle(angle + 0.95 * dt);
           currentR += (outerR - currentR) * Math.min(1, dt * 12);
           recordTrail();
+          updateCameraZoom(dt);
           return;
         }
 
-        if (state !== 'playing') return;
+        if (state === 'tutorial') {
+          updateTutorial(dt);
+          updateCameraZoom(dt);
+          return;
+        }
+
+        if (state !== 'playing') {
+          updateCameraZoom(dt);
+          return;
+        }
+
+        updateCameraZoom(dt);
 
         // Hit-stop freeze frame on Near-Miss
         if (hitStopTimer > 0) {
@@ -1819,6 +2042,7 @@
             shardStreak = Math.min(10, shardStreak + 1);
             diamondComboStreak++;
             sfx.playShard(shardStreak);
+            triggerZoom(ZOOM_CONFIG.diamond);
             spawnExplosion(sx, sy, '#fbbf24', 10);
             spawnRipple(sx, sy, '#fbbf24', 5, 38, 2.2);
             animateDiamondsBump();
@@ -1840,7 +2064,8 @@
               breakTimer = 5.0;
               shardStreak = 0;
               flashAlpha = prefersReducedMotion ? 0 : 0.32;
-              shakeMag = prefersReducedMotion ? 0 : 7;
+              shakeMag = canUseCameraEffects() ? 7 : 0;
+              triggerZoom(ZOOM_CONFIG.breakMode);
               spawnRipple(cx, cy, '#fbbf24', innerR * 0.4, outerR * 1.35, 4);
               sfx.playBreak();
               vibrate([40, 30, 40]);
@@ -1905,7 +2130,8 @@
               h.smashed = true;
               score += 5;
               checkTierUp();
-              shakeMag = prefersReducedMotion ? 0 : 6;
+              shakeMag = canUseCameraEffects() ? 6 : 0;
+              triggerZoom(ZOOM_CONFIG.diamond);
               sfx.playSmash();
               vibrate(25);
               spawnExplosion(hx, hy, '#fbbf24', 14);
@@ -1963,9 +2189,14 @@
         }
 
         ctx.save();
-        if (shakeMag > 0) {
-          ctx.translate((Math.random() - 0.5) * shakeMag, (Math.random() - 0.5) * shakeMag);
+        // Pure render-time camera shake + zoom around canvas center (collision coords untouched)
+        const shakeX = shakeMag > 0 ? (Math.random() - 0.5) * shakeMag : 0;
+        const shakeY = shakeMag > 0 ? (Math.random() - 0.5) * shakeMag : 0;
+        ctx.translate(cx + shakeX, cy + shakeY);
+        if (Math.abs(cameraZoom - 1) > 0.0005) {
+          ctx.scale(cameraZoom, cameraZoom);
         }
+        ctx.translate(-cx, -cy);
 
         // Subtle decorative outer ambient halo ring
         const haloPulse = prefersReducedMotion ? 1 : (1 + Math.sin(bgPulse * 1.4) * 0.025);
@@ -2006,7 +2237,7 @@
 
         // Concentric Orbit Rings with subtle highlight on active ring
         [innerR, outerR].forEach((r, idx) => {
-          const isCurrent = state === 'playing' && ring === idx;
+          const isCurrent = (state === 'playing' || state === 'tutorial') && ring === idx;
           ctx.beginPath();
           ctx.arc(cx, cy, r, 0, Math.PI * 2);
           ctx.strokeStyle = isBreak
@@ -2015,6 +2246,11 @@
           ctx.lineWidth = isCurrent ? 3 : 2;
           ctx.stroke();
         });
+
+        // Interactive tutorial highlights (drawn on live playfield)
+        if (state === 'tutorial') {
+          drawTutorialHighlights();
+        }
 
         // Ring-switch connector lines
         for (const arc of switchArcs) {
@@ -2607,6 +2843,414 @@
       }
 
       // =========================================================================
+      // INTERACTIVE PLAYABLE TUTORIAL ENGINE (6 Guided Steps, Isolated State)
+      // Never modifies competitive score, shards, missions, or leaderboard!
+      // =========================================================================
+      const TUT_TOTAL_STEPS = 6;
+      const tut = {
+        step: 1,
+        done: false,
+        switchCount: 0,
+        avoided: false,
+        targetRing: 0,
+        autoAdvanceTimer: 0,
+        hitCooldown: 0,
+        pulse: 0
+      };
+
+      function renderTutProgress() {
+        tutStepLabel.textContent = `${tut.step} / ${TUT_TOTAL_STEPS}`;
+        tutDots.innerHTML = '';
+        for (let i = 1; i <= TUT_TOTAL_STEPS; i++) {
+          const dot = document.createElement('span');
+          if (i < tut.step) {
+            dot.className = 'h-1.5 w-3 rounded-full bg-emerald-400 transition-all duration-200';
+          } else if (i === tut.step) {
+            dot.className = 'h-1.5 w-5 rounded-full bg-cyan-400 shadow-[0_0_8px_rgba(34,211,238,0.8)] transition-all duration-200';
+          } else {
+            dot.className = 'h-1.5 w-1.5 rounded-full bg-slate-700 transition-all duration-200';
+          }
+          tutDots.appendChild(dot);
+        }
+      }
+
+      function setTutStatus(text, tone = 'cyan') {
+        const toneMap = {
+          cyan: 'text-cyan-300',
+          gold: 'text-amber-300',
+          emerald: 'text-emerald-300',
+          rose: 'text-rose-300'
+        };
+        tutStatus.textContent = text;
+        tutStatus.className = `mt-2.5 min-h-[18px] text-[11px] font-extrabold tracking-wide ${toneMap[tone] || toneMap.cyan}`;
+      }
+
+      function spawnTutDiamond() {
+        const dRing = ring === 1 ? 0 : 1;
+        tut.targetRing = dRing;
+        shards = [{
+          angle: normalizeAngle(angle + 1.35 * direction),
+          ring: dRing,
+          collected: false,
+          pulse: 0
+        }];
+      }
+
+      function spawnTutHazard() {
+        const hRing = ring;
+        tut.targetRing = hRing === 1 ? 0 : 1;
+        hazards = [{
+          type: 'spike',
+          ring: hRing,
+          angle: normalizeAngle(angle + 1.85 * direction),
+          speed: 0,
+          pulsePhase: 0,
+          nearMissed: false,
+          smashed: false,
+          life: 99,
+          passed: false
+        }];
+      }
+
+      function setupTutorialStep(stepNum) {
+        tut.step = stepNum;
+        tut.done = false;
+        tut.switchCount = 0;
+        tut.avoided = false;
+        tut.autoAdvanceTimer = 0;
+        tut.hitCooldown = 0;
+        hazards = [];
+        shards = [];
+        renderTutProgress();
+
+        if (stepNum === 6) {
+          tutCard.classList.add('hidden');
+          tutCompleteCard.classList.remove('hidden');
+          tutSkipBtn.textContent = 'Exit';
+          save.seenTutorial = true;
+          persistSave();
+          triggerZoom(ZOOM_CONFIG.milestone);
+          spawnExplosion(cx, cy - 20, '#22d3ee', 22);
+          spawnExplosion(cx, cy - 20, '#fbbf24', 18);
+          spawnRipple(cx, cy, '#22d3ee', innerR * 0.4, outerR * 1.4, 3);
+          sfx.playBreak();
+          return;
+        }
+
+        tutCard.classList.remove('hidden');
+        tutCompleteCard.classList.add('hidden');
+        tutSkipBtn.textContent = 'Skip';
+        tutControls.classList.add('hidden');
+        tutControls.classList.remove('flex');
+        tutScoreSummary.classList.add('hidden');
+        tutScoreSummary.classList.remove('grid');
+        tutRetryStepBtn.classList.add('hidden');
+        tutNextBtn.classList.add('hidden');
+
+        if (stepNum === 1) {
+          ring = 1;
+          currentR = outerR;
+          tutBadge.textContent = 'Step 1 • Understand Orbits';
+          tutTitle.textContent = 'Welcome to Orbit Dash!';
+          tutDesc.textContent = 'Two orbits. One mission. Stay alive!';
+          setTutStatus('Watch your orb move along the outer ring.', 'cyan');
+          tutNextBtn.textContent = 'Next';
+          tutNextBtn.classList.remove('hidden');
+        } else if (stepNum === 2) {
+          ring = 1;
+          currentR = outerR;
+          tut.targetRing = 0;
+          tutBadge.textContent = 'Step 2 • Switch Orbits';
+          tutTitle.textContent = 'Switch Rings';
+          tutDesc.textContent = 'Switch between the inner and outer rings.';
+          tutControls.classList.remove('hidden');
+          tutControls.classList.add('flex');
+          tutRetryStepBtn.classList.remove('hidden');
+          setTutStatus('Switch rings twice (0 / 2)', 'cyan');
+        } else if (stepNum === 3) {
+          tutBadge.textContent = 'Step 3 • Collect Diamonds';
+          tutTitle.textContent = 'Grab the Golden Diamond';
+          tutDesc.textContent = 'Collect diamonds to earn rewards and fill Break Mode.';
+          tutControls.classList.remove('hidden');
+          tutControls.classList.add('flex');
+          tutRetryStepBtn.classList.remove('hidden');
+          spawnTutDiamond();
+          setTutStatus('Switch rings to collect the highlighted ◆', 'gold');
+        } else if (stepNum === 4) {
+          tutBadge.textContent = 'Step 4 • Avoid Obstacles';
+          tutTitle.textContent = 'Avoid Incoming Obstacles!';
+          tutDesc.textContent = 'Switch to the safe ring before the red spike hits.';
+          tutControls.classList.remove('hidden');
+          tutControls.classList.add('flex');
+          tutRetryStepBtn.classList.remove('hidden');
+          spawnTutHazard();
+          setTutStatus('Switch to the safe ring!', 'rose');
+        } else if (stepNum === 5) {
+          tutBadge.textContent = 'Step 5 • Score & Survival';
+          tutTitle.textContent = 'Survive & Beat Your Best';
+          tutDesc.textContent = 'Survive longer to beat your high score.';
+          tutScoreSummary.classList.remove('hidden');
+          tutScoreSummary.classList.add('grid');
+          setTutStatus('10 ◆ Diamonds triggers 5s of Break Mode!', 'gold');
+          tutNextBtn.textContent = 'Finish';
+          tutNextBtn.classList.remove('hidden');
+        }
+      }
+
+      function startTutorial() {
+        closeAllModals();
+        state = 'tutorial';
+        titleOverlay.classList.add('hidden');
+        gameOverOverlay.classList.add('hidden');
+        gameOverOverlay.classList.remove('flex');
+        scoreContainer.classList.add('opacity-0');
+        tutorialOverlay.classList.remove('hidden');
+        tutorialOverlay.classList.add('flex');
+
+        score = 0;
+        breakTimer = 0;
+        shardStreak = 0;
+        combo = 1;
+        angle = -Math.PI / 2;
+        direction = 1;
+        ring = 1;
+        currentR = outerR;
+        particles = [];
+        ripples = [];
+        switchArcs = [];
+        floatingTexts = [];
+        trail = [];
+        resetCamera();
+
+        setupTutorialStep(1);
+      }
+
+      function exitTutorial(launchFullGame = false) {
+        save.seenTutorial = true;
+        persistSave();
+        tutorialOverlay.classList.add('hidden');
+        tutorialOverlay.classList.remove('flex');
+        hazards = [];
+        shards = [];
+        resetCamera();
+
+        if (launchFullGame) {
+          if (ensurePlayerName()) {
+            startGame();
+            return;
+          }
+          // Mandatory player name required: return cleanly to menu focused on input
+          state = 'title';
+          titleOverlay.classList.remove('hidden');
+          scoreContainer.classList.add('opacity-0');
+          syncPlayerInputs();
+          syncHud();
+          return;
+        }
+
+        state = 'title';
+        titleOverlay.classList.remove('hidden');
+        scoreContainer.classList.add('opacity-0');
+        syncPlayerInputs();
+        syncHud();
+      }
+
+      function handleTutorialSwitch() {
+        if (switchCooldown > 0) return;
+        switchCooldown = 0.04;
+
+        const oldR = currentR;
+        ring = ring === 0 ? 1 : 0;
+        const targetR = getRingRadius(ring);
+
+        const ox = cx + Math.cos(angle) * oldR;
+        const oy = cy + Math.sin(angle) * oldR;
+        const tx = cx + Math.cos(angle) * targetR;
+        const ty = cy + Math.sin(angle) * targetR;
+        spawnRipple(ox, oy, '#22d3ee', 5, 32, 2);
+        switchArcs.push({ x1: ox, y1: oy, x2: tx, y2: ty, life: 0.2, maxLife: 0.2, color: '#22d3ee' });
+        sfx.playSwitch();
+
+        if (tut.step === 2 && !tut.done) {
+          tut.switchCount++;
+          tut.targetRing = ring === 1 ? 0 : 1;
+          spawnRipple(tx, ty, '#22d3ee', 6, 40, 2.5);
+          if (tut.switchCount >= 2) {
+            tut.done = true;
+            tut.autoAdvanceTimer = 0.95;
+            triggerZoom(ZOOM_CONFIG.diamond);
+            setTutStatus('Nice switching! Moving on...', 'emerald');
+            floatingTexts.push({ x: tx, y: ty - 14, text: 'NICE!', color: '#34d399', life: 0.85, maxLife: 0.85 });
+          } else {
+            setTutStatus(`Great! Switch once more (${tut.switchCount} / 2)`, 'cyan');
+          }
+        }
+      }
+
+      function updateTutorial(dt) {
+        tut.pulse += dt * 4.5;
+        if (tut.hitCooldown > 0) tut.hitCooldown -= dt;
+
+        // Gentle readable orbit speed in tutorial
+        const tutSpeed = tut.step === 4 ? 0.95 : 1.0;
+        angle = normalizeAngle(angle + direction * tutSpeed * dt);
+        const targetR = getRingRadius(ring);
+        currentR += (targetR - currentR) * Math.min(1, dt * 26);
+        recordTrail();
+
+        if (tut.autoAdvanceTimer > 0) {
+          tut.autoAdvanceTimer -= dt;
+          if (tut.autoAdvanceTimer <= 0 && tut.step < TUT_TOTAL_STEPS) {
+            setupTutorialStep(tut.step + 1);
+          }
+          return;
+        }
+
+        const ox = cx + Math.cos(angle) * currentR;
+        const oy = cy + Math.sin(angle) * currentR;
+
+        // Step 3: Real diamond collision (never modifies save.shards or score!)
+        if (tut.step === 3 && !tut.done) {
+          for (let i = shards.length - 1; i >= 0; i--) {
+            const s = shards[i];
+            s.pulse += dt * 5;
+            const sr = getRingRadius(s.ring);
+            const sx = cx + Math.cos(s.angle) * sr;
+            const sy = cy + Math.sin(s.angle) * sr;
+            const dist = Math.hypot(ox - sx, oy - sy);
+
+            if (dist < orbR + 16 || (s.ring === ring && angleDiff(angle, s.angle) < 0.16)) {
+              tut.done = true;
+              tut.autoAdvanceTimer = 1.05;
+              shards.splice(i, 1);
+              sfx.playShard(3);
+              triggerZoom(ZOOM_CONFIG.diamond);
+              spawnExplosion(sx, sy, '#fbbf24', 16);
+              spawnRipple(sx, sy, '#fbbf24', 6, 48, 2.8);
+              floatingTexts.push({ x: sx, y: sy - 14, text: '+1 ◆', color: '#fde047', life: 0.9, maxLife: 0.9 });
+              setTutStatus('Diamond collected! Great job!', 'emerald');
+              return;
+            }
+          }
+          // If player missed the diamond, keep looping smoothly so they can grab it on next pass!
+        }
+
+        // Step 4: Forgiving slow obstacle avoidance (never triggers Game Over!)
+        if (tut.step === 4 && !tut.done && hazards.length > 0) {
+          const h = hazards[0];
+          const hr = getRingRadius(h.ring);
+          const hx = cx + Math.cos(h.angle) * hr;
+          const hy = cy + Math.sin(h.angle) * hr;
+          const dist = Math.hypot(ox - hx, oy - hy);
+          const dAng = angleDiff(angle, h.angle);
+
+          if (dist < orbR + 6 && tut.hitCooldown <= 0) {
+            tut.hitCooldown = 0.9;
+            spawnExplosion(hx, hy, '#fb7185', 10);
+            spawnRipple(hx, hy, '#fb7185', 6, 40, 2.2);
+            sfx.playCrash();
+            setTutStatus('Oops! Tap to switch rings sooner — try again!', 'rose');
+            floatingTexts.push({ x: hx, y: hy - 14, text: 'TRY AGAIN', color: '#fda4af', life: 0.85, maxLife: 0.85 });
+            spawnTutHazard();
+            return;
+          }
+
+          // Passed spike safely on the other ring!
+          if (!h.passed && ring !== h.ring && dAng < 0.24) {
+            h.passed = true;
+            tut.done = true;
+            tut.avoided = true;
+            tut.autoAdvanceTimer = 1.05;
+            triggerZoom(ZOOM_CONFIG.nearMiss);
+            sfx.playNearMiss();
+            spawnExplosion(ox, oy, '#38bdf8', 12);
+            spawnRipple(ox, oy, '#38bdf8', 6, 52, 2.5);
+            floatingTexts.push({ x: ox, y: oy - 16, text: 'DODGED!', color: '#38bdf8', life: 0.9, maxLife: 0.9 });
+            setTutStatus('Clean dodge! You nailed it!', 'emerald');
+          }
+        }
+      }
+
+      function drawTutorialHighlights() {
+        const pulse = 0.5 + 0.5 * Math.sin(tut.pulse);
+
+        if (tut.step === 1) {
+          // Label both rings clearly
+          ctx.save();
+          ctx.font = '800 10px Inter, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillStyle = `rgba(34, 211, 238, ${0.55 + pulse * 0.4})`;
+          ctx.fillText('OUTER ORBIT', cx, cy - outerR - 16);
+          ctx.fillStyle = `rgba(192, 132, 252, ${0.55 + pulse * 0.4})`;
+          ctx.fillText('INNER ORBIT', cx, cy - innerR + 16);
+          ctx.restore();
+        } else if (tut.step === 2 && !tut.done) {
+          const targetR = getRingRadius(tut.targetRing);
+          ctx.save();
+          ctx.beginPath();
+          ctx.arc(cx, cy, targetR, 0, Math.PI * 2);
+          ctx.strokeStyle = `rgba(34, 211, 238, ${0.45 + pulse * 0.45})`;
+          ctx.lineWidth = 3;
+          ctx.setLineDash([8, 8]);
+          ctx.stroke();
+          ctx.setLineDash([]);
+          // Guiding arrow from orb toward target ring
+          const x1 = cx + Math.cos(angle) * currentR;
+          const y1 = cy + Math.sin(angle) * currentR;
+          const x2 = cx + Math.cos(angle) * targetR;
+          const y2 = cy + Math.sin(angle) * targetR;
+          ctx.beginPath();
+          ctx.moveTo(x1, y1);
+          ctx.lineTo(x2, y2);
+          ctx.strokeStyle = '#22d3ee';
+          ctx.lineWidth = 2.5;
+          ctx.stroke();
+          ctx.restore();
+        } else if (tut.step === 3 && !tut.done && shards.length > 0) {
+          const s = shards[0];
+          const sr = getRingRadius(s.ring);
+          const sx = cx + Math.cos(s.angle) * sr;
+          const sy = cy + Math.sin(s.angle) * sr;
+          ctx.save();
+          ctx.beginPath();
+          ctx.arc(sx, sy, 16 + pulse * 7, 0, Math.PI * 2);
+          ctx.strokeStyle = `rgba(251, 191, 36, ${0.45 + pulse * 0.45})`;
+          ctx.lineWidth = 2.5;
+          ctx.stroke();
+          ctx.font = '800 10px Inter, sans-serif';
+          ctx.fillStyle = '#fde047';
+          ctx.textAlign = 'center';
+          ctx.fillText('COLLECT', sx, sy - 26);
+          ctx.restore();
+        } else if (tut.step === 4 && !tut.done && hazards.length > 0) {
+          const h = hazards[0];
+          const hr = getRingRadius(h.ring);
+          const hx = cx + Math.cos(h.angle) * hr;
+          const hy = cy + Math.sin(h.angle) * hr;
+          const safeR = getRingRadius(h.ring === 1 ? 0 : 1);
+          ctx.save();
+          ctx.beginPath();
+          ctx.arc(hx, hy, 18 + pulse * 7, 0, Math.PI * 2);
+          ctx.strokeStyle = `rgba(251, 113, 133, ${0.5 + pulse * 0.45})`;
+          ctx.lineWidth = 2.5;
+          ctx.stroke();
+          ctx.beginPath();
+          ctx.arc(cx, cy, safeR, 0, Math.PI * 2);
+          ctx.strokeStyle = `rgba(52, 211, 153, ${0.35 + pulse * 0.4})`;
+          ctx.lineWidth = 2.5;
+          ctx.setLineDash([7, 7]);
+          ctx.stroke();
+          ctx.setLineDash([]);
+          ctx.font = '800 10px Inter, sans-serif';
+          ctx.fillStyle = '#fda4af';
+          ctx.textAlign = 'center';
+          ctx.fillText('DODGE', hx, hy - 28);
+          ctx.restore();
+        }
+      }
+
+      // =========================================================================
       // MODAL HELPERS & EVENTS
       // =========================================================================
       function showModal(el) {
@@ -2650,6 +3294,9 @@
         if (state === 'playing') {
           e.preventDefault();
           switchRing();
+        } else if (state === 'tutorial') {
+          e.preventDefault();
+          handleTutorialSwitch();
         }
       });
 
@@ -2660,6 +3307,7 @@
           return;
         }
         if (e.code === 'Escape') {
+          if (state === 'tutorial') { exitTutorial(false); return; }
           if (!infoModal.classList.contains('hidden')) dismissHowToPlay();
           else closeAllModals();
           return;
@@ -2672,6 +3320,7 @@
         if (e.code === 'Space' || e.code === 'ArrowUp' || e.code === 'ArrowDown') {
           e.preventDefault();
           if (state === 'playing') switchRing();
+          else if (state === 'tutorial') handleTutorialSwitch();
           else if (state === 'gameover' && !gameOverLock) startGame();
           else if (state === 'title') startGame();
         }
@@ -2728,13 +3377,23 @@
         syncHud();
       };
 
-      // How to Play modal wiring
+      // How to Play quick reference modal + Interactive Tutorial wiring
       openInfoBtn.onclick = () => openHowToPlay(false);
       diamondsHudBtn.onclick = () => openHowToPlay(false);
-      menuHowToBtn.onclick = () => openHowToPlay(false);
+      menuHowToBtn.onclick = () => startTutorial();
       closeInfoBtn.onclick = dismissHowToPlay;
       skipTutorialBtn.onclick = dismissHowToPlay;
       infoGotItBtn.onclick = dismissHowToPlay;
+
+      tutNextBtn.onclick = () => {
+        if (tut.step < TUT_TOTAL_STEPS) setupTutorialStep(tut.step + 1);
+      };
+      tutRetryStepBtn.onclick = () => setupTutorialStep(tut.step);
+      tutRestartBtn.onclick = () => startTutorial();
+      tutReplayTutBtn.onclick = () => startTutorial();
+      tutSkipBtn.onclick = () => exitTutorial(false);
+      tutMenuBtn.onclick = () => exitTutorial(false);
+      tutPlayFullBtn.onclick = () => exitTutorial(true);
 
       // Leaderboard modal wiring
       const openLeaderboard = () => {
@@ -2780,6 +3439,12 @@
         syncSettingsUI();
         if (save.haptics) vibrate(20);
       };
+      settingsCameraToggle.onclick = () => {
+        save.cameraEffects = !save.cameraEffects;
+        if (!save.cameraEffects) resetCamera();
+        persistSave();
+        syncSettingsUI();
+      };
       settingsFullscreenBtn.onclick = () => {
         if (!document.fullscreenElement && document.documentElement.requestFullscreen) {
           document.documentElement.requestFullscreen().catch(() => {});
@@ -2790,7 +3455,7 @@
       document.addEventListener('fullscreenchange', syncSettingsUI);
       settingsHowToBtn.onclick = () => {
         hideModal(settingsModal);
-        openHowToPlay(false);
+        startTutorial();
       };
 
       muteBtn.onclick = () => {
@@ -2818,9 +3483,9 @@
         lastFrame = performance.now();
         requestAnimationFrame(loop);
 
-        // Show first-launch animated How to Play guide once (with Skip button)
+        // Launch interactive playable tutorial once for new players (with Skip button)
         if (!save.seenTutorial) {
-          openHowToPlay(true);
+          startTutorial();
         }
       };
     })();
