@@ -422,15 +422,15 @@
   <canvas id="gameCanvas"></canvas>
 
   <!-- In-Game HUD -->
-  <div id="hud" class="pointer-events-none fixed inset-x-0 top-0 z-20 flex items-start justify-between hud-pad">
-    <!-- Left: Back & Mute -->
+  <div id="hud" class="pointer-events-none fixed inset-x-0 top-0 z-40 flex items-start justify-between hud-pad">
+    <!-- Left: Back to 3xample.ca & Mute -->
     <div class="pointer-events-auto flex items-center gap-2">
-      <a href="../" class="btn-press glass flex h-10 w-10 items-center justify-center rounded-xl text-slate-200 hover:border-cyan-400/50" aria-label="Back to Games" title="Back to Games">
-        <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+      <a href="https://3xample.ca/" class="btn-press glass flex h-10 w-10 items-center justify-center rounded-xl text-[#23201E]" aria-label="Back to 3xample.ca" title="Back to 3xample.ca">
+        <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/>
         </svg>
       </a>
-      <button id="muteBtn" type="button" class="btn-press glass flex h-10 w-10 items-center justify-center rounded-xl text-slate-200 hover:border-cyan-400/50" aria-label="Toggle Sound" title="Toggle Sound">
+      <button id="muteBtn" type="button" class="btn-press glass flex h-10 w-10 items-center justify-center rounded-xl text-[#23201E]" aria-label="Toggle Sound" aria-pressed="false" title="Toggle Sound">
         <svg id="soundOnIcon" class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5z"/>
           <path stroke-linecap="round" stroke-linejoin="round" d="M15.54 8.46a5 5 0 010 7.07M19.07 4.93a10 10 0 010 14.14"/>
@@ -476,17 +476,17 @@
   <!-- Transient Combo / Tier / Record Toast -->
   <div id="comboToast" class="pointer-events-none fixed left-1/2 top-28 sm:top-32 z-20 hidden -translate-x-1/2 rounded-full border border-cyan-400/50 bg-slate-950/80 px-4 py-1 text-xs font-black uppercase tracking-[0.2em] text-cyan-200 shadow-[0_0_24px_rgba(34,211,238,0.35)] backdrop-blur-md whitespace-nowrap"></div>
 
-  <!-- Title Screen Overlay -->
-  <div id="titleOverlay" class="fixed inset-0 z-30 flex flex-col items-center justify-between menu-pad">
+  <!-- Title Screen Overlay (minimalist; pointer-events-none so HUD stays 100% clickable!) -->
+  <div id="titleOverlay" class="pointer-events-none fixed inset-0 z-30 flex flex-col items-center justify-between menu-pad">
     <!-- Top Interactive Playing Section (merged into Start style) -->
-    <div class="w-full max-w-xs mt-14 sm:mt-14">
+    <div class="pointer-events-auto w-full max-w-xs mt-14 sm:mt-16">
       <div id="topInteractiveSection" class="glass overflow-hidden rounded-2xl p-0 flex items-stretch">
         <div class="flex-1 min-w-0 px-3.5 py-2.5 text-left flex flex-col justify-center">
           <div class="inline-flex items-center gap-1.5 text-[10px] font-black uppercase tracking-[0.16em] text-[#23201E]">
             <span class="h-2 w-2 rounded-full bg-[var(--mac-green)] border border-[#23201E] shrink-0"></span>
             Interactive Play
           </div>
-          <div class="text-[11px] font-bold text-[#6E675E] leading-tight mt-0.5 truncate">Learn by playing first</div>
+          <div class="text-[11px] font-bold text-[#6E675E] leading-tight mt-0.5 truncate">Try before you start</div>
         </div>
         <button id="menuHowToBtn" type="button" class="btn-press shrink-0 flex items-center gap-1.5 bg-[#23201E] text-[#FAF5EB] hover:bg-[var(--mac-green)] hover:text-[#23201E] border-l-[2.5px] border-[#23201E] px-4 text-[11px] font-black uppercase tracking-[0.14em] transition-colors">
           Try
@@ -497,24 +497,17 @@
       </div>
     </div>
 
-    <!-- Animated Hero Header -->
-    <div class="flex flex-col items-center text-center mt-4 sm:mt-6 logo-float">
-      <div class="mb-2.5 inline-flex items-center gap-2 rounded-full border border-cyan-400/30 bg-cyan-500/10 px-3.5 py-1 text-[10px] font-extrabold uppercase tracking-[0.24em] text-cyan-300 shadow-[0_0_20px_rgba(34,211,238,0.16)]">
-        <span class="h-1.5 w-1.5 rounded-full bg-cyan-400 animate-pulse"></span>
-        One-Tap Arcade
-      </div>
-      <h1 class="text-5xl sm:text-6xl font-black tracking-[-0.03em] leading-none text-white drop-shadow-[0_0_28px_rgba(34,211,238,0.38)]">
+    <!-- Minimalist Hero Logo -->
+    <div class="flex flex-col items-center text-center mt-4 logo-float">
+      <h1 class="text-5xl sm:text-6xl font-black tracking-[-0.03em] leading-none text-[#23201E]">
         RING<span class="bg-gradient-to-r from-cyan-300 via-sky-400 to-indigo-400 bg-clip-text text-transparent">LO</span>
       </h1>
-      <p class="mt-2.5 text-xs sm:text-sm text-slate-400 font-medium tracking-wide">
-        Switch rings • Collect <span class="text-amber-300 font-bold">◆ Diamonds</span> • Beat the world
-      </p>
     </div>
 
     <div class="flex-1 min-h-[16px]"></div>
 
     <!-- Bottom Action Stack -->
-    <div class="w-full max-w-xs flex flex-col gap-2.5">
+    <div class="pointer-events-auto w-full max-w-xs flex flex-col gap-2.5">
       <!-- Personal Best & Diamonds Summary Pills -->
       <div class="grid grid-cols-2 gap-2">
         <div class="glass flex items-center justify-between rounded-2xl px-3.5 py-2">
@@ -654,7 +647,7 @@
   </div>
 
   <!-- Skins & Trails Shop Modal -->
-  <div id="shopModal" class="fixed inset-0 z-40 hidden items-center justify-center bg-[#060913]/80 backdrop-blur-md p-4">
+  <div id="shopModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-[#060913]/80 backdrop-blur-md p-4">
     <div class="glass-modal modal-enter flex max-h-[85vh] w-full max-w-sm flex-col rounded-3xl p-5">
       <div class="flex items-center justify-between mb-4">
         <div>
@@ -680,7 +673,7 @@
   </div>
 
   <!-- Daily Mini-Missions Modal -->
-  <div id="missionsModal" class="fixed inset-0 z-40 hidden items-center justify-center bg-[#060913]/80 backdrop-blur-md p-4">
+  <div id="missionsModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-[#060913]/80 backdrop-blur-md p-4">
     <div class="glass-modal modal-enter w-full max-w-sm rounded-3xl p-5">
       <div class="flex items-center justify-between mb-4">
         <div>
@@ -696,7 +689,7 @@
   </div>
 
   <!-- Leaderboard Modal -->
-  <div id="leaderboardModal" class="fixed inset-0 z-40 hidden items-center justify-center bg-[#060913]/80 backdrop-blur-md p-4">
+  <div id="leaderboardModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-[#060913]/80 backdrop-blur-md p-4">
     <div class="glass-modal modal-enter flex max-h-[85vh] w-full max-w-sm flex-col rounded-3xl p-5">
       <div class="flex items-center justify-between mb-3">
         <div>
@@ -828,7 +821,7 @@
   </div>
 
   <!-- Settings Modal -->
-  <div id="settingsModal" class="fixed inset-0 z-40 hidden items-center justify-center bg-[#060913]/80 backdrop-blur-md p-4">
+  <div id="settingsModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-[#060913]/80 backdrop-blur-md p-4">
     <div class="glass-modal modal-enter w-full max-w-sm rounded-3xl p-5">
       <div class="flex items-center justify-between mb-4">
         <div>
@@ -903,7 +896,7 @@
   </div>
 
   <!-- How to Play Modal (4-step animated guide + first-launch Skip) -->
-  <div id="infoModal" class="fixed inset-0 z-40 hidden items-center justify-center bg-[#060913]/84 backdrop-blur-md p-4">
+  <div id="infoModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-[#060913]/84 backdrop-blur-md p-4">
     <div class="glass-modal modal-enter flex max-h-[88vh] w-full max-w-sm flex-col rounded-3xl p-5">
       <div class="flex items-center justify-between mb-3.5">
         <div>
@@ -1649,6 +1642,10 @@
       function syncSettingsUI() {
         soundOnIcon.classList.toggle('hidden', save.muted);
         soundOffIcon.classList.toggle('hidden', !save.muted);
+        if (muteBtn) {
+          muteBtn.setAttribute('aria-pressed', String(save.muted));
+          muteBtn.style.backgroundColor = save.muted ? '#F1EBD9' : '';
+        }
         if (settingsSoundTrack) settingsSoundTrack.dataset.on = String(!save.muted);
         if (settingsHapticsTrack) settingsHapticsTrack.dataset.on = String(Boolean(save.haptics));
         if (settingsCameraTrack) settingsCameraTrack.dataset.on = String(Boolean(save.cameraEffects));
@@ -3674,15 +3671,9 @@
         syncHud();
       };
 
-      // How to Play quick reference modal + Interactive Tutorial wiring
-      openInfoBtn.onclick = () => {
-        if (state === 'title') startTutorial();
-        else openHowToPlay(false);
-      };
-      diamondsHudBtn.onclick = () => {
-        if (state === 'title') startTutorial();
-        else openHowToPlay(false);
-      };
+      // ? button and Diamonds pill always open quick reference guide cleanly
+      openInfoBtn.onclick = () => openHowToPlay(false);
+      diamondsHudBtn.onclick = () => openHowToPlay(false);
       infoLaunchTutBtn.onclick = () => {
         hideModal(infoModal);
         startTutorial();
@@ -3775,10 +3766,13 @@
         startTutorial();
       };
 
-      muteBtn.onclick = () => {
+      muteBtn.onclick = (e) => {
+        e.stopPropagation();
         save.muted = !save.muted;
         persistSave();
         syncSettingsUI();
+        // Play crisp confirmation blip when unmuting so user hears sound is active
+        if (!save.muted) sfx.playSwitch();
       };
 
       // =========================================================================
