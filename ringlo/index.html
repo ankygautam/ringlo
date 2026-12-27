@@ -459,11 +459,8 @@
       </div>
     </div>
 
-    <!-- Right: How to Play & Diamonds Counter -->
+    <!-- Right: Diamonds Counter -->
     <div class="pointer-events-auto flex items-center gap-2">
-      <button id="openInfoBtn" type="button" class="btn-press glass flex h-10 w-10 items-center justify-center rounded-xl text-slate-200 hover:border-cyan-400/50 text-sm font-black" aria-label="How to play" title="How to play">
-        ?
-      </button>
       <button id="diamondsHudBtn" type="button" class="btn-press glass flex h-10 items-center gap-1.5 rounded-xl px-3 text-amber-300 hover:border-amber-400/50" aria-label="Diamonds balance and info" title="What are Diamonds?">
         <svg class="h-4 w-4 fill-amber-400 drop-shadow-[0_0_6px_rgba(251,191,36,0.85)]" viewBox="0 0 24 24">
           <path d="M12 2L4.5 12 12 22l7.5-10L12 2z"/>
@@ -508,28 +505,6 @@
 
     <!-- Bottom Action Stack -->
     <div class="pointer-events-auto w-full max-w-xs flex flex-col gap-2.5">
-      <!-- Personal Best & Diamonds Summary Pills -->
-      <div class="grid grid-cols-2 gap-2">
-        <div class="glass flex items-center justify-between rounded-2xl px-3.5 py-2">
-          <span class="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-slate-400">
-            <svg class="h-3.5 w-3.5 text-purple-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M8 21h8m-4-4v4m-5-9a5 5 0 0010 0V5H7v7zm10-4h2a2 2 0 01-2 2M7 8H5a2 2 0 002 2"/>
-            </svg>
-            Best
-          </span>
-          <span id="titleBestStat" class="text-sm font-black text-white tabular-nums">0</span>
-        </div>
-        <div class="glass flex items-center justify-between rounded-2xl px-3.5 py-2">
-          <span class="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-slate-400">
-            <svg class="h-3.5 w-3.5 fill-amber-400" viewBox="0 0 24 24">
-              <path d="M12 2L4.5 12 12 22l7.5-10L12 2z"/>
-            </svg>
-            Diamonds
-          </span>
-          <span id="titleDiamondsStat" class="text-sm font-black text-amber-300 tabular-nums">0</span>
-        </div>
-      </div>
-
       <!-- Mandatory Player Name Input -->
       <div class="flex flex-col gap-1">
         <div id="titleNameBox" class="glass flex items-center gap-2 rounded-2xl px-3.5 py-2.5 border border-slate-700/60 focus-within:border-cyan-400/70 transition-colors">
@@ -556,15 +531,8 @@
         Play
       </button>
 
-      <!-- Secondary Navigation Grid (Quests removed) -->
-      <div class="grid grid-cols-3 gap-2">
-        <button id="openShopBtn" type="button" class="btn-press glass flex flex-col items-center justify-center gap-1 rounded-2xl py-2.5 text-slate-200 hover:border-cyan-400/50">
-          <svg class="h-4 w-4 text-cyan-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M12 3l2.2 4.5L19 8.2l-3.5 3.4.8 4.8L12 14.1l-4.3 2.3.8-4.8L5 8.2l4.8-.7L12 3z"/>
-          </svg>
-          <span class="text-[10px] font-bold uppercase tracking-wider">Skins</span>
-        </button>
-
+      <!-- Secondary Navigation Grid (Minimal: Top & Settings) -->
+      <div class="grid grid-cols-2 gap-2">
         <button id="openLeaderboardBtn" type="button" class="btn-press glass flex flex-col items-center justify-center gap-1 rounded-2xl py-2.5 text-slate-200 hover:border-purple-400/50">
           <svg class="h-4 w-4 text-purple-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M8 21h8m-4-4v4m-5-9a5 5 0 0010 0V5H7v7zm10-4h2a2 2 0 01-2 2M7 8H5a2 2 0 002 2"/>
@@ -3747,8 +3715,8 @@
         syncHud();
       };
 
-      // ? button and Diamonds pill always open quick reference guide cleanly
-      openInfoBtn.onclick = () => openHowToPlay(false);
+      // Diamonds pill opens quick reference guide cleanly (? button removed)
+      if (openInfoBtn) openInfoBtn.onclick = () => openHowToPlay(false);
       diamondsHudBtn.onclick = () => openHowToPlay(false);
       infoLaunchTutBtn.onclick = () => {
         hideModal(infoModal);
@@ -3781,12 +3749,12 @@
       refreshLeaderboardBtn.onclick = loadAndRenderLeaderboard;
       closeLeaderboardBtn.onclick = () => hideModal(leaderboardModal);
 
-      // Shop modal wiring
+      // Shop modal wiring (main menu button removed; guarded safely)
       const openShop = () => {
         renderShop();
         showModal(shopModal);
       };
-      openShopBtn.onclick = openShop;
+      if (openShopBtn) openShopBtn.onclick = openShop;
       goShopBtn.onclick = openShop;
       closeShopBtn.onclick = () => hideModal(shopModal);
 
