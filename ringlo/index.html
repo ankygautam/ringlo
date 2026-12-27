@@ -1677,12 +1677,17 @@
       // =========================================================================
       // START / RESET / GAME OVER
       // =========================================================================
-      function showNameRequiredError() {
+      function showNameError(msg) {
         titleNameBox.classList.remove('border-slate-700/60', 'shake-x');
         void titleNameBox.offsetWidth;
         titleNameBox.classList.add('border-rose-400', 'shake-x');
+        titleNameError.textContent = msg || 'Please enter your name to play';
         titleNameError.classList.remove('hidden');
         playerNameInput.focus();
+      }
+
+      function showNameRequiredError() {
+        showNameError('Please enter your name to play');
       }
 
       function clearNameRequiredError() {
@@ -2755,7 +2760,12 @@
 
       function upsertLocalLeaderboard(name, bestScore) {
         if (!name || bestScore <= 0) return;
+        const key = normalizeUsernameKey(name);
         const list = Array.isArray(save.localLeaderboard) ? save.localLeaderboard : [];
+        // Never overwrite another player's username locally
+        if (list.some(entry => entry && entry.id !== save.playerId && normalizeUsernameKey(entry.name) === key)) {
+          return;
+        }
         const existing = list.find(entry => entry.id === save.playerId);
         if (existing) {
           existing.name = name;
@@ -2796,6 +2806,7 @@
               orderBy: fsMod.orderBy,
               limit: fsMod.limit,
               getDocs: fsMod.getDocs,
+              runTransaction: fsMod.runTransaction,
               serverTimestamp: fsMod.serverTimestamp
             };
             return fbState;
@@ -2805,6 +2816,96 @@
           });
         }
         return fbLoadPromise;
+      }
+
+      function normalizeUsernameKey(raw) {
+        return sanitizeName(raw).toLowerCase().replace(/\//g, '_');
+      }
+
+      // Check uniqueness & atomically claim username — NEVER overwrite another player's name
+      async function checkAndClaimUsername(rawName) {
+        const clean = sanitizeName(rawName);
+        if (!clean) {
+          return { ok: false, reason: 'empty', message: 'Please enter your name to play' };
+        }
+        const key = normalizeUsernameKey(clean);
+        const currentKey = normalizeUsernameKey(save.playerName);
+
+        // 1. Check local leaderboard for another playerId with the same username
+        const localTaken = (save.localLeaderboard || []).some(
+          (entry) => entry && entry.id !== save.playerId && normalizeUsernameKey(entry.name) === key
+        );
+        if (localTaken) {
+          return { ok: false, reason: 'taken', message: 'Username already exists' };
+        }
+
+        // If player is keeping their exact own saved name, skip extra network call if already claimed
+        if (!isFirebaseConfigured) {
+          savePlayerName(clean);
+          return { ok: true, name: clean, message: 'Saved!' };
+        }
+
+        try {
+          const fb = await getFirestoreClient();
+
+          // 2. Check existing leaderboard docs (protects legacy usernames before /usernames existed)
+          const lbSnap = await fb.getDocs(fb.collection(fb.db, 'leaderboard'));
+          let legacyTaken = false;
+          lbSnap.forEach((d) => {
+            if (d.id !== save.playerId) {
+              const data = d.data() || {};
+              if (normalizeUsernameKey(data.name) === key) {
+                legacyTaken = true;
+              }
+            }
+          });
+          if (legacyTaken) {
+            return { ok: false, reason: 'taken', message: 'Username already exists' };
+          }
+
+          // 3. Atomic claim in /usernames/{key} (never overwrites existing claim!)
+          const claimRef = fb.doc(fb.db, 'usernames', key);
+          try {
+            const claimResult = await fb.runTransaction(fb.db, async (tx) => {
+              const snap = await tx.get(claimRef);
+              if (snap.exists()) {
+                const owner = String((snap.data() && snap.data().playerId) || '');
+                if (owner !== save.playerId) {
+                  return { ok: false, reason: 'taken', message: 'Username already exists' };
+                }
+                return { ok: true, name: clean, message: 'Saved!' };
+              }
+              tx.set(claimRef, {
+                playerId: save.playerId,
+                name: clean,
+                createdAt: fb.serverTimestamp()
+              });
+              return { ok: true, name: clean, message: 'Saved!' };
+            });
+            if (!claimResult.ok) return claimResult;
+          } catch (txErr) {
+            // If rules haven't published /usernames yet, fall back to the leaderboard check we just ran
+            if (txErr && txErr.code === 'permission-denied') {
+              const existingClaim = await fb.getDoc(claimRef).catch(() => null);
+              if (existingClaim && existingClaim.exists() && String((existingClaim.data() || {}).playerId) !== save.playerId) {
+                return { ok: false, reason: 'taken', message: 'Username already exists' };
+              }
+            } else {
+              // Network/offline: allow only if keeping own previously saved name
+              if (key !== currentKey) {
+                return { ok: false, reason: 'network', message: 'Could not verify username. Check connection.' };
+              }
+            }
+          }
+
+          savePlayerName(clean);
+          return { ok: true, name: clean, message: 'Saved!' };
+        } catch (err) {
+          if (key === currentKey && currentKey) {
+            return { ok: true, name: clean, message: 'Saved!' };
+          }
+          return { ok: false, reason: 'network', message: 'Could not verify username. Try again.' };
+        }
       }
 
       async function submitScoreToLeaderboard(bestScore) {
@@ -2820,6 +2921,20 @@
 
         try {
           const fb = await getFirestoreClient();
+          const key = normalizeUsernameKey(name);
+
+          // Safety check: NEVER overwrite another player's username
+          const lbSnap = await fb.getDocs(fb.collection(fb.db, 'leaderboard'));
+          let takenByOther = false;
+          lbSnap.forEach((d) => {
+            if (d.id !== save.playerId && normalizeUsernameKey((d.data() || {}).name) === key) {
+              takenByOther = true;
+            }
+          });
+          if (takenByOther) {
+            return { ok: false, message: 'Username already exists' };
+          }
+
           const ref = fb.doc(fb.db, 'leaderboard', save.playerId);
           const snap = await fb.getDoc(ref);
           const existingScore = snap.exists() ? (Number(snap.data().score) || 0) : 0;
@@ -3660,43 +3775,68 @@
           e.preventDefault();
           if (state === 'playing' || state === 'tutorial') switchRing();
           else if (state === 'gameover' && !gameOverLock) startGame();
-          else if (state === 'title') startGame();
+          else if (state === 'title') handleSaveTitleName(true);
         }
       });
 
-      function handleSaveTitleName() {
-        const clean = savePlayerName(playerNameInput.value);
-        if (!clean) {
+      let nameCheckBusy = false;
+
+      async function handleSaveTitleName(autoStart = false) {
+        if (nameCheckBusy) return false;
+        const typed = sanitizeName(playerNameInput.value);
+        if (!typed) {
           showNameRequiredError();
-          return;
+          return false;
         }
         clearNameRequiredError();
+        nameCheckBusy = true;
+        const prevBtnText = saveNameBtn.textContent;
+        saveNameBtn.textContent = '...';
+        const res = await checkAndClaimUsername(typed);
+        nameCheckBusy = false;
+
+        if (!res.ok) {
+          saveNameBtn.textContent = 'Save';
+          showNameError(res.message || 'Username already exists');
+          return false;
+        }
+
         saveNameBtn.textContent = 'Saved!';
         if (save.highScore > 0) submitScoreToLeaderboard(save.highScore);
-        setTimeout(() => { saveNameBtn.textContent = 'Save'; }, 1200);
+        setTimeout(() => { saveNameBtn.textContent = prevBtnText === '...' ? 'Save' : 'Save'; }, 1200);
         playerNameInput.blur();
+        if (autoStart) startGame();
+        return true;
       }
-      saveNameBtn.onclick = handleSaveTitleName;
+      saveNameBtn.onclick = () => handleSaveTitleName(false);
       playerNameInput.addEventListener('input', () => {
         if (sanitizeName(playerNameInput.value)) clearNameRequiredError();
       });
       playerNameInput.addEventListener('keydown', (e) => {
-        if (e.key === 'Enter') handleSaveTitleName();
+        if (e.key === 'Enter') handleSaveTitleName(false);
       });
 
       async function handleSaveGoName() {
-        const clean = savePlayerName(goNameInput.value);
-        if (!clean) {
+        const typed = sanitizeName(goNameInput.value);
+        if (!typed) {
           goSubmitStatus.textContent = 'Please enter a name first';
-          goSubmitStatus.className = 'mt-1.5 text-[11px] font-semibold text-amber-300 min-h-[16px]';
+          goSubmitStatus.className = 'mt-1.5 text-[11px] font-bold text-rose-400 min-h-[16px]';
+          goNameInput.focus();
+          return;
+        }
+        goSubmitStatus.textContent = 'Checking username...';
+        goSubmitStatus.className = 'mt-1.5 text-[11px] font-semibold text-[#23201E] min-h-[16px]';
+        const claim = await checkAndClaimUsername(typed);
+        if (!claim.ok) {
+          goSubmitStatus.textContent = claim.message || 'Username already exists';
+          goSubmitStatus.className = 'mt-1.5 text-[11px] font-black text-rose-400 min-h-[16px]';
           goNameInput.focus();
           return;
         }
         goSubmitStatus.textContent = 'Saving...';
-        goSubmitStatus.className = 'mt-1.5 text-[11px] font-semibold text-cyan-300 min-h-[16px]';
         const res = await submitScoreToLeaderboard(save.highScore);
         goSubmitStatus.textContent = res.message;
-        goSubmitStatus.className = `mt-1.5 text-[11px] font-semibold min-h-[16px] ${res.ok ? 'text-emerald-300' : 'text-amber-300'}`;
+        goSubmitStatus.className = `mt-1.5 text-[11px] font-bold min-h-[16px] ${res.ok ? 'text-[#14532D]' : 'text-rose-400'}`;
         goNameInput.blur();
       }
       goSaveScoreBtn.onclick = handleSaveGoName;
@@ -3704,7 +3844,7 @@
         if (e.key === 'Enter') handleSaveGoName();
       });
 
-      playBtn.onclick = () => startGame();
+      playBtn.onclick = () => handleSaveTitleName(true);
       retryBtn.onclick = () => { if (!gameOverLock) startGame(); };
       goHomeBtn.onclick = () => {
         state = 'title';

@@ -25,6 +25,23 @@ service cloud.firestore {
       allow delete: if false;
     }
 
+    match /usernames/{usernameKey} {
+      allow read: if true;
+
+      // Claim once only — never allow overwriting or deleting an existing username
+      allow create: if usernameKey.size() >= 1
+        && usernameKey.size() <= 20
+        && request.resource.data.keys().hasOnly(['playerId', 'name', 'createdAt'])
+        && request.resource.data.playerId is string
+        && request.resource.data.playerId.size() >= 1
+        && request.resource.data.name is string
+        && request.resource.data.name.size() >= 1
+        && request.resource.data.name.size() <= 20
+        && request.resource.data.createdAt == request.time;
+
+      allow update, delete: if false;
+    }
+
     match /{document=**} {
       allow read, write: if false;
     }
