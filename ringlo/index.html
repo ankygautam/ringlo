@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="theme-color" content="#5CE667" />
+  <meta name="color-scheme" content="light only" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-title" content="RINGLO" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -24,6 +25,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
   <style>
     :root {
+      color-scheme: light only;
       --mac-green: #5CE667;
       --mac-green-soft: #DCFCE0;
       --mac-cream: #FAF5EB;
@@ -732,90 +734,90 @@
     </div>
   </div>
 
-  <!-- Interactive Playable Tutorial Overlay -->
+  <!-- Interactive Playable Tutorial Overlay (zero overlap with orbit rings!) -->
   <div id="tutorialOverlay" class="pointer-events-none fixed inset-0 z-30 hidden flex-col justify-between menu-pad">
-    <!-- Top Bar: Progress, Restart, Skip/Exit -->
-    <div class="pointer-events-auto mx-auto flex w-full max-w-md items-center justify-between gap-2">
-      <div class="glass flex items-center gap-2 rounded-2xl px-3 py-2">
-        <span class="h-2 w-2 rounded-full bg-cyan-400 animate-pulse"></span>
-        <span id="tutStepLabel" class="text-[11px] font-black uppercase tracking-[0.16em] text-cyan-300 tabular-nums">1 / 6</span>
-        <div id="tutDots" class="flex items-center gap-1 ml-1"></div>
+    <!-- Top Area: Progress Bar + Short Callout in Vacant Space ABOVE the Rings -->
+    <div class="flex flex-col items-center gap-3 w-full">
+      <div class="pointer-events-auto flex w-full max-w-md items-center justify-between gap-2">
+        <div class="glass flex items-center gap-2 rounded-xl px-3 py-1.5">
+          <span class="h-2 w-2 rounded-full bg-[#5CE667] border border-[#23201E]"></span>
+          <span id="tutStepLabel" class="text-[11px] font-black uppercase tracking-[0.14em] text-[#23201E] tabular-nums">1 / 6</span>
+          <div id="tutDots" class="flex items-center gap-1 ml-0.5"></div>
+        </div>
+
+        <div class="flex items-center gap-1.5">
+          <button id="tutRestartBtn" type="button" class="btn-press glass flex h-8 items-center justify-center rounded-xl px-2.5 text-[10px] font-black uppercase tracking-wider text-[#23201E]" aria-label="Restart Tutorial" title="Restart">
+            Restart
+          </button>
+          <button id="tutSkipBtn" type="button" class="btn-press flex h-8 items-center justify-center rounded-xl border-[2.5px] border-[#23201E] px-3 text-[10px] font-black uppercase tracking-wider text-[#23201E] bg-[#5CE667] shadow-[3px_3px_0_#23201E]">
+            Skip
+          </button>
+        </div>
       </div>
 
-      <div class="flex items-center gap-1.5">
-        <button id="tutRestartBtn" type="button" class="btn-press glass flex h-9 items-center justify-center rounded-xl px-2.5 text-[10px] font-extrabold uppercase tracking-wider text-slate-200 hover:border-cyan-400/50" aria-label="Restart Tutorial" title="Restart">
-          Restart
-        </button>
-        <button id="tutSkipBtn" type="button" class="btn-press glass flex h-9 items-center justify-center rounded-xl px-3 text-[10px] font-extrabold uppercase tracking-wider text-amber-300 hover:border-amber-400/50">
-          Skip
-        </button>
+      <!-- Airy Callout Text in Vacant Area ABOVE Orbit Rings (no heavy box!) -->
+      <div id="tutCard" class="w-full max-w-sm text-center px-2 pt-1">
+        <div id="tutBadge" class="inline-flex items-center gap-1.5 rounded-full bg-[#5CE667] border-2 border-[#23201E] px-2.5 py-0.5 text-[10px] font-black uppercase tracking-[0.16em] text-[#23201E] shadow-[2px_2px_0_#23201E]">
+          Stage 1
+        </div>
+        <h2 id="tutTitle" class="mt-2 text-2xl sm:text-3xl font-black text-[#23201E] tracking-tight leading-none">Two Orbits</h2>
+        <p id="tutDesc" class="mt-1 text-xs sm:text-sm font-bold text-[#5A534B] leading-snug">One mission. Stay alive!</p>
+
+        <!-- Compact Real Control Pills -->
+        <div id="tutControls" class="mt-2 hidden items-center justify-center gap-1.5 text-[10px] font-black">
+          <span id="tutCtrlTap" class="rounded-md bg-[#FAF5EB] border-2 border-[#23201E] px-2 py-0.5 text-[#23201E]">Tap</span>
+          <span id="tutCtrlSpace" class="rounded-md bg-[#FAF5EB] border-2 border-[#23201E] px-2 py-0.5 text-[#23201E]">Space</span>
+          <span id="tutCtrlArrows" class="rounded-md bg-[#FAF5EB] border-2 border-[#23201E] px-2 py-0.5 text-[#23201E]">↑ / ↓</span>
+        </div>
+
+        <!-- Stage 5 Practice Mini Bar -->
+        <div id="tutScoreSummary" class="mt-2 mx-auto hidden max-w-[240px]">
+          <div class="flex items-center justify-between text-[10px] font-black uppercase tracking-wider text-[#23201E] mb-1">
+            <span>Practice</span>
+            <span id="tutPracticeCount" class="tabular-nums">0 / 4</span>
+          </div>
+          <div class="h-2.5 w-full overflow-hidden rounded-full bg-[#F1EBD9] border-2 border-[#23201E]">
+            <div id="tutPracticeBar" class="h-full w-0 bg-[#5CE667] transition-all duration-200"></div>
+          </div>
+        </div>
+
+        <!-- Live One-Line Feedback -->
+        <div id="tutStatus" class="mt-1.5 min-h-[16px] text-[11px] font-black tracking-wide text-[#23201E]"></div>
       </div>
     </div>
 
-    <!-- Bottom Guided Instruction Card -->
-    <div class="pointer-events-auto mx-auto w-full max-w-sm">
-      <!-- Steps 1-5 Card -->
-      <div id="tutCard" class="glass-modal modal-enter rounded-3xl p-4 sm:p-5 text-center">
-        <div id="tutBadge" class="inline-flex items-center gap-1.5 rounded-full bg-cyan-500/15 border border-cyan-400/40 px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-[0.18em] text-cyan-300">
-          Step 1
-        </div>
-        <h2 id="tutTitle" class="mt-2 text-lg sm:text-xl font-black text-white tracking-tight">Welcome to Ringlo!</h2>
-        <p id="tutDesc" class="mt-1 text-xs sm:text-[13px] text-slate-300 leading-relaxed">Two orbits. One mission. Stay alive!</p>
-
-        <!-- Real Control Pills (highlighted for current device) -->
-        <div id="tutControls" class="mt-2.5 hidden items-center justify-center gap-1.5 text-[10px] font-bold">
-          <span id="tutCtrlTap" class="rounded-lg bg-slate-800/90 border border-cyan-400/40 px-2 py-1 text-cyan-200">Tap</span>
-          <span id="tutCtrlSpace" class="rounded-lg bg-slate-800/90 border border-slate-700 px-2 py-1 text-slate-200">Space</span>
-          <span id="tutCtrlArrows" class="rounded-lg bg-slate-800/90 border border-slate-700 px-2 py-1 text-slate-200">↑ / ↓</span>
-        </div>
-
-        <!-- Stage 5 Practice Progress -->
-        <div id="tutScoreSummary" class="mt-2.5 hidden rounded-2xl bg-slate-900/80 border border-cyan-500/30 px-3 py-2 text-center">
-          <div class="flex items-center justify-between text-[10px] font-extrabold uppercase tracking-wider mb-1.5">
-            <span class="text-cyan-300">Practice Goal</span>
-            <span id="tutPracticeCount" class="text-amber-300 tabular-nums">0 / 4</span>
-          </div>
-          <div class="h-2 w-full overflow-hidden rounded-full bg-slate-800">
-            <div id="tutPracticeBar" class="h-full w-0 rounded-full bg-gradient-to-r from-cyan-400 via-sky-400 to-amber-300 transition-all duration-200"></div>
-          </div>
-          <div class="mt-1.5 text-[10px] text-slate-400">Collect ◆ diamonds or dodge red spikes (safe mode)</div>
-        </div>
-
-        <!-- Live Feedback Status -->
-        <div id="tutStatus" class="mt-2.5 min-h-[18px] text-[11px] font-extrabold tracking-wide text-cyan-300"></div>
-
-        <!-- Action Buttons -->
-        <div class="mt-2.5 flex items-center justify-center gap-2">
-          <button id="tutPrevBtn" type="button" class="hidden btn-press rounded-xl bg-slate-800/85 border border-slate-700/70 px-3 py-2.5 text-[11px] font-extrabold uppercase tracking-wider text-slate-200 hover:border-slate-500">
-            Prev
-          </button>
-          <button id="tutRetryStepBtn" type="button" class="hidden btn-press flex-1 rounded-xl bg-slate-800/85 border border-slate-700/70 py-2.5 text-[11px] font-extrabold uppercase tracking-wider text-slate-200 hover:border-cyan-400/50">
-            Retry
-          </button>
-          <button id="tutNextBtn" type="button" class="hidden btn-press btn-primary flex-1 rounded-xl py-2.5 text-xs font-black uppercase tracking-[0.18em] text-slate-950">
-            Next
-          </button>
-        </div>
+    <!-- Bottom Vacant Area: Slim Single Action Bar (NEVER covers orbit rings!) -->
+    <div class="pointer-events-auto mx-auto w-full max-w-xs pb-1">
+      <div id="tutNavBar" class="flex items-center justify-center gap-2">
+        <button id="tutPrevBtn" type="button" class="hidden btn-press glass rounded-xl px-3.5 py-2.5 text-[11px] font-black uppercase tracking-wider text-[#23201E]">
+          Prev
+        </button>
+        <button id="tutRetryStepBtn" type="button" class="hidden btn-press glass flex-1 rounded-xl py-2.5 text-[11px] font-black uppercase tracking-wider text-[#23201E]">
+          Retry
+        </button>
+        <button id="tutNextBtn" type="button" class="hidden btn-press btn-primary flex-1 rounded-xl py-2.5 text-xs font-black uppercase tracking-[0.18em]">
+          Next
+        </button>
       </div>
 
-      <!-- Step 6: Completion Card -->
-      <div id="tutCompleteCard" class="hidden glass-modal modal-enter rounded-3xl p-5 text-center">
-        <div class="record-pulse mx-auto mb-2 inline-flex items-center gap-1.5 rounded-full bg-emerald-500/15 border border-emerald-400/50 px-3 py-1 text-[10px] font-black uppercase tracking-[0.18em] text-emerald-300">
+      <!-- Step 6: Completion Card (shown only after tutorial is complete) -->
+      <div id="tutCompleteCard" class="hidden glass-modal modal-enter rounded-2xl p-5 text-center">
+        <div class="record-pulse mx-auto mb-2 inline-flex items-center gap-1.5 rounded-full bg-[#5CE667] border-2 border-[#23201E] px-3 py-0.5 text-[10px] font-black uppercase tracking-[0.18em] text-[#23201E]">
           Tutorial Complete
         </div>
-        <h2 class="text-2xl font-black text-white tracking-tight uppercase">You're Ready!</h2>
-        <p class="mt-1 text-xs text-slate-300">Switch fast, collect <span class="text-amber-300 font-bold">◆ Diamonds</span>, trigger Break Mode at 10, and climb the global leaderboard.</p>
+        <h2 class="text-2xl font-black text-[#23201E] tracking-tight uppercase">You're Ready!</h2>
+        <p class="mt-1 text-xs font-semibold text-[#5A534B]">Collect <span class="font-black text-[#23201E]">◆ Diamonds</span> (10 = Break Obstacles) and climb the global leaderboard.</p>
 
-        <button id="tutPlayFullBtn" type="button" class="btn-press btn-primary mt-4 w-full rounded-2xl py-3.5 text-sm font-black uppercase tracking-[0.2em] text-slate-950">
+        <button id="tutPlayFullBtn" type="button" class="btn-press btn-primary mt-4 w-full rounded-xl py-3.5 text-sm font-black uppercase tracking-[0.18em]">
           Play Full Game
         </button>
 
         <div class="mt-2.5 grid grid-cols-2 gap-2">
-          <button id="tutMenuBtn" type="button" class="btn-press rounded-xl bg-slate-800/85 border border-slate-700/70 py-2.5 text-[11px] font-bold uppercase tracking-wider text-slate-200 hover:border-slate-500">
+          <button id="tutMenuBtn" type="button" class="btn-press glass rounded-xl py-2.5 text-[11px] font-black uppercase tracking-wider text-[#23201E]">
             Main Menu
           </button>
-          <button id="tutReplayTutBtn" type="button" class="btn-press rounded-xl bg-slate-800/85 border border-slate-700/70 py-2.5 text-[11px] font-bold uppercase tracking-wider text-cyan-300 hover:border-cyan-400/50">
-            Replay Tutorial
+          <button id="tutReplayTutBtn" type="button" class="btn-press glass rounded-xl py-2.5 text-[11px] font-black uppercase tracking-wider text-[#23201E]">
+            Replay
           </button>
         </div>
       </div>
@@ -1303,6 +1305,7 @@
       // =========================================================================
       const canvas = document.getElementById('gameCanvas');
       const ctx = canvas.getContext('2d');
+      const hud = document.getElementById('hud');
       const muteBtn = document.getElementById('muteBtn');
       const soundOnIcon = document.getElementById('soundOnIcon');
       const soundOffIcon = document.getElementById('soundOffIcon');
@@ -1385,6 +1388,7 @@
       const tutRestartBtn = document.getElementById('tutRestartBtn');
       const tutSkipBtn = document.getElementById('tutSkipBtn');
       const tutCard = document.getElementById('tutCard');
+      const tutNavBar = document.getElementById('tutNavBar');
       const tutCompleteCard = document.getElementById('tutCompleteCard');
       const tutBadge = document.getElementById('tutBadge');
       const tutTitle = document.getElementById('tutTitle');
@@ -1795,6 +1799,7 @@
         titleOverlay.classList.add('hidden');
         tutorialOverlay.classList.add('hidden');
         tutorialOverlay.classList.remove('flex');
+        if (hud) hud.classList.remove('hidden');
         gameOverOverlay.classList.add('hidden');
         gameOverOverlay.classList.remove('flex');
         scoreContainer.classList.remove('opacity-0');
@@ -3026,14 +3031,14 @@
       function syncTutControlHints() {
         if (!tutCtrlTap || !tutCtrlSpace || !tutCtrlArrows) return;
         if (isTouchDevice) {
-          tutCtrlTap.className = 'rounded-lg bg-cyan-500/20 border border-cyan-400/70 px-2.5 py-1 text-cyan-200';
+          tutCtrlTap.className = 'rounded-md bg-[#5CE667] border-2 border-[#23201E] px-2.5 py-0.5 text-[#23201E]';
           tutCtrlSpace.className = 'hidden';
           tutCtrlArrows.className = 'hidden';
         } else {
           tutCtrlTap.textContent = 'Click';
-          tutCtrlTap.className = 'rounded-lg bg-slate-800/90 border border-slate-700 px-2 py-1 text-slate-200';
-          tutCtrlSpace.className = 'rounded-lg bg-cyan-500/20 border border-cyan-400/70 px-2.5 py-1 text-cyan-200';
-          tutCtrlArrows.className = 'rounded-lg bg-slate-800/90 border border-slate-700 px-2 py-1 text-slate-200';
+          tutCtrlTap.className = 'rounded-md bg-[#FAF5EB] border-2 border-[#23201E] px-2 py-0.5 text-[#23201E]';
+          tutCtrlSpace.className = 'rounded-md bg-[#5CE667] border-2 border-[#23201E] px-2.5 py-0.5 text-[#23201E]';
+          tutCtrlArrows.className = 'rounded-md bg-[#FAF5EB] border-2 border-[#23201E] px-2 py-0.5 text-[#23201E]';
         }
       }
 
@@ -3043,11 +3048,11 @@
         for (let i = 1; i <= TUT_TOTAL_STEPS; i++) {
           const dot = document.createElement('span');
           if (i < tut.step) {
-            dot.className = 'h-1.5 w-3 rounded-full bg-emerald-400 transition-all duration-200';
+            dot.className = 'h-2 w-2.5 rounded-full bg-[#5CE667] border border-[#23201E] transition-all duration-200';
           } else if (i === tut.step) {
-            dot.className = 'h-1.5 w-5 rounded-full bg-cyan-400 shadow-[0_0_8px_rgba(34,211,238,0.8)] transition-all duration-200';
+            dot.className = 'h-2 w-4 rounded-full bg-[#23201E] transition-all duration-200';
           } else {
-            dot.className = 'h-1.5 w-1.5 rounded-full bg-slate-700 transition-all duration-200';
+            dot.className = 'h-1.5 w-1.5 rounded-full bg-[#C9C1AF] transition-all duration-200';
           }
           tutDots.appendChild(dot);
         }
@@ -3055,13 +3060,13 @@
 
       function setTutStatus(text, tone = 'cyan') {
         const toneMap = {
-          cyan: 'text-cyan-300',
-          gold: 'text-amber-300',
-          emerald: 'text-emerald-300',
-          rose: 'text-rose-300'
+          cyan: 'text-[#23201E]',
+          gold: 'text-[#15803D]',
+          emerald: 'text-[#15803D]',
+          rose: 'text-[#B91C1C]'
         };
         tutStatus.textContent = text;
-        tutStatus.className = `mt-2.5 min-h-[18px] text-[11px] font-extrabold tracking-wide ${toneMap[tone] || toneMap.cyan}`;
+        tutStatus.className = `mt-1.5 min-h-[16px] text-[11px] font-black tracking-wide ${toneMap[tone] || toneMap.cyan}`;
       }
 
       function updatePracticeHUD() {
@@ -3105,19 +3110,21 @@
 
         if (phase === TUT_STATES.COMPLETED) {
           tutCard.classList.add('hidden');
+          if (tutNavBar) tutNavBar.classList.add('hidden');
           tutCompleteCard.classList.remove('hidden');
           tutSkipBtn.textContent = 'Exit';
           save.seenTutorial = true;
           persistSave();
           triggerZoom(ZOOM_CONFIG.milestone);
-          spawnExplosion(cx, cy - 20, '#22d3ee', 24);
-          spawnExplosion(cx, cy - 20, '#fbbf24', 18);
-          spawnRipple(cx, cy, '#22d3ee', innerR * 0.4, outerR * 1.45, 3);
+          spawnExplosion(cx, cy - 20, '#5CE667', 24);
+          spawnExplosion(cx, cy - 20, '#23201E', 18);
+          spawnRipple(cx, cy, '#23201E', innerR * 0.4, outerR * 1.45, 3);
           sfx.playBreak();
           return;
         }
 
         tutCard.classList.remove('hidden');
+        if (tutNavBar) tutNavBar.classList.remove('hidden');
         tutCompleteCard.classList.add('hidden');
         tutSkipBtn.textContent = 'Skip';
         tutControls.classList.add('hidden');
@@ -3130,12 +3137,12 @@
         if (phase === TUT_STATES.LEARN_ORBITS) {
           ring = 1;
           currentR = outerR;
-          tutBadge.textContent = 'Stage 1 • Learn the Orbits';
-          tutTitle.textContent = 'Welcome to Ringlo!';
-          tutDesc.textContent = 'Two orbits. One mission. Stay alive! Feel free to try moving.';
+          tutBadge.textContent = 'Stage 1 • Learn Orbits';
+          tutTitle.textContent = 'Two Orbits';
+          tutDesc.textContent = 'Stay alive! Tap to try moving.';
           tutControls.classList.remove('hidden');
           tutControls.classList.add('flex');
-          setTutStatus('Watch the inner and outer rings highlighted above.', 'cyan');
+          setTutStatus('', 'cyan');
           tutNextBtn.textContent = 'Next';
           tutNextBtn.classList.remove('hidden');
         } else if (phase === TUT_STATES.SWITCH_ORBITS) {
@@ -3144,42 +3151,41 @@
           tut.visitedOuter = true;
           tut.targetRing = 0;
           tutBadge.textContent = 'Stage 2 • Switch Orbits';
-          tutTitle.textContent = 'Switch Orbits';
+          tutTitle.textContent = 'Switch Rings';
           tutDesc.textContent = isTouchDevice
-            ? 'Tap to move between the inner and outer rings.'
-            : 'Press Space (or click / ↑ ↓) to switch orbits.';
+            ? 'Tap to jump between rings.'
+            : 'Press Space (or ↑ ↓) to jump rings.';
           tutControls.classList.remove('hidden');
           tutControls.classList.add('flex');
           tutRetryStepBtn.classList.remove('hidden');
-          setTutStatus(`Waiting for ${TUT_CONTROL_LABEL} to switch to inner ring...`, 'cyan');
+          setTutStatus(`Waiting for ${TUT_CONTROL_LABEL}...`, 'cyan');
         } else if (phase === TUT_STATES.COLLECT_DIAMOND) {
           tutBadge.textContent = 'Stage 3 • Collect Diamonds';
-          tutTitle.textContent = 'Collect Diamonds';
-          tutDesc.textContent = 'Switch orbits to grab the highlighted ◆ diamond.';
+          tutTitle.textContent = 'Collect Diamond ◆';
+          tutDesc.textContent = '10 ◆ = Break Obstacles mode!';
           tutControls.classList.remove('hidden');
           tutControls.classList.add('flex');
           tutRetryStepBtn.classList.remove('hidden');
           spawnTutDiamond();
-          setTutStatus('Switch to the diamond ring to collect it!', 'gold');
+          setTutStatus('Switch to grab the ◆', 'gold');
         } else if (phase === TUT_STATES.AVOID_OBSTACLE) {
           tutBadge.textContent = 'Stage 4 • Avoid Obstacles';
-          tutTitle.textContent = 'Avoid the Spike!';
-          tutDesc.textContent = 'Switch to the safe ring before the red spike hits.';
+          tutTitle.textContent = 'Dodge Obstacle!';
+          tutDesc.textContent = 'Switch to the safe dashed ring.';
           tutControls.classList.remove('hidden');
           tutControls.classList.add('flex');
           tutRetryStepBtn.classList.remove('hidden');
           spawnTutHazard();
-          setTutStatus('Incoming obstacle — switch rings!', 'rose');
+          setTutStatus('Spike incoming!', 'rose');
         } else if (phase === TUT_STATES.PRACTICE) {
-          tutBadge.textContent = 'Stage 5 • Practice Gameplay';
-          tutTitle.textContent = 'Mini Practice Run';
-          tutDesc.textContent = 'Use real controls to collect ◆ diamonds & dodge obstacles.';
+          tutBadge.textContent = 'Stage 5 • Practice Run';
+          tutTitle.textContent = 'Play & Break!';
+          tutDesc.textContent = 'Collect ◆ & dodge spikes (safe mode).';
           tutScoreSummary.classList.remove('hidden');
           tutRetryStepBtn.classList.remove('hidden');
           updatePracticeHUD();
-          // Seed an immediate inviting diamond using the real spawner
           spawnShard({ forcedRing: ring === 1 ? 0 : 1, angleOffset: 1.2, minGap: 0 });
-          setTutStatus('Safe mode — hits won’t end the tutorial!', 'cyan');
+          setTutStatus('Hits won’t end practice!', 'cyan');
         }
       }
 
@@ -3193,6 +3199,7 @@
         closeAllModals();
         tut.phase = TUT_STATES.INTRO;
         state = 'tutorial';
+        if (hud) hud.classList.add('hidden');
         titleOverlay.classList.add('hidden');
         gameOverOverlay.classList.add('hidden');
         gameOverOverlay.classList.remove('flex');
@@ -3223,6 +3230,7 @@
         persistSave();
         tutorialOverlay.classList.add('hidden');
         tutorialOverlay.classList.remove('flex');
+        if (hud) hud.classList.remove('hidden');
         hazards = [];
         shards = [];
         resetCamera();
