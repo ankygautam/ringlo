@@ -442,17 +442,10 @@
       </button>
     </div>
 
-    <!-- Center: Score, Difficulty Progression & Combo -->
+    <!-- Center: Score & Combo -->
     <div id="scoreContainer" class="flex flex-col items-center opacity-0 transition-opacity duration-200">
       <div id="scoreDisplay" class="glow-text text-5xl sm:text-6xl font-black leading-none tracking-tight text-white tabular-nums">0</div>
-      <div class="mt-1.5 flex items-center gap-1.5">
-        <div id="tierBadge" class="inline-flex items-center gap-1.5 rounded-full bg-slate-900/75 border border-cyan-400/35 px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-[0.16em] text-cyan-300">
-          <span id="tierDot" class="h-1.5 w-1.5 rounded-full bg-cyan-400"></span>
-          <span id="tierLabel">LV 1</span>
-          <span class="h-1 w-8 overflow-hidden rounded-full bg-slate-700/80">
-            <span id="tierBar" class="block h-full w-0 rounded-full bg-cyan-400 transition-all duration-200"></span>
-          </span>
-        </div>
+      <div class="mt-1.5 flex items-center justify-center">
         <div id="comboBadge" class="rounded-full bg-cyan-500/20 border border-cyan-400/50 px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-widest text-cyan-200 opacity-0 scale-90 transition-all duration-150">
           x1
         </div>
@@ -1213,12 +1206,22 @@
       // Shifts accent color every new session while preserving Cream + Charcoal
       // =========================================================================
       const SESSION_PALETTES = [
-        { name: 'Mint Green', accent: '#5CE667', soft: '#DCFCE0', inkAccent: '#14532D' },
-        { name: 'Mac Sky',    accent: '#56CCF2', soft: '#DCF4FC', inkAccent: '#0C4A6E' },
-        { name: 'Coral',      accent: '#FF7A7A', soft: '#FFE2E2', inkAccent: '#7F1D1D' },
-        { name: 'Lemon',      accent: '#FFD84D', soft: '#FFF5CC', inkAccent: '#713F12' },
-        { name: 'Lavender',   accent: '#B794F4', soft: '#EEE6FC', inkAccent: '#4C1D95' },
-        { name: 'Aqua Mint',  accent: '#4CE6B8', soft: '#DBF9EF', inkAccent: '#115E59' }
+        { name: 'Mint Green',    accent: '#5CE667', soft: '#DCFCE0', inkAccent: '#14532D' },
+        { name: 'Mac Sky',       accent: '#56CCF2', soft: '#DCF4FC', inkAccent: '#0C4A6E' },
+        { name: 'Coral',         accent: '#FF7A7A', soft: '#FFE2E2', inkAccent: '#7F1D1D' },
+        { name: 'Lemon',         accent: '#FFD84D', soft: '#FFF5CC', inkAccent: '#713F12' },
+        { name: 'Lavender',      accent: '#B794F4', soft: '#EEE6FC', inkAccent: '#4C1D95' },
+        { name: 'Aqua Mint',     accent: '#4CE6B8', soft: '#DBF9EF', inkAccent: '#115E59' },
+        { name: 'Peach',         accent: '#FFB38A', soft: '#FFF0E6', inkAccent: '#7C2D12' },
+        { name: 'Bubblegum',     accent: '#FF85C0', soft: '#FFE4F1', inkAccent: '#831843' },
+        { name: 'Periwinkle',    accent: '#8BA7FF', soft: '#E6ECFF', inkAccent: '#1E3A8A' },
+        { name: 'Butterscotch',  accent: '#F4B95F', soft: '#FDF0DA', inkAccent: '#78350F' },
+        { name: 'Sage',          accent: '#9EC99E', soft: '#EBF5EB', inkAccent: '#1E4620' },
+        { name: 'Terracotta',    accent: '#E5896B', soft: '#FAE8E2', inkAccent: '#7C2D12' },
+        { name: 'Electric Lime', accent: '#B5F04A', soft: '#F0FCD9', inkAccent: '#365314' },
+        { name: 'Teal Pop',      accent: '#3CC4C4', soft: '#DDF7F7', inkAccent: '#134E4A' },
+        { name: 'Apricot',       accent: '#FFCB77', soft: '#FFF4E0', inkAccent: '#78350F' },
+        { name: 'Orchid',        accent: '#D68FD6', soft: '#F7E8F7', inkAccent: '#701A75' }
       ];
 
       let activeSessionPalette = SESSION_PALETTES[0];
@@ -1600,16 +1603,18 @@
           lastRenderedScore = score;
         }
 
-        // Difficulty Tier progression indicator (matches score / 20)
-        const tierIdx = Math.floor(score / 20);
-        const tierPct = Math.min(100, ((score % 20) / 20) * 100);
-        const pal = getActivePalette();
-        tierLabel.textContent = `LV ${tierIdx + 1}`;
-        tierDot.style.backgroundColor = pal.primary;
-        tierBar.style.backgroundColor = pal.primary;
-        tierBar.style.width = `${tierPct}%`;
-        tierBadge.style.borderColor = `${pal.primary}66`;
-        tierBadge.style.color = pal.primary;
+        // Difficulty Tier progression indicator (removed from HUD; guarded safely)
+        if (tierBadge && tierLabel && tierDot && tierBar) {
+          const tierIdx = Math.floor(score / 20);
+          const tierPct = Math.min(100, ((score % 20) / 20) * 100);
+          const pal = getActivePalette();
+          tierLabel.textContent = `LV ${tierIdx + 1}`;
+          tierDot.style.backgroundColor = pal.primary;
+          tierBar.style.backgroundColor = pal.primary;
+          tierBar.style.width = `${tierPct}%`;
+          tierBadge.style.borderColor = `${pal.primary}66`;
+          tierBadge.style.color = pal.primary;
+        }
 
         if (combo > 1) {
           comboBadge.textContent = `x${combo} COMBO`;
@@ -1643,8 +1648,6 @@
           spawnRipple(cx, cy, pal.primary, innerR * 0.5, outerR * 1.45, 3.5);
           triggerZoom(ZOOM_CONFIG.milestone);
           sfx.playTierUp();
-          const accentKey = pal.name === 'Purple' ? 'purple' : pal.name === 'Amber' ? 'gold' : pal.name === 'Crimson' ? 'rose' : 'cyan';
-          showToast(`LEVEL ${tier + 1} • ${pal.name.toUpperCase()}`, accentKey);
         }
         const milestone = Math.floor(score / 50);
         if (milestone > lastZoomMilestone && score >= 50) {
