@@ -793,27 +793,12 @@
       <!-- Completion State (YOU'RE READY!) Panel at the Bottom -->
       <div id="tutCompleteCard" class="hidden glass-modal modal-enter rounded-2xl p-4 text-center">
         <h2 class="text-xl sm:text-2xl font-black uppercase tracking-[0.04em] text-[#23201E] leading-none">You're Ready!</h2>
-        <p class="mt-1 text-xs font-bold text-[#5A534B]">Choose how to play</p>
-
-        <!-- Primary Mode Cards -->
-        <div class="mt-3 grid grid-cols-2 gap-2.5">
-          <button id="tutEndlessBtn" type="button" class="btn-press flex flex-col items-center justify-center rounded-xl border-[2.5px] border-[#23201E] py-3 px-2 text-[#23201E] shadow-[4px_4px_0_#23201E]" style="background: var(--mac-green);">
-            <span class="text-sm font-black uppercase tracking-[0.12em]">Endless</span>
-            <span class="text-[10px] font-bold opacity-80">Classic high score</span>
-          </button>
-          <button id="tutLevelsBtn" type="button" class="btn-press flex flex-col items-center justify-center rounded-xl border-[2.5px] border-[#23201E] bg-[#23201E] py-3 px-2 text-[#FAF5EB] shadow-[4px_4px_0_#23201E]">
-            <span class="text-sm font-black uppercase tracking-[0.12em]">Levels</span>
-            <span class="text-[10px] font-bold opacity-80">Ramp every 20 pts</span>
-          </button>
-        </div>
-
-        <!-- Secondary Pill Buttons -->
-        <div class="mt-3 flex items-center justify-center gap-2">
-          <button id="tutMenuBtn" type="button" class="btn-press flex-1 rounded-full border-[2.5px] border-[#23201E] bg-[#FAF5EB] py-2 text-[11px] font-black uppercase tracking-[0.14em] text-[#23201E] shadow-[2px_2px_0_#23201E]">
-            Menu
-          </button>
-          <button id="tutReplayTutBtn" type="button" class="btn-press flex-1 rounded-full border-[2.5px] border-[#23201E] bg-[#FAF5EB] py-2 text-[11px] font-black uppercase tracking-[0.14em] text-[#23201E] shadow-[2px_2px_0_#23201E]">
+        <div class="mt-3.5 grid grid-cols-2 gap-2.5">
+          <button id="tutReplayTutBtn" type="button" class="btn-press rounded-xl border-[2.5px] border-[#23201E] bg-[#FAF5EB] py-3 text-xs font-black uppercase tracking-[0.14em] text-[#23201E] shadow-[3px_3px_0_#23201E]">
             Replay
+          </button>
+          <button id="tutEnterGameBtn" type="button" class="btn-press btn-primary rounded-xl py-3 text-xs font-black uppercase tracking-[0.14em]">
+            Enter Game
           </button>
         </div>
       </div>
@@ -1424,9 +1409,7 @@
       const tutCounter = document.getElementById('tutCounter');
       const tutDesc = document.getElementById('tutDesc');
       const tutStatus = document.getElementById('tutStatus');
-      const tutEndlessBtn = document.getElementById('tutEndlessBtn');
-      const tutLevelsBtn = document.getElementById('tutLevelsBtn');
-      const tutMenuBtn = document.getElementById('tutMenuBtn');
+      const tutEnterGameBtn = document.getElementById('tutEnterGameBtn');
       const tutReplayTutBtn = document.getElementById('tutReplayTutBtn');
       let gameMode = 'endless'; // 'endless' | 'levels'
 
@@ -3784,14 +3767,9 @@
       infoGotItBtn.onclick = dismissHowToPlay;
 
       tutSkipBtn.onclick = () => exitTutorial(false);
-      tutMenuBtn.onclick = () => exitTutorial(false);
       tutReplayTutBtn.onclick = () => startTutorial();
-      tutEndlessBtn.onclick = () => {
+      tutEnterGameBtn.onclick = () => {
         gameMode = 'endless';
-        exitTutorial(true);
-      };
-      tutLevelsBtn.onclick = () => {
-        gameMode = 'levels';
         exitTutorial(true);
       };
       tutPauseBtn.onclick = () => {
