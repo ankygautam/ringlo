@@ -89,14 +89,17 @@
       </div>
     </div>
 
-    <!-- Right: Shard Counter -->
+    <!-- Right: Diamonds Counter & Info -->
     <div class="pointer-events-auto flex items-center gap-2">
-      <div class="glass flex items-center gap-1.5 rounded-xl px-3 py-2 text-amber-300">
+      <button id="openInfoBtn" type="button" class="btn-press glass flex h-10 w-10 items-center justify-center rounded-xl text-slate-200 hover:border-cyan-400/50 text-sm font-black" aria-label="How to play" title="How to play">
+        ?
+      </button>
+      <button id="diamondsHudBtn" type="button" class="btn-press glass flex h-10 items-center gap-1.5 rounded-xl px-3 text-amber-300 hover:border-amber-400/50" aria-label="Diamonds info" title="What are Diamonds?">
         <svg class="h-4 w-4 fill-amber-400 drop-shadow-[0_0_6px_rgba(251,191,36,0.8)]" viewBox="0 0 24 24">
           <path d="M12 2L4.5 12 12 22l7.5-10L12 2z"/>
         </svg>
         <span id="shardCountHud" class="text-sm font-extrabold tabular-nums">0</span>
-      </div>
+      </button>
     </div>
   </div>
 
@@ -110,7 +113,7 @@
       <h1 class="text-5xl sm:text-6xl font-black tracking-tight text-white drop-shadow-[0_0_24px_rgba(34,211,238,0.45)]">
         ORBIT <span class="text-cyan-400">DASH</span>
       </h1>
-      <p class="mt-2 text-sm text-slate-400 font-medium">Tap anywhere or press Space to switch rings</p>
+      <p class="mt-2 text-sm text-slate-400 font-medium">Tap or Space to switch rings • Collect <span class="text-amber-300 font-bold">◆ Diamonds</span></p>
     </div>
 
     <div class="flex-1"></div>
@@ -171,7 +174,7 @@
           <div id="goBest" class="mt-0.5 text-xl font-extrabold text-cyan-300 tabular-nums">0</div>
         </div>
         <div class="rounded-2xl bg-slate-900/80 border border-slate-700/50 py-3 px-2">
-          <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Shards</div>
+          <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Diamonds</div>
           <div id="goShards" class="mt-0.5 text-xl font-extrabold text-amber-300 tabular-nums">+0</div>
         </div>
       </div>
@@ -213,7 +216,7 @@
       <div class="flex items-center justify-between mb-4">
         <div>
           <h2 class="text-xl font-black text-white">Skins &amp; Trails</h2>
-          <p class="text-xs text-slate-400">Customize your orb with Shards</p>
+          <p class="text-xs text-slate-400">Customize your orb with Diamonds</p>
         </div>
         <button id="closeShopBtn" class="btn-press flex h-9 w-9 items-center justify-center rounded-xl bg-slate-800/80 border border-slate-700/60 text-slate-300">
           <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
@@ -239,7 +242,7 @@
       <div class="flex items-center justify-between mb-4">
         <div>
           <h2 class="text-xl font-black text-white">Daily Missions</h2>
-          <p class="text-xs text-slate-400">Complete for bonus Shards</p>
+          <p class="text-xs text-slate-400">Complete for bonus Diamonds</p>
         </div>
         <button id="closeMissionsBtn" class="btn-press flex h-9 w-9 items-center justify-center rounded-xl bg-slate-800/80 border border-slate-700/60 text-slate-300">
           <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
@@ -285,6 +288,48 @@
       <div id="leaderboardStatus" class="hidden mb-2 rounded-xl bg-slate-900/70 border border-slate-700/60 px-3 py-2 text-[11px] text-slate-300"></div>
 
       <div id="leaderboardList" class="overflow-y-auto no-scrollbar flex flex-col gap-2 pr-0.5 min-h-[140px]"></div>
+    </div>
+  </div>
+
+  <!-- How to Play / Diamonds Info Modal -->
+  <div id="infoModal" class="fixed inset-0 z-40 hidden items-center justify-center bg-[#0B0F1A]/80 backdrop-blur-md p-4">
+    <div class="glass flex max-h-[85vh] w-full max-w-sm flex-col rounded-3xl p-5 border border-slate-700/70">
+      <div class="flex items-center justify-between mb-4">
+        <div>
+          <h2 class="text-xl font-black text-white">How to Play</h2>
+          <p class="text-xs text-slate-400">Quick guide &amp; Diamonds info</p>
+        </div>
+        <button id="closeInfoBtn" class="btn-press flex h-9 w-9 items-center justify-center rounded-xl bg-slate-800/80 border border-slate-700/60 text-slate-300">
+          <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <div class="overflow-y-auto no-scrollbar flex flex-col gap-2.5 text-xs text-slate-300">
+        <div class="rounded-2xl bg-slate-900/80 border border-slate-700/60 p-3">
+          <div class="font-extrabold text-cyan-300 mb-0.5">Switch Rings</div>
+          <p class="text-slate-300 leading-relaxed">Tap anywhere or press <span class="font-bold text-white">Space</span> to jump between the inner and outer rings and dodge hazards.</p>
+        </div>
+        <div class="rounded-2xl bg-slate-900/80 border border-amber-500/30 p-3">
+          <div class="font-extrabold text-amber-300 mb-0.5">◆ Diamonds</div>
+          <p class="text-slate-300 leading-relaxed">Each golden diamond gives <span class="font-bold text-white">+1 score</span>, adds <span class="font-bold text-white">+1 Diamond</span> to spend in Skins, and fills the center ring meter (<span class="font-bold text-white">0/10</span>).</p>
+        </div>
+        <div class="rounded-2xl bg-slate-900/80 border border-slate-700/60 p-3">
+          <div class="font-extrabold text-yellow-300 mb-0.5">Break Mode (10 Diamonds)</div>
+          <p class="text-slate-300 leading-relaxed">Collect <span class="font-bold text-white">10 Diamonds</span> to trigger 5 seconds of Break Mode — your orb turns gold, pulls in nearby Diamonds, and smashes hazards for <span class="font-bold text-white">+5 points</span> each.</p>
+        </div>
+        <div class="rounded-2xl bg-slate-900/80 border border-slate-700/60 p-3">
+          <div class="font-extrabold text-sky-300 mb-0.5">Near-Miss Combo</div>
+          <p class="text-slate-300 leading-relaxed">Switch rings right before a hazard hits to earn combo multipliers and bonus points.</p>
+        </div>
+        <div class="rounded-2xl bg-slate-900/80 border border-purple-500/30 p-3">
+          <div class="font-extrabold text-purple-300 mb-0.5">Skins, Missions &amp; Leaderboard</div>
+          <p class="text-slate-300 leading-relaxed">Spend Diamonds in <span class="font-bold text-white">Skins</span>, earn bonus Diamonds from <span class="font-bold text-white">Missions</span>, and add your name to track your best score on the <span class="font-bold text-white">Top</span> leaderboard.</p>
+        </div>
+      </div>
+
+      <button id="infoGotItBtn" type="button" class="btn-press mt-4 w-full rounded-2xl bg-gradient-to-r from-cyan-400 to-sky-500 py-3 text-sm font-black uppercase tracking-widest text-slate-950">
+        Got It
+      </button>
     </div>
   </div>
 
@@ -349,7 +394,7 @@
 
       function createDailyMissions() {
         return [
-          { id: 'shards_25', label: 'Collect 25 Shards in one run', target: 25, progress: 0, reward: 25, claimed: false },
+          { id: 'shards_25', label: 'Collect 25 Diamonds in one run', target: 25, progress: 0, reward: 25, claimed: false },
           { id: 'nearmiss_3', label: 'Pull off 3 Near-Misses', target: 3, progress: 0, reward: 30, claimed: false },
           { id: 'survive_45', label: 'Survive 45 seconds in a run', target: 45, progress: 0, reward: 35, claimed: false }
         ];
@@ -576,6 +621,11 @@
       const scoreDisplay = document.getElementById('scoreDisplay');
       const comboBadge = document.getElementById('comboBadge');
       const shardCountHud = document.getElementById('shardCountHud');
+      const openInfoBtn = document.getElementById('openInfoBtn');
+      const diamondsHudBtn = document.getElementById('diamondsHudBtn');
+      const infoModal = document.getElementById('infoModal');
+      const closeInfoBtn = document.getElementById('closeInfoBtn');
+      const infoGotItBtn = document.getElementById('infoGotItBtn');
       const titleOverlay = document.getElementById('titleOverlay');
       const titleBestScore = document.getElementById('titleBestScore');
       const playerNameInput = document.getElementById('playerNameInput');
@@ -1498,7 +1548,7 @@
           if (done && !m.claimed) {
             const btn = document.createElement('button');
             btn.className = 'btn-press mt-2.5 w-full rounded-xl bg-emerald-400 py-1.5 text-xs font-black uppercase tracking-wider text-slate-950';
-            btn.textContent = `Claim +${m.reward} Shards`;
+            btn.textContent = `Claim +${m.reward} Diamonds`;
             btn.onclick = () => {
               m.claimed = true;
               save.shards += m.reward;
@@ -1780,6 +1830,8 @@
           missionsModal.classList.remove('flex');
           leaderboardModal.classList.add('hidden');
           leaderboardModal.classList.remove('flex');
+          infoModal.classList.add('hidden');
+          infoModal.classList.remove('flex');
           return;
         }
         if (e.code === 'Space' || e.code === 'ArrowUp' || e.code === 'ArrowDown') {
@@ -1840,6 +1892,19 @@
         scoreContainer.classList.add('opacity-0');
         syncPlayerInputs();
       };
+
+      const openInfo = () => {
+        infoModal.classList.remove('hidden');
+        infoModal.classList.add('flex');
+      };
+      const closeInfo = () => {
+        infoModal.classList.add('hidden');
+        infoModal.classList.remove('flex');
+      };
+      openInfoBtn.onclick = openInfo;
+      diamondsHudBtn.onclick = openInfo;
+      closeInfoBtn.onclick = closeInfo;
+      infoGotItBtn.onclick = closeInfo;
 
       const openLeaderboard = () => {
         leaderboardModal.classList.remove('hidden');

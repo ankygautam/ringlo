@@ -44,7 +44,7 @@ All links use relative paths (`./orbitdash/`, `../`), so the site works cleanly 
 
 - **Tap / Click** anywhere or press **Space / Arrow Up / Arrow Down** to switch between inner and outer rings.
 - Dodging hazards closely triggers **Near-Miss** bonuses and combo multipliers.
-- Collect 10 Shards in a streak to trigger **Break Mode** and smash through hazards.
+- Collect 10 Diamonds in a streak to trigger **Break Mode** and smash through hazards.
 
 ## Firestore Rules
 
