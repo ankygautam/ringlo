@@ -1406,13 +1406,14 @@
       // Dynamic Camera Zoom Configuration (render-only; collisions unchanged)
       const ZOOM_CONFIG = {
         base: 1.0,
-        diamond: 1.04,
-        milestone: 1.06,
-        nearMiss: 1.07,
-        breakMode: 1.10,
-        breakHold: 1.04,
-        tierBonusMax: 0.03,
-        maxZoom: 1.12
+        minZoom: 0.94,
+        diamond: 1.11,
+        milestone: 1.16,
+        nearMiss: 1.18,
+        breakMode: 1.22,
+        breakHold: 1.09,
+        tierBonusMax: 0.06,
+        maxZoom: 1.26
       };
 
       let cameraZoom = ZOOM_CONFIG.base;
@@ -1425,7 +1426,7 @@
 
       function getMaxSafeViewportZoom() {
         const minHalf = Math.min(width, height) * 0.5;
-        const safeFit = minHalf / Math.max(1, outerR + orbR + 20);
+        const safeFit = minHalf / Math.max(1, outerR + orbR + 12);
         return Math.max(1.0, Math.min(ZOOM_CONFIG.maxZoom, safeFit));
       }
 
@@ -1433,7 +1434,7 @@
         if (!canUseCameraEffects()) return;
         const boost = Math.max(0, peakScale - ZOOM_CONFIG.base);
         if (boost > cameraImpulse) {
-          cameraImpulse = Math.min(0.14, boost);
+          cameraImpulse = Math.min(0.26, boost);
         }
       }
 
@@ -1453,27 +1454,25 @@
         }
 
         // Decay temporary zoom impulse smoothly back to 0
-        cameraImpulse *= Math.exp(-4.0 * dt);
+        cameraImpulse *= Math.exp(-3.4 * dt);
         if (cameraImpulse < 0.0005) cameraImpulse = 0;
 
         let baseTarget = ZOOM_CONFIG.base;
         if (state === 'playing') {
           const tier = Math.floor(score / 20);
-          // Subtle progressive tension zoom in later levels (capped cleanly)
-          baseTarget += Math.min(ZOOM_CONFIG.tierBonusMax, tier * 0.006);
+          // Progressive tension zoom in later levels (capped cleanly)
+          baseTarget += Math.min(ZOOM_CONFIG.tierBonusMax, tier * 0.01);
           if (breakTimer > 0) {
             baseTarget = Math.max(baseTarget, ZOOM_CONFIG.breakHold);
           }
-          // Subtle controlled breathing pulse at higher difficulty
-          if (tier >= 1) {
-            const pulseAmp = Math.min(0.009, 0.002 + tier * 0.0015);
-            baseTarget += Math.sin(bgPulse * (1.8 + Math.min(tier * 0.15, 1.2))) * pulseAmp;
-          }
+          // Noticeable smooth zoom-in / zoom-out breathing cycle throughout gameplay
+          const pulseAmp = Math.min(0.055, 0.028 + tier * 0.006);
+          baseTarget += Math.sin(bgPulse * (2.0 + Math.min(tier * 0.18, 1.4))) * pulseAmp;
         }
 
         const maxAllowed = getMaxSafeViewportZoom();
-        const desired = Math.max(ZOOM_CONFIG.base, Math.min(maxAllowed, baseTarget + cameraImpulse));
-        const lerpRate = desired > cameraZoom ? 10 : 6.2;
+        const desired = Math.max(ZOOM_CONFIG.minZoom, Math.min(maxAllowed, baseTarget + cameraImpulse));
+        const lerpRate = desired > cameraZoom ? 13 : 7.5;
         cameraZoom += (desired - cameraZoom) * Math.min(1, dt * lerpRate);
       }
 
