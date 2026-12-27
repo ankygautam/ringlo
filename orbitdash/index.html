@@ -1,0 +1,1907 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Orbit Dash</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: #0B0F1A;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      color: #f8fafc;
+    }
+    #gameCanvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+      cursor: pointer;
+    }
+    .glass {
+      background: rgba(15, 23, 42, 0.72);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(148, 163, 184, 0.18);
+      box-shadow: 0 12px 40px rgba(0, 0, 0, 0.55);
+    }
+    .btn-press {
+      transition: transform 0.1s ease, filter 0.15s ease, border-color 0.15s ease;
+    }
+    .btn-press:active {
+      transform: scale(0.94);
+    }
+    .glow-text {
+      text-shadow: 0 0 18px rgba(34, 211, 238, 0.55);
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+  </style>
+</head>
+<body class="relative w-full h-full overflow-hidden bg-[#0B0F1A]">
+
+  <!-- Main Game Canvas -->
+  <canvas id="gameCanvas"></canvas>
+
+  <!-- In-Game HUD -->
+  <div id="hud" class="pointer-events-none fixed inset-x-0 top-0 z-20 flex items-start justify-between px-4 pt-4 sm:px-6 sm:pt-5">
+    <!-- Left: Back & Mute -->
+    <div class="pointer-events-auto flex items-center gap-2">
+      <a href="../" class="btn-press glass flex h-10 w-10 items-center justify-center rounded-xl text-slate-200 hover:border-cyan-400/50" aria-label="Back to Games" title="Back to Games">
+        <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/>
+        </svg>
+      </a>
+      <button id="muteBtn" class="btn-press glass flex h-10 w-10 items-center justify-center rounded-xl text-slate-200 hover:border-cyan-400/50" aria-label="Toggle Sound" title="Toggle Sound">
+        <svg id="soundOnIcon" class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5z"/>
+          <path stroke-linecap="round" stroke-linejoin="round" d="M15.54 8.46a5 5 0 010 7.07M19.07 4.93a10 10 0 010 14.14"/>
+        </svg>
+        <svg id="soundOffIcon" class="hidden h-5 w-5 text-slate-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5z"/>
+          <path stroke-linecap="round" stroke-linejoin="round" d="M23 9l-6 6M17 9l6 6"/>
+        </svg>
+      </button>
+    </div>
+
+    <!-- Center: Score & Combo -->
+    <div id="scoreContainer" class="flex flex-col items-center opacity-0 transition-opacity duration-200">
+      <div id="scoreDisplay" class="glow-text text-5xl font-black leading-none tracking-tight text-white tabular-nums">0</div>
+      <div id="comboBadge" class="mt-1.5 rounded-full bg-cyan-500/20 border border-cyan-400/40 px-2.5 py-0.5 text-[11px] font-extrabold uppercase tracking-widest text-cyan-300 opacity-0 transition-all duration-150">
+        x1
+      </div>
+    </div>
+
+    <!-- Right: Shard Counter -->
+    <div class="pointer-events-auto flex items-center gap-2">
+      <div class="glass flex items-center gap-1.5 rounded-xl px-3 py-2 text-amber-300">
+        <svg class="h-4 w-4 fill-amber-400 drop-shadow-[0_0_6px_rgba(251,191,36,0.8)]" viewBox="0 0 24 24">
+          <path d="M12 2L4.5 12 12 22l7.5-10L12 2z"/>
+        </svg>
+        <span id="shardCountHud" class="text-sm font-extrabold tabular-nums">0</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Title Screen Overlay -->
+  <div id="titleOverlay" class="fixed inset-0 z-30 flex flex-col items-center justify-between px-6 py-10 sm:py-12">
+    <div class="flex flex-col items-center text-center mt-4 sm:mt-8">
+      <div class="mb-2 inline-flex items-center gap-2 rounded-full border border-cyan-400/30 bg-cyan-500/10 px-3 py-1 text-[11px] font-bold uppercase tracking-[0.2em] text-cyan-300">
+        <span class="h-1.5 w-1.5 rounded-full bg-cyan-400 animate-pulse"></span>
+        One-Tap Arcade
+      </div>
+      <h1 class="text-5xl sm:text-6xl font-black tracking-tight text-white drop-shadow-[0_0_24px_rgba(34,211,238,0.45)]">
+        ORBIT <span class="text-cyan-400">DASH</span>
+      </h1>
+      <p class="mt-2 text-sm text-slate-400 font-medium">Tap anywhere or press Space to switch rings</p>
+    </div>
+
+    <div class="flex-1"></div>
+
+    <div class="w-full max-w-xs flex flex-col gap-3">
+      <!-- Player Name Input -->
+      <div class="glass flex items-center gap-2 rounded-2xl px-3.5 py-2.5 border border-slate-700/60 focus-within:border-cyan-400/60 transition-colors">
+        <svg class="h-4 w-4 shrink-0 text-cyan-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/>
+        </svg>
+        <input id="playerNameInput" type="text" maxlength="20" placeholder="Enter your name" autocomplete="nickname" spellcheck="false"
+          class="w-full bg-transparent text-sm font-bold text-white placeholder-slate-400 outline-none select-text"
+          style="user-select:text;-webkit-user-select:text;" />
+        <button id="saveNameBtn" type="button" class="btn-press shrink-0 rounded-lg bg-cyan-500/20 border border-cyan-400/40 px-2.5 py-1 text-[10px] font-extrabold uppercase tracking-wider text-cyan-300 hover:bg-cyan-500/30">
+          Save
+        </button>
+      </div>
+
+      <button id="playBtn" class="btn-press w-full rounded-2xl bg-gradient-to-r from-cyan-400 to-sky-500 py-4 text-lg font-black uppercase tracking-widest text-slate-950 shadow-[0_0_32px_rgba(34,211,238,0.45)] hover:brightness-110">
+        Play
+      </button>
+
+      <div class="grid grid-cols-3 gap-2.5">
+        <button id="openShopBtn" class="btn-press glass flex flex-col items-center justify-center gap-1 rounded-2xl py-3 text-slate-200 hover:border-cyan-400/50">
+          <svg class="h-5 w-5 text-cyan-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 3l2.2 4.5L19 8.2l-3.5 3.4.8 4.8L12 14.1l-4.3 2.3.8-4.8L5 8.2l4.8-.7L12 3z"/>
+          </svg>
+          <span class="text-[11px] font-bold uppercase tracking-wider">Skins</span>
+        </button>
+
+        <button id="openMissionsBtn" class="btn-press glass relative flex flex-col items-center justify-center gap-1 rounded-2xl py-3 text-slate-200 hover:border-amber-400/50">
+          <span id="missionDot" class="hidden absolute top-2 right-2 h-2 w-2 rounded-full bg-amber-400 shadow-[0_0_8px_#fbbf24]"></span>
+          <svg class="h-5 w-5 text-amber-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/>
+          </svg>
+          <span class="text-[11px] font-bold uppercase tracking-wider">Missions</span>
+        </button>
+
+        <button id="openLeaderboardBtn" class="btn-press glass flex flex-col items-center justify-center gap-1 rounded-2xl py-3 text-slate-200 hover:border-purple-400/50">
+          <svg class="h-5 w-5 text-purple-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M8 21h8m-4-4v4m-5-9a5 5 0 0010 0V5H7v7zm10-4h2a2 2 0 01-2 2M7 8H5a2 2 0 002 2"/>
+          </svg>
+          <span class="text-[11px] font-bold uppercase tracking-wider">Top <span id="titleBestScore" class="text-purple-300 tabular-nums">0</span></span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Game Over Overlay -->
+  <div id="gameOverOverlay" class="fixed inset-0 z-30 hidden items-center justify-center bg-[#0B0F1A]/70 backdrop-blur-sm p-4">
+    <div class="glass w-full max-w-xs rounded-3xl p-6 text-center border border-slate-700/60">
+      <div class="text-xs font-extrabold uppercase tracking-[0.2em] text-rose-400">Orb Shattered</div>
+      <div id="goScore" class="mt-1 text-6xl font-black text-white tabular-nums">0</div>
+
+      <div class="mt-4 grid grid-cols-2 gap-2.5">
+        <div class="rounded-2xl bg-slate-900/80 border border-slate-700/50 py-3 px-2">
+          <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Best</div>
+          <div id="goBest" class="mt-0.5 text-xl font-extrabold text-cyan-300 tabular-nums">0</div>
+        </div>
+        <div class="rounded-2xl bg-slate-900/80 border border-slate-700/50 py-3 px-2">
+          <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Shards</div>
+          <div id="goShards" class="mt-0.5 text-xl font-extrabold text-amber-300 tabular-nums">+0</div>
+        </div>
+      </div>
+
+      <!-- Quick Name / Leaderboard Submit -->
+      <div class="mt-3 rounded-2xl bg-slate-900/80 border border-slate-700/50 p-2.5">
+        <div id="goNameRow" class="flex items-center gap-1.5">
+          <input id="goNameInput" type="text" maxlength="20" placeholder="Add name for leaderboard" autocomplete="nickname" spellcheck="false"
+            class="min-w-0 flex-1 rounded-xl bg-slate-950/70 border border-slate-700/60 px-2.5 py-1.5 text-xs font-bold text-white placeholder-slate-500 outline-none focus:border-cyan-400/60 select-text"
+            style="user-select:text;-webkit-user-select:text;" />
+          <button id="goSaveScoreBtn" type="button" class="btn-press shrink-0 rounded-xl bg-cyan-400 px-3 py-1.5 text-[11px] font-black uppercase tracking-wider text-slate-950">
+            Save
+          </button>
+        </div>
+        <div id="goSubmitStatus" class="mt-1.5 text-[11px] font-semibold text-slate-400 min-h-[16px]"></div>
+      </div>
+
+      <button id="retryBtn" class="btn-press mt-4 w-full rounded-2xl bg-gradient-to-r from-cyan-400 to-sky-500 py-4 text-base font-black uppercase tracking-widest text-slate-950 shadow-[0_0_28px_rgba(34,211,238,0.4)]">
+        Tap to Retry
+      </button>
+
+      <div class="mt-3 grid grid-cols-3 gap-2">
+        <button id="goHomeBtn" class="btn-press rounded-xl bg-slate-800/80 border border-slate-700/60 py-2.5 text-[11px] font-bold uppercase tracking-wider text-slate-200">
+          Menu
+        </button>
+        <button id="goShopBtn" class="btn-press rounded-xl bg-slate-800/80 border border-slate-700/60 py-2.5 text-[11px] font-bold uppercase tracking-wider text-cyan-300">
+          Skins
+        </button>
+        <button id="goLeaderboardBtn" class="btn-press rounded-xl bg-slate-800/80 border border-slate-700/60 py-2.5 text-[11px] font-bold uppercase tracking-wider text-purple-300">
+          Ranks
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Skins & Trails Shop Modal -->
+  <div id="shopModal" class="fixed inset-0 z-40 hidden items-center justify-center bg-[#0B0F1A]/80 backdrop-blur-md p-4">
+    <div class="glass flex max-h-[85vh] w-full max-w-sm flex-col rounded-3xl p-5 border border-slate-700/70">
+      <div class="flex items-center justify-between mb-4">
+        <div>
+          <h2 class="text-xl font-black text-white">Skins &amp; Trails</h2>
+          <p class="text-xs text-slate-400">Customize your orb with Shards</p>
+        </div>
+        <button id="closeShopBtn" class="btn-press flex h-9 w-9 items-center justify-center rounded-xl bg-slate-800/80 border border-slate-700/60 text-slate-300">
+          <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <div class="overflow-y-auto no-scrollbar flex flex-col gap-4 pr-0.5">
+        <div>
+          <div class="mb-2 text-[11px] font-bold uppercase tracking-widest text-cyan-300">Orb Styles</div>
+          <div id="orbList" class="grid grid-cols-1 gap-2"></div>
+        </div>
+        <div>
+          <div class="mb-2 text-[11px] font-bold uppercase tracking-widest text-purple-300">Trail Effects</div>
+          <div id="trailList" class="grid grid-cols-1 gap-2"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Daily Mini-Missions Modal -->
+  <div id="missionsModal" class="fixed inset-0 z-40 hidden items-center justify-center bg-[#0B0F1A]/80 backdrop-blur-md p-4">
+    <div class="glass w-full max-w-sm rounded-3xl p-5 border border-slate-700/70">
+      <div class="flex items-center justify-between mb-4">
+        <div>
+          <h2 class="text-xl font-black text-white">Daily Missions</h2>
+          <p class="text-xs text-slate-400">Complete for bonus Shards</p>
+        </div>
+        <button id="closeMissionsBtn" class="btn-press flex h-9 w-9 items-center justify-center rounded-xl bg-slate-800/80 border border-slate-700/60 text-slate-300">
+          <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div id="missionsList" class="flex flex-col gap-2.5"></div>
+    </div>
+  </div>
+
+  <!-- Leaderboard Modal -->
+  <div id="leaderboardModal" class="fixed inset-0 z-40 hidden items-center justify-center bg-[#0B0F1A]/80 backdrop-blur-md p-4">
+    <div class="glass flex max-h-[85vh] w-full max-w-sm flex-col rounded-3xl p-5 border border-slate-700/70">
+      <div class="flex items-center justify-between mb-3">
+        <div>
+          <div class="flex items-center gap-2">
+            <h2 class="text-xl font-black text-white">Leaderboard</h2>
+            <span id="lbModeBadge" class="rounded-full bg-slate-800 border border-slate-600/60 px-2 py-0.5 text-[9px] font-extrabold uppercase tracking-widest text-slate-300">Local</span>
+          </div>
+          <p id="lbSubtitle" class="text-xs text-slate-400">Top Orbit Dash players</p>
+        </div>
+        <div class="flex items-center gap-1.5">
+          <button id="refreshLeaderboardBtn" class="btn-press flex h-9 w-9 items-center justify-center rounded-xl bg-slate-800/80 border border-slate-700/60 text-cyan-300" aria-label="Refresh Leaderboard" title="Refresh">
+            <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+          </button>
+          <button id="closeLeaderboardBtn" class="btn-press flex h-9 w-9 items-center justify-center rounded-xl bg-slate-800/80 border border-slate-700/60 text-slate-300">
+            <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Current Player Summary -->
+      <div class="mb-3 flex items-center justify-between rounded-2xl bg-slate-900/80 border border-cyan-500/30 px-3.5 py-2.5">
+        <div class="min-w-0">
+          <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Your Profile</div>
+          <div id="lbMyName" class="truncate text-sm font-extrabold text-white">Unnamed</div>
+        </div>
+        <div class="text-right shrink-0 ml-3">
+          <div id="lbMyRank" class="text-[10px] font-bold uppercase tracking-wider text-purple-300">Unranked</div>
+          <div id="lbMyBest" class="text-lg font-black text-cyan-300 leading-tight tabular-nums">0</div>
+        </div>
+      </div>
+
+      <div id="leaderboardStatus" class="hidden mb-2 rounded-xl bg-slate-900/70 border border-slate-700/60 px-3 py-2 text-[11px] text-slate-300"></div>
+
+      <div id="leaderboardList" class="overflow-y-auto no-scrollbar flex flex-col gap-2 pr-0.5 min-h-[140px]"></div>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      // =========================================================================
+      // FIREBASE GLOBAL LEADERBOARD CONFIG
+      // Paste your Firebase web app config below to enable the live global board.
+      // Until configured, scores are tracked in the browser's local leaderboard.
+      // =========================================================================
+      const FIREBASE_CONFIG = {
+        apiKey: 'AIzaSyA0zNA58umjZL_MnGliWYXM5rAAQVaf8HM',
+        authDomain: 'orbitdash-55f5a.firebaseapp.com',
+        projectId: 'orbitdash-55f5a',
+        storageBucket: 'orbitdash-55f5a.firebasestorage.app',
+        messagingSenderId: '397047306834',
+        appId: '1:397047306834:web:646bcdaae2f39ad7189d8b',
+        measurementId: 'G-GS4L0NB752'
+      };
+
+      const isFirebaseConfigured = Boolean(
+        FIREBASE_CONFIG.apiKey &&
+        FIREBASE_CONFIG.projectId &&
+        FIREBASE_CONFIG.appId
+      );
+
+      // =========================================================================
+      // STORAGE & PERSISTENCE
+      // =========================================================================
+      const SAVE_KEY = 'orbit_dash_save_v1';
+
+      function generatePlayerId() {
+        try {
+          if (window.crypto && crypto.randomUUID) return crypto.randomUUID();
+        } catch (e) {}
+        return 'p_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 10);
+      }
+
+      function sanitizeName(raw) {
+        return String(raw || '').replace(/\s+/g, ' ').trim().slice(0, 20);
+      }
+
+      const ORB_SKINS = [
+        { id: 'classic', name: 'Classic Pulse', cost: 0, desc: 'Crisp neon core' },
+        { id: 'solar', name: 'Solar Flare', cost: 30, desc: 'Radiant amber corona' },
+        { id: 'ghost', name: 'Ghost Ring', cost: 60, desc: 'Hollow phase halo' },
+        { id: 'glitch', name: 'Glitch Cube', cost: 100, desc: 'Digital vector prism' },
+        { id: 'void', name: 'Void Core', cost: 150, desc: 'Dark matter eclipse' }
+      ];
+
+      const TRAIL_SKINS = [
+        { id: 'comet', name: 'Comet Tail', cost: 0, desc: 'Smooth glowing ribbon' },
+        { id: 'pixel', name: 'Pixel Sparks', cost: 35, desc: 'Retro drifting squares' },
+        { id: 'lightning', name: 'Lightning Arc', cost: 75, desc: 'High-voltage crackle' },
+        { id: 'rainbow', name: 'Rainbow Ribbon', cost: 120, desc: 'Prismatic spectrum' }
+      ];
+
+      function getTodayKey() {
+        const d = new Date();
+        return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
+      }
+
+      function createDailyMissions() {
+        return [
+          { id: 'shards_25', label: 'Collect 25 Shards in one run', target: 25, progress: 0, reward: 25, claimed: false },
+          { id: 'nearmiss_3', label: 'Pull off 3 Near-Misses', target: 3, progress: 0, reward: 30, claimed: false },
+          { id: 'survive_45', label: 'Survive 45 seconds in a run', target: 45, progress: 0, reward: 35, claimed: false }
+        ];
+      }
+
+      function loadSave() {
+        try {
+          const raw = localStorage.getItem(SAVE_KEY);
+          if (raw) {
+            const data = JSON.parse(raw);
+            if (data.missionDate !== getTodayKey()) {
+              data.missionDate = getTodayKey();
+              data.missions = createDailyMissions();
+            }
+            return {
+              highScore: data.highScore || 0,
+              shards: data.shards || 0,
+              ownedOrbs: Array.isArray(data.ownedOrbs) ? data.ownedOrbs : ['classic'],
+              ownedTrails: Array.isArray(data.ownedTrails) ? data.ownedTrails : ['comet'],
+              equippedOrb: data.equippedOrb || 'classic',
+              equippedTrail: data.equippedTrail || 'comet',
+              missionDate: data.missionDate || getTodayKey(),
+              missions: Array.isArray(data.missions) && data.missions.length === 3 ? data.missions : createDailyMissions(),
+              muted: Boolean(data.muted),
+              playerId: typeof data.playerId === 'string' && data.playerId ? data.playerId : generatePlayerId(),
+              playerName: sanitizeName(data.playerName),
+              submittedBest: Number(data.submittedBest) || 0,
+              localLeaderboard: Array.isArray(data.localLeaderboard) ? data.localLeaderboard : []
+            };
+          }
+        } catch (e) {}
+        return {
+          highScore: 0,
+          shards: 0,
+          ownedOrbs: ['classic'],
+          ownedTrails: ['comet'],
+          equippedOrb: 'classic',
+          equippedTrail: 'comet',
+          missionDate: getTodayKey(),
+          missions: createDailyMissions(),
+          muted: false,
+          playerId: generatePlayerId(),
+          playerName: '',
+          submittedBest: 0,
+          localLeaderboard: []
+        };
+      }
+
+      let save = loadSave();
+      function persistSave() {
+        try {
+          localStorage.setItem(SAVE_KEY, JSON.stringify(save));
+        } catch (e) {}
+      }
+
+      // =========================================================================
+      // WEB AUDIO API SYNTHESIZER
+      // =========================================================================
+      class SoundEngine {
+        constructor() {
+          this.ctx = null;
+        }
+        ensure() {
+          if (save.muted) return null;
+          if (!this.ctx) {
+            const AC = window.AudioContext || window.webkitAudioContext;
+            if (AC) this.ctx = new AC();
+          }
+          if (this.ctx && this.ctx.state === 'suspended') {
+            this.ctx.resume().catch(() => {});
+          }
+          return this.ctx;
+        }
+        playSwitch() {
+          const ac = this.ensure();
+          if (!ac) return;
+          const now = ac.currentTime;
+          const osc = ac.createOscillator();
+          const g = ac.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(340, now);
+          osc.frequency.exponentialRampToValueAtTime(620, now + 0.065);
+          g.gain.setValueAtTime(0.11, now);
+          g.gain.exponentialRampToValueAtTime(0.001, now + 0.075);
+          osc.connect(g);
+          g.connect(ac.destination);
+          osc.start(now);
+          osc.stop(now + 0.08);
+        }
+        playShard(streak) {
+          const ac = this.ensure();
+          if (!ac) return;
+          const now = ac.currentTime;
+          const osc = ac.createOscillator();
+          const g = ac.createGain();
+          osc.type = 'triangle';
+          const base = 580 + Math.min(streak, 10) * 45;
+          osc.frequency.setValueAtTime(base, now);
+          osc.frequency.exponentialRampToValueAtTime(base * 1.4, now + 0.09);
+          g.gain.setValueAtTime(0.11, now);
+          g.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
+          osc.connect(g);
+          g.connect(ac.destination);
+          osc.start(now);
+          osc.stop(now + 0.15);
+        }
+        playNearMiss() {
+          const ac = this.ensure();
+          if (!ac) return;
+          const now = ac.currentTime;
+          [784, 1174.66].forEach((freq, i) => {
+            const osc = ac.createOscillator();
+            const g = ac.createGain();
+            osc.type = 'sine';
+            const t = now + i * 0.05;
+            osc.frequency.setValueAtTime(freq, t);
+            g.gain.setValueAtTime(0.13, t);
+            g.gain.exponentialRampToValueAtTime(0.001, t + 0.22);
+            osc.connect(g);
+            g.connect(ac.destination);
+            osc.start(t);
+            osc.stop(t + 0.24);
+          });
+        }
+        playBreak() {
+          const ac = this.ensure();
+          if (!ac) return;
+          const now = ac.currentTime;
+          [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => {
+            const osc = ac.createOscillator();
+            const g = ac.createGain();
+            osc.type = 'triangle';
+            const t = now + i * 0.06;
+            osc.frequency.setValueAtTime(f, t);
+            g.gain.setValueAtTime(0.13, t);
+            g.gain.exponentialRampToValueAtTime(0.001, t + 0.35);
+            osc.connect(g);
+            g.connect(ac.destination);
+            osc.start(t);
+            osc.stop(t + 0.38);
+          });
+        }
+        playSmash() {
+          const ac = this.ensure();
+          if (!ac) return;
+          const now = ac.currentTime;
+          const osc = ac.createOscillator();
+          const g = ac.createGain();
+          osc.type = 'square';
+          osc.frequency.setValueAtTime(220, now);
+          osc.frequency.exponentialRampToValueAtTime(75, now + 0.11);
+          g.gain.setValueAtTime(0.09, now);
+          g.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
+          osc.connect(g);
+          g.connect(ac.destination);
+          osc.start(now);
+          osc.stop(now + 0.13);
+        }
+        playFlip() {
+          const ac = this.ensure();
+          if (!ac) return;
+          const now = ac.currentTime;
+          const osc = ac.createOscillator();
+          const g = ac.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(880, now);
+          osc.frequency.exponentialRampToValueAtTime(290, now + 0.14);
+          g.gain.setValueAtTime(0.12, now);
+          g.gain.exponentialRampToValueAtTime(0.001, now + 0.15);
+          osc.connect(g);
+          g.connect(ac.destination);
+          osc.start(now);
+          osc.stop(now + 0.16);
+        }
+        playCrash() {
+          const ac = this.ensure();
+          if (!ac) return;
+          const now = ac.currentTime;
+          const osc = ac.createOscillator();
+          const g = ac.createGain();
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(170, now);
+          osc.frequency.exponentialRampToValueAtTime(38, now + 0.32);
+          g.gain.setValueAtTime(0.16, now);
+          g.gain.exponentialRampToValueAtTime(0.001, now + 0.36);
+          osc.connect(g);
+          g.connect(ac.destination);
+          osc.start(now);
+          osc.stop(now + 0.38);
+        }
+      }
+      const sfx = new SoundEngine();
+
+      function vibrate(pattern) {
+        if (navigator.vibrate) {
+          try { navigator.vibrate(pattern); } catch (e) {}
+        }
+      }
+
+      // =========================================================================
+      // PALETTE ESCALATION (Every 20 points: Cyan -> Purple -> Amber -> Crimson)
+      // =========================================================================
+      const PALETTES = [
+        { name: 'Cyan', primary: '#22d3ee', ring: 'rgba(34, 211, 238, 0.28)', glow: 'rgba(34, 211, 238, 0.45)', bg: '#0B1220' },
+        { name: 'Purple', primary: '#c084fc', ring: 'rgba(192, 132, 252, 0.28)', glow: 'rgba(192, 132, 252, 0.45)', bg: '#130B20' },
+        { name: 'Amber', primary: '#fbbf24', ring: 'rgba(251, 191, 36, 0.28)', glow: 'rgba(251, 191, 36, 0.45)', bg: '#1B1208' },
+        { name: 'Crimson', primary: '#fb7185', ring: 'rgba(251, 113, 133, 0.3)', glow: 'rgba(251, 113, 133, 0.5)', bg: '#1D0A10' }
+      ];
+
+      function getActivePalette() {
+        const tier = Math.floor(score / 20) % PALETTES.length;
+        return PALETTES[tier];
+      }
+
+      // =========================================================================
+      // DOM ELEMENTS
+      // =========================================================================
+      const canvas = document.getElementById('gameCanvas');
+      const ctx = canvas.getContext('2d');
+      const muteBtn = document.getElementById('muteBtn');
+      const soundOnIcon = document.getElementById('soundOnIcon');
+      const soundOffIcon = document.getElementById('soundOffIcon');
+      const scoreContainer = document.getElementById('scoreContainer');
+      const scoreDisplay = document.getElementById('scoreDisplay');
+      const comboBadge = document.getElementById('comboBadge');
+      const shardCountHud = document.getElementById('shardCountHud');
+      const titleOverlay = document.getElementById('titleOverlay');
+      const titleBestScore = document.getElementById('titleBestScore');
+      const playerNameInput = document.getElementById('playerNameInput');
+      const saveNameBtn = document.getElementById('saveNameBtn');
+      const playBtn = document.getElementById('playBtn');
+      const openShopBtn = document.getElementById('openShopBtn');
+      const openMissionsBtn = document.getElementById('openMissionsBtn');
+      const openLeaderboardBtn = document.getElementById('openLeaderboardBtn');
+      const missionDot = document.getElementById('missionDot');
+      const gameOverOverlay = document.getElementById('gameOverOverlay');
+      const goScore = document.getElementById('goScore');
+      const goBest = document.getElementById('goBest');
+      const goShards = document.getElementById('goShards');
+      const goNameInput = document.getElementById('goNameInput');
+      const goSaveScoreBtn = document.getElementById('goSaveScoreBtn');
+      const goSubmitStatus = document.getElementById('goSubmitStatus');
+      const retryBtn = document.getElementById('retryBtn');
+      const goHomeBtn = document.getElementById('goHomeBtn');
+      const goShopBtn = document.getElementById('goShopBtn');
+      const goLeaderboardBtn = document.getElementById('goLeaderboardBtn');
+      const shopModal = document.getElementById('shopModal');
+      const closeShopBtn = document.getElementById('closeShopBtn');
+      const orbList = document.getElementById('orbList');
+      const trailList = document.getElementById('trailList');
+      const missionsModal = document.getElementById('missionsModal');
+      const closeMissionsBtn = document.getElementById('closeMissionsBtn');
+      const missionsList = document.getElementById('missionsList');
+      const leaderboardModal = document.getElementById('leaderboardModal');
+      const closeLeaderboardBtn = document.getElementById('closeLeaderboardBtn');
+      const refreshLeaderboardBtn = document.getElementById('refreshLeaderboardBtn');
+      const lbModeBadge = document.getElementById('lbModeBadge');
+      const lbSubtitle = document.getElementById('lbSubtitle');
+      const lbMyName = document.getElementById('lbMyName');
+      const lbMyRank = document.getElementById('lbMyRank');
+      const lbMyBest = document.getElementById('lbMyBest');
+      const leaderboardStatus = document.getElementById('leaderboardStatus');
+      const leaderboardList = document.getElementById('leaderboardList');
+
+      // =========================================================================
+      // CANVAS LAYOUT & STATE
+      // =========================================================================
+      let width = 400;
+      let height = 700;
+      let cx = 200;
+      let cy = 350;
+      let innerR = 90;
+      let outerR = 148;
+      let orbR = 11;
+
+      function resize() {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        width = window.innerWidth;
+        height = window.innerHeight;
+        canvas.width = Math.floor(width * dpr);
+        canvas.height = Math.floor(height * dpr);
+        canvas.style.width = width + 'px';
+        canvas.style.height = height + 'px';
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        cx = width / 2;
+        cy = height / 2;
+        const base = Math.min(width, height);
+        outerR = Math.max(108, Math.min(190, base * 0.34));
+        innerR = outerR * 0.61;
+        orbR = Math.max(9, Math.min(13, outerR * 0.075));
+      }
+      window.addEventListener('resize', resize);
+
+      // Game State
+      let state = 'title'; // 'title' | 'playing' | 'gameover'
+      let score = 0;
+      let scoreTimer = 0;
+      let runTime = 0;
+      let runShards = 0;
+      let runNearMisses = 0;
+      let shardStreak = 0;
+      let combo = 1;
+      let comboTimer = 0;
+      let breakTimer = 0;
+      let hitStopTimer = 0;
+      let flashAlpha = 0;
+      let shakeMag = 0;
+      let gameOverLock = false;
+
+      // Player Orb
+      let angle = -Math.PI / 2;
+      let direction = 1; // 1 = CW, -1 = CCW
+      let ring = 1; // 0 = inner, 1 = outer
+      let currentR = 148;
+      let switchCooldown = 0;
+
+      // Entities
+      let hazards = [];
+      let shards = [];
+      let particles = [];
+      let floatingTexts = [];
+      let trail = [];
+      let spawnTimer = 0;
+      let shardSpawnTimer = 0;
+      let lastFrame = performance.now();
+
+      function normalizeAngle(a) {
+        const twoPi = Math.PI * 2;
+        return ((a % twoPi) + twoPi) % twoPi;
+      }
+
+      function angleDiff(a, b) {
+        let d = Math.abs(normalizeAngle(a) - normalizeAngle(b));
+        return d > Math.PI ? Math.PI * 2 - d : d;
+      }
+
+      function getRingRadius(r) {
+        return r === 0 ? innerR : outerR;
+      }
+
+      // Rebalanced: gentler starting speed and smoother ramp every 20 pts
+      function getOrbitSpeed() {
+        const tier = Math.floor(score / 20);
+        return 1.40 + Math.min(tier * 0.16, 1.9);
+      }
+
+      // =========================================================================
+      // HUD & UI HELPERS
+      // =========================================================================
+      function syncMuteUI() {
+        soundOnIcon.classList.toggle('hidden', save.muted);
+        soundOffIcon.classList.toggle('hidden', !save.muted);
+      }
+
+      function syncHud() {
+        shardCountHud.textContent = save.shards;
+        titleBestScore.textContent = save.highScore;
+        scoreDisplay.textContent = score;
+        if (combo > 1) {
+          comboBadge.textContent = `x${combo} COMBO`;
+          comboBadge.classList.remove('opacity-0');
+        } else {
+          comboBadge.classList.add('opacity-0');
+        }
+        const hasClaimable = save.missions.some(m => !m.claimed && m.progress >= m.target);
+        missionDot.classList.toggle('hidden', !hasClaimable);
+      }
+
+      function updateMissionProgress(id, value) {
+        const m = save.missions.find(item => item.id === id);
+        if (!m || m.claimed) return;
+        if (value > m.progress) {
+          m.progress = Math.min(m.target, value);
+          persistSave();
+          syncHud();
+        }
+      }
+
+      // =========================================================================
+      // START / RESET / GAME OVER
+      // =========================================================================
+      function startGame() {
+        state = 'playing';
+        score = 0;
+        scoreTimer = 0;
+        runTime = 0;
+        runShards = 0;
+        runNearMisses = 0;
+        shardStreak = 0;
+        combo = 1;
+        comboTimer = 0;
+        breakTimer = 0;
+        hitStopTimer = 0;
+        flashAlpha = 0;
+        shakeMag = 0;
+        gameOverLock = false;
+
+        angle = -Math.PI / 2;
+        direction = 1;
+        ring = 1;
+        currentR = outerR;
+        hazards = [];
+        shards = [];
+        particles = [];
+        floatingTexts = [];
+        trail = [];
+        spawnTimer = 1.6; // More breathing room before the first spike
+        shardSpawnTimer = 0.4;
+
+        titleOverlay.classList.add('hidden');
+        gameOverOverlay.classList.add('hidden');
+        gameOverOverlay.classList.remove('flex');
+        scoreContainer.classList.remove('opacity-0');
+
+        // Seed an initial inviting shard ahead
+        shards.push({
+          angle: angle + 0.9,
+          ring: 1,
+          collected: false,
+          pulse: 0
+        });
+
+        syncHud();
+      }
+
+      function triggerGameOver() {
+        if (state !== 'playing') return;
+        state = 'gameover';
+        gameOverLock = true;
+        setTimeout(() => { gameOverLock = false; }, 220);
+
+        const px = cx + Math.cos(angle) * currentR;
+        const py = cy + Math.sin(angle) * currentR;
+        spawnExplosion(px, py, '#fb7185', 28);
+        spawnExplosion(px, py, '#ffffff', 14);
+        shakeMag = 14;
+        flashAlpha = 0.55;
+        sfx.playCrash();
+        vibrate([60, 40, 120]);
+
+        if (score > save.highScore) {
+          save.highScore = score;
+        }
+        persistSave();
+
+        goScore.textContent = score;
+        goBest.textContent = save.highScore;
+        goShards.textContent = `+${runShards}`;
+        goNameInput.value = save.playerName || '';
+
+        if (save.playerName && save.highScore > 0) {
+          goSubmitStatus.textContent = 'Saving score...';
+          goSubmitStatus.className = 'mt-1.5 text-[11px] font-semibold text-cyan-300 min-h-[16px]';
+          submitScoreToLeaderboard(save.highScore).then((res) => {
+            goSubmitStatus.textContent = res.message;
+            goSubmitStatus.className = `mt-1.5 text-[11px] font-semibold min-h-[16px] ${res.ok ? 'text-emerald-300' : 'text-amber-300'}`;
+          });
+        } else if (!save.playerName && save.highScore > 0) {
+          goSubmitStatus.textContent = 'Enter your name to post your best score';
+          goSubmitStatus.className = 'mt-1.5 text-[11px] font-semibold text-slate-400 min-h-[16px]';
+        } else {
+          goSubmitStatus.textContent = '';
+        }
+
+        scoreContainer.classList.add('opacity-0');
+        setTimeout(() => {
+          if (state === 'gameover') {
+            gameOverOverlay.classList.remove('hidden');
+            gameOverOverlay.classList.add('flex');
+          }
+        }, 210);
+        syncHud();
+      }
+
+      // =========================================================================
+      // RING SWITCHING + NEAR-MISS DETECTION
+      // =========================================================================
+      function switchRing() {
+        if (state !== 'playing' || switchCooldown > 0) return;
+        switchCooldown = 0.04;
+
+        const oldRing = ring;
+        ring = ring === 0 ? 1 : 0;
+        sfx.playSwitch();
+
+        // Check for Near-Miss on the ring we just escaped
+        for (const h of hazards) {
+          if (h.ring !== oldRing || h.nearMissed || h.smashed) continue;
+          if (h.type === 'flipper') continue;
+          if (h.type === 'pulse' && h.pulsePhase < 1.0) continue;
+
+          const d = angleDiff(angle, h.angle);
+          if (d < 0.36 && d > 0.02) {
+            h.nearMissed = true;
+            runNearMisses++;
+            combo = Math.min(8, combo + 1);
+            comboTimer = 4.5;
+            const bonus = 2 * combo;
+            score += bonus;
+            hitStopTimer = 0.05;
+            flashAlpha = 0.28;
+            sfx.playNearMiss();
+            vibrate(25);
+
+            const px = cx + Math.cos(angle) * getRingRadius(oldRing);
+            const py = cy + Math.sin(angle) * getRingRadius(oldRing);
+            floatingTexts.push({
+              x: px, y: py - 14,
+              text: `NEAR MISS +${bonus}`,
+              color: '#38bdf8',
+              life: 0.9, maxLife: 0.9
+            });
+            updateMissionProgress('nearmiss_3', runNearMisses);
+            syncHud();
+            break;
+          }
+        }
+      }
+
+      // =========================================================================
+      // SPAWNING LOGIC (Rebalanced: Delayed Milestones & Wider Gaps)
+      // =========================================================================
+      function spawnHazard() {
+        const aheadOffset = (Math.PI * 0.95 + Math.random() * 0.7) * direction;
+        const hAngle = normalizeAngle(angle + aheadOffset);
+        const hRing = Math.random() < 0.5 ? 0 : 1;
+
+        let type = 'spike';
+        const r = Math.random();
+        if (score >= 65 && r < 0.16) {
+          type = 'flipper';
+        } else if (score >= 40 && r < 0.40) {
+          type = 'pulse';
+        } else if (score >= 20 && r < 0.66) {
+          type = 'gate';
+        }
+
+        // Wider minimum gap so you never get trapped back-to-back
+        const tooClose = hazards.some(h => angleDiff(h.angle, hAngle) < 0.85);
+        if (tooClose) return;
+
+        hazards.push({
+          type,
+          ring: hRing,
+          angle: hAngle,
+          speed: type === 'gate' ? (0.45 + Math.random() * 0.3) * (Math.random() < 0.5 ? 1 : -1) : 0,
+          pulsePhase: 0,
+          nearMissed: false,
+          smashed: false,
+          life: type === 'flipper' ? 12 : 10
+        });
+      }
+
+      function spawnShard() {
+        const aheadOffset = (Math.PI * 0.55 + Math.random() * 0.9) * direction;
+        const sAngle = normalizeAngle(angle + aheadOffset);
+        const sRing = Math.random() < 0.5 ? 0 : 1;
+        const blocked = hazards.some(h => h.ring === sRing && angleDiff(h.angle, sAngle) < 0.28);
+        if (blocked) return;
+
+        shards.push({
+          angle: sAngle,
+          ring: sRing,
+          collected: false,
+          pulse: Math.random() * Math.PI * 2
+        });
+      }
+
+      function spawnExplosion(x, y, color, count) {
+        for (let i = 0; i < count; i++) {
+          const a = Math.random() * Math.PI * 2;
+          const sp = 60 + Math.random() * 240;
+          particles.push({
+            x, y,
+            vx: Math.cos(a) * sp,
+            vy: Math.sin(a) * sp,
+            life: 0.35 + Math.random() * 0.4,
+            maxLife: 0.75,
+            r: 2 + Math.random() * 3.5,
+            color
+          });
+        }
+      }
+
+      // =========================================================================
+      // UPDATE LOOP
+      // =========================================================================
+      function update(dt) {
+        if (flashAlpha > 0) flashAlpha = Math.max(0, flashAlpha - dt * 1.8);
+        if (shakeMag > 0) shakeMag = Math.max(0, shakeMag - dt * 36);
+        if (switchCooldown > 0) switchCooldown -= dt;
+
+        // Update particles
+        for (let i = particles.length - 1; i >= 0; i--) {
+          const p = particles[i];
+          p.x += p.vx * dt;
+          p.y += p.vy * dt;
+          p.vx *= 0.93;
+          p.vy *= 0.93;
+          p.life -= dt;
+          if (p.life <= 0) particles.splice(i, 1);
+        }
+
+        // Update floating texts
+        for (let i = floatingTexts.length - 1; i >= 0; i--) {
+          const ft = floatingTexts[i];
+          ft.y -= 42 * dt;
+          ft.life -= dt;
+          if (ft.life <= 0) floatingTexts.splice(i, 1);
+        }
+
+        if (state === 'title') {
+          angle = normalizeAngle(angle + 1.05 * dt);
+          currentR += (outerR - currentR) * Math.min(1, dt * 12);
+          recordTrail();
+          return;
+        }
+
+        if (state !== 'playing') return;
+
+        // Hit-stop freeze frame on Near-Miss
+        if (hitStopTimer > 0) {
+          hitStopTimer -= dt;
+          return;
+        }
+
+        runTime += dt;
+        updateMissionProgress('survive_45', Math.floor(runTime));
+
+        // Passive survival score ticking
+        scoreTimer += dt;
+        if (scoreTimer >= 0.85) {
+          scoreTimer = 0;
+          score += 1;
+          syncHud();
+        }
+
+        // Combo decay
+        if (comboTimer > 0) {
+          comboTimer -= dt;
+          if (comboTimer <= 0) {
+            combo = 1;
+            syncHud();
+          }
+        }
+
+        // Break Mode countdown
+        if (breakTimer > 0) {
+          breakTimer = Math.max(0, breakTimer - dt);
+        }
+
+        // Orbit movement & snappy ring interpolation
+        const speed = getOrbitSpeed() * (breakTimer > 0 ? 1.15 : 1);
+        angle = normalizeAngle(angle + direction * speed * dt);
+        const targetR = getRingRadius(ring);
+        currentR += (targetR - currentR) * Math.min(1, dt * 28);
+        recordTrail();
+
+        // Spawn timers (slower & gentler early on)
+        spawnTimer -= dt;
+        if (spawnTimer <= 0) {
+          spawnHazard();
+          const tier = Math.floor(score / 20);
+          spawnTimer = Math.max(0.75, 1.85 - tier * 0.11);
+        }
+        shardSpawnTimer -= dt;
+        if (shardSpawnTimer <= 0) {
+          spawnShard();
+          shardSpawnTimer = 1.25 + Math.random() * 0.7;
+        }
+
+        const ox = cx + Math.cos(angle) * currentR;
+        const oy = cy + Math.sin(angle) * currentR;
+
+        // Update Shards + Magnet in Break Mode
+        for (let i = shards.length - 1; i >= 0; i--) {
+          const s = shards[i];
+          s.pulse += dt * 5;
+          const sr = getRingRadius(s.ring);
+          const sx = cx + Math.cos(s.angle) * sr;
+          const sy = cy + Math.sin(s.angle) * sr;
+          const dist = Math.hypot(ox - sx, oy - sy);
+
+          if (breakTimer > 0 && dist < 130) {
+            s.angle = angle;
+            s.ring = ring;
+          }
+
+          if (dist < orbR + 14 || (s.ring === ring && angleDiff(angle, s.angle) < 0.14)) {
+            runShards++;
+            save.shards++;
+            score += 1;
+            shardStreak = Math.min(10, shardStreak + 1);
+            sfx.playShard(shardStreak);
+            spawnExplosion(sx, sy, '#fbbf24', 8);
+
+            if (shardStreak >= 10 && breakTimer <= 0) {
+              breakTimer = 5.0;
+              shardStreak = 0;
+              flashAlpha = 0.38;
+              sfx.playBreak();
+              vibrate([40, 30, 40]);
+              floatingTexts.push({
+                x: cx, y: cy - 30,
+                text: 'BREAK MODE!',
+                color: '#fbbf24',
+                life: 1.2, maxLife: 1.2
+              });
+            }
+
+            updateMissionProgress('shards_25', runShards);
+            persistSave();
+            syncHud();
+            shards.splice(i, 1);
+          }
+        }
+
+        // Update Hazards & Collisions (fairer hitbox: orbR + 5)
+        for (let i = hazards.length - 1; i >= 0; i--) {
+          const h = hazards[i];
+          h.life -= dt;
+          if (h.life <= 0 || h.smashed) {
+            hazards.splice(i, 1);
+            continue;
+          }
+
+          if (h.type === 'gate') {
+            h.angle = normalizeAngle(h.angle + h.speed * dt);
+          } else if (h.type === 'pulse') {
+            h.pulsePhase += dt;
+          }
+
+          const hr = getRingRadius(h.ring);
+          const hx = cx + Math.cos(h.angle) * hr;
+          const hy = cy + Math.sin(h.angle) * hr;
+
+          const hit = Math.hypot(ox - hx, oy - hy) < orbR + 5;
+          if (hit) {
+            if (h.type === 'flipper') {
+              direction *= -1;
+              h.smashed = true;
+              sfx.playFlip();
+              vibrate(30);
+              spawnExplosion(hx, hy, '#a855f7', 12);
+              floatingTexts.push({
+                x: hx, y: hy - 14,
+                text: 'FLIP!',
+                color: '#d8b4fe',
+                life: 0.75, maxLife: 0.75
+              });
+              continue;
+            }
+
+            if (h.type === 'pulse' && h.pulsePhase < 1.0) {
+              continue;
+            }
+
+            if (breakTimer > 0) {
+              h.smashed = true;
+              score += 5;
+              shakeMag = 6;
+              sfx.playSmash();
+              vibrate(25);
+              spawnExplosion(hx, hy, '#fbbf24', 14);
+              floatingTexts.push({
+                x: hx, y: hy - 12,
+                text: 'SMASH +5',
+                color: '#fde047',
+                life: 0.7, maxLife: 0.7
+              });
+              syncHud();
+              continue;
+            }
+
+            triggerGameOver();
+            return;
+          }
+        }
+      }
+
+      function recordTrail() {
+        const px = cx + Math.cos(angle) * currentR;
+        const py = cy + Math.sin(angle) * currentR;
+        trail.push({ x: px, y: py, life: 1 });
+        if (trail.length > 22) trail.shift();
+      }
+
+      // =========================================================================
+      // RENDERING
+      // =========================================================================
+      function draw() {
+        const pal = getActivePalette();
+        const isBreak = breakTimer > 0;
+        const activeColor = isBreak ? '#fbbf24' : pal.primary;
+
+        const bgGrad = ctx.createRadialGradient(cx, cy, 20, cx, cy, Math.max(width, height) * 0.75);
+        bgGrad.addColorStop(0, isBreak ? '#241a06' : pal.bg);
+        bgGrad.addColorStop(1, '#0B0F1A');
+        ctx.fillStyle = bgGrad;
+        ctx.fillRect(0, 0, width, height);
+
+        ctx.save();
+        if (shakeMag > 0) {
+          ctx.translate((Math.random() - 0.5) * shakeMag, (Math.random() - 0.5) * shakeMag);
+        }
+
+        // Center Break Mode Meter Ring
+        const meterR = innerR * 0.48;
+        ctx.beginPath();
+        ctx.arc(cx, cy, meterR, 0, Math.PI * 2);
+        ctx.strokeStyle = 'rgba(148, 163, 184, 0.14)';
+        ctx.lineWidth = 6;
+        ctx.stroke();
+
+        const progress = isBreak ? breakTimer / 5.0 : shardStreak / 10;
+        if (progress > 0) {
+          ctx.beginPath();
+          ctx.arc(cx, cy, meterR, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * progress);
+          ctx.strokeStyle = isBreak ? '#fbbf24' : activeColor;
+          ctx.lineWidth = 6;
+          ctx.lineCap = 'round';
+          ctx.stroke();
+        }
+
+        ctx.fillStyle = isBreak ? '#fde047' : 'rgba(148, 163, 184, 0.45)';
+        ctx.font = '800 10px Inter, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(isBreak ? 'BREAK' : `${shardStreak}/10`, cx, cy);
+
+        // Concentric Orbit Rings
+        [innerR, outerR].forEach((r) => {
+          ctx.beginPath();
+          ctx.arc(cx, cy, r, 0, Math.PI * 2);
+          ctx.strokeStyle = isBreak ? 'rgba(251, 191, 36, 0.35)' : pal.ring;
+          ctx.lineWidth = 2.5;
+          ctx.stroke();
+        });
+
+        // Energy Shards
+        for (const s of shards) {
+          const sr = getRingRadius(s.ring);
+          const sx = cx + Math.cos(s.angle) * sr;
+          const sy = cy + Math.sin(s.angle) * sr;
+          const scale = 1 + Math.sin(s.pulse) * 0.18;
+          ctx.save();
+          ctx.translate(sx, sy);
+          ctx.scale(scale, scale);
+          ctx.rotate(Math.PI / 4);
+          ctx.fillStyle = '#fbbf24';
+          ctx.shadowColor = '#fbbf24';
+          ctx.shadowBlur = 14;
+          ctx.fillRect(-5.5, -5.5, 11, 11);
+          ctx.restore();
+        }
+
+        // Hazards
+        for (const h of hazards) {
+          const hr = getRingRadius(h.ring);
+          const hx = cx + Math.cos(h.angle) * hr;
+          const hy = cy + Math.sin(h.angle) * hr;
+          ctx.save();
+          ctx.translate(hx, hy);
+          ctx.rotate(h.angle + Math.PI / 2);
+
+          if (h.type === 'flipper') {
+            ctx.fillStyle = '#a855f7';
+            ctx.shadowColor = '#c084fc';
+            ctx.shadowBlur = 16;
+            ctx.beginPath();
+            ctx.arc(0, 0, 12, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillStyle = '#ffffff';
+            ctx.font = '900 13px Inter, sans-serif';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText('⇄', 0, 0.5);
+          } else if (h.type === 'pulse' && h.pulsePhase < 1.0) {
+            const blink = Math.sin(h.pulsePhase * 24) > 0;
+            ctx.fillStyle = blink ? '#facc15' : 'rgba(250, 204, 21, 0.45)';
+            ctx.shadowColor = '#facc15';
+            ctx.shadowBlur = 12;
+            ctx.fillRect(-10, -10, 20, 20);
+          } else if (h.type === 'gate') {
+            ctx.fillStyle = '#f43f5e';
+            ctx.shadowColor = '#fb7185';
+            ctx.shadowBlur = 14;
+            ctx.fillRect(-16, -6, 32, 12);
+          } else {
+            ctx.fillStyle = '#ef4444';
+            ctx.shadowColor = '#ef4444';
+            ctx.shadowBlur = 14;
+            ctx.beginPath();
+            ctx.moveTo(0, -13);
+            ctx.lineTo(11, 10);
+            ctx.lineTo(-11, 10);
+            ctx.closePath();
+            ctx.fill();
+          }
+          ctx.restore();
+        }
+
+        // Trail
+        drawTrail(activeColor);
+
+        // Player Orb
+        if (state !== 'gameover') {
+          const px = cx + Math.cos(angle) * currentR;
+          const py = cy + Math.sin(angle) * currentR;
+          drawOrb(px, py, activeColor, isBreak);
+        }
+
+        // Particles
+        for (const p of particles) {
+          const a = Math.max(0, p.life / p.maxLife);
+          ctx.globalAlpha = a;
+          ctx.fillStyle = p.color;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.r * a, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.globalAlpha = 1;
+
+        // Floating Texts
+        for (const ft of floatingTexts) {
+          const a = Math.max(0, ft.life / ft.maxLife);
+          ctx.globalAlpha = a;
+          ctx.fillStyle = ft.color;
+          ctx.font = '900 13px Inter, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText(ft.text, ft.x, ft.y);
+        }
+        ctx.globalAlpha = 1;
+
+        ctx.restore();
+
+        if (flashAlpha > 0) {
+          ctx.fillStyle = `rgba(255, 255, 255, ${flashAlpha})`;
+          ctx.fillRect(0, 0, width, height);
+        }
+      }
+
+      function drawTrail(activeColor) {
+        const style = save.equippedTrail;
+        if (trail.length < 2) return;
+
+        if (style === 'pixel') {
+          for (let i = 0; i < trail.length; i += 2) {
+            const t = trail[i];
+            const f = i / trail.length;
+            ctx.fillStyle = activeColor;
+            ctx.globalAlpha = f * 0.65;
+            const sz = Math.max(3, orbR * f * 0.9);
+            ctx.fillRect(t.x - sz / 2, t.y - sz / 2, sz, sz);
+          }
+          ctx.globalAlpha = 1;
+        } else if (style === 'lightning') {
+          ctx.beginPath();
+          for (let i = 0; i < trail.length; i++) {
+            const t = trail[i];
+            const jx = (Math.random() - 0.5) * 6;
+            const jy = (Math.random() - 0.5) * 6;
+            if (i === 0) ctx.moveTo(t.x, t.y);
+            else ctx.lineTo(t.x + jx, t.y + jy);
+          }
+          ctx.strokeStyle = activeColor;
+          ctx.lineWidth = 3;
+          ctx.globalAlpha = 0.75;
+          ctx.stroke();
+          ctx.globalAlpha = 1;
+        } else if (style === 'rainbow') {
+          for (let i = 1; i < trail.length; i++) {
+            const p0 = trail[i - 1];
+            const p1 = trail[i];
+            const f = i / trail.length;
+            ctx.beginPath();
+            ctx.moveTo(p0.x, p0.y);
+            ctx.lineTo(p1.x, p1.y);
+            ctx.strokeStyle = `hsl(${(i * 18 + performance.now() * 0.25) % 360}, 95%, 65%)`;
+            ctx.lineWidth = Math.max(2, orbR * 1.15 * f);
+            ctx.lineCap = 'round';
+            ctx.globalAlpha = f * 0.8;
+            ctx.stroke();
+          }
+          ctx.globalAlpha = 1;
+        } else {
+          for (let i = 1; i < trail.length; i++) {
+            const p0 = trail[i - 1];
+            const p1 = trail[i];
+            const f = i / trail.length;
+            ctx.beginPath();
+            ctx.moveTo(p0.x, p0.y);
+            ctx.lineTo(p1.x, p1.y);
+            ctx.strokeStyle = activeColor;
+            ctx.lineWidth = Math.max(1.5, orbR * 1.1 * f);
+            ctx.lineCap = 'round';
+            ctx.globalAlpha = f * 0.55;
+            ctx.stroke();
+          }
+          ctx.globalAlpha = 1;
+        }
+      }
+
+      function drawOrb(x, y, activeColor, isBreak) {
+        const skin = isBreak ? 'solar' : save.equippedOrb;
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.shadowColor = activeColor;
+        ctx.shadowBlur = 20;
+
+        if (skin === 'ghost') {
+          ctx.beginPath();
+          ctx.arc(0, 0, orbR, 0, Math.PI * 2);
+          ctx.strokeStyle = activeColor;
+          ctx.lineWidth = 3.5;
+          ctx.stroke();
+        } else if (skin === 'glitch') {
+          ctx.rotate(angle * 2);
+          ctx.fillStyle = activeColor;
+          ctx.fillRect(-orbR, -orbR, orbR * 2, orbR * 2);
+          ctx.fillStyle = '#ffffff';
+          ctx.fillRect(-orbR * 0.45, -orbR * 0.45, orbR * 0.9, orbR * 0.9);
+        } else if (skin === 'void') {
+          ctx.beginPath();
+          ctx.arc(0, 0, orbR + 1, 0, Math.PI * 2);
+          ctx.fillStyle = '#090d16';
+          ctx.fill();
+          ctx.strokeStyle = activeColor;
+          ctx.lineWidth = 3;
+          ctx.stroke();
+        } else if (skin === 'solar') {
+          ctx.beginPath();
+          ctx.arc(0, 0, orbR + 2, 0, Math.PI * 2);
+          ctx.fillStyle = '#fbbf24';
+          ctx.fill();
+          ctx.beginPath();
+          ctx.arc(0, 0, orbR * 0.55, 0, Math.PI * 2);
+          ctx.fillStyle = '#fffbeb';
+          ctx.fill();
+        } else {
+          ctx.beginPath();
+          ctx.arc(0, 0, orbR, 0, Math.PI * 2);
+          ctx.fillStyle = activeColor;
+          ctx.fill();
+          ctx.beginPath();
+          ctx.arc(0, 0, orbR * 0.48, 0, Math.PI * 2);
+          ctx.fillStyle = '#ffffff';
+          ctx.fill();
+        }
+        ctx.restore();
+      }
+
+      // =========================================================================
+      // SHOP & MISSIONS RENDERING
+      // =========================================================================
+      function renderShop() {
+        orbList.innerHTML = '';
+        ORB_SKINS.forEach(item => {
+          const owned = save.ownedOrbs.includes(item.id);
+          const equipped = save.equippedOrb === item.id;
+          const row = document.createElement('button');
+          row.className = `btn-press flex items-center justify-between rounded-2xl p-3 border text-left ${equipped ? 'bg-cyan-500/15 border-cyan-400/60' : 'bg-slate-900/70 border-slate-700/60'}`;
+          row.innerHTML = `
+            <div>
+              <div class="text-sm font-bold text-white">${item.name}</div>
+              <div class="text-[11px] text-slate-400">${item.desc}</div>
+            </div>
+            <div class="rounded-xl px-3 py-1.5 text-xs font-extrabold ${equipped ? 'bg-cyan-400 text-slate-950' : owned ? 'bg-slate-700 text-slate-200' : 'bg-amber-500/20 text-amber-300 border border-amber-400/30'}">
+              ${equipped ? 'ON' : owned ? 'EQUIP' : `◆ ${item.cost}`}
+            </div>
+          `;
+          row.onclick = () => {
+            if (owned) {
+              save.equippedOrb = item.id;
+            } else if (save.shards >= item.cost) {
+              save.shards -= item.cost;
+              save.ownedOrbs.push(item.id);
+              save.equippedOrb = item.id;
+              sfx.playBreak();
+            } else {
+              sfx.playCrash();
+              return;
+            }
+            persistSave();
+            syncHud();
+            renderShop();
+          };
+          orbList.appendChild(row);
+        });
+
+        trailList.innerHTML = '';
+        TRAIL_SKINS.forEach(item => {
+          const owned = save.ownedTrails.includes(item.id);
+          const equipped = save.equippedTrail === item.id;
+          const row = document.createElement('button');
+          row.className = `btn-press flex items-center justify-between rounded-2xl p-3 border text-left ${equipped ? 'bg-purple-500/15 border-purple-400/60' : 'bg-slate-900/70 border-slate-700/60'}`;
+          row.innerHTML = `
+            <div>
+              <div class="text-sm font-bold text-white">${item.name}</div>
+              <div class="text-[11px] text-slate-400">${item.desc}</div>
+            </div>
+            <div class="rounded-xl px-3 py-1.5 text-xs font-extrabold ${equipped ? 'bg-purple-400 text-slate-950' : owned ? 'bg-slate-700 text-slate-200' : 'bg-amber-500/20 text-amber-300 border border-amber-400/30'}">
+              ${equipped ? 'ON' : owned ? 'EQUIP' : `◆ ${item.cost}`}
+            </div>
+          `;
+          row.onclick = () => {
+            if (owned) {
+              save.equippedTrail = item.id;
+            } else if (save.shards >= item.cost) {
+              save.shards -= item.cost;
+              save.ownedTrails.push(item.id);
+              save.equippedTrail = item.id;
+              sfx.playBreak();
+            } else {
+              sfx.playCrash();
+              return;
+            }
+            persistSave();
+            syncHud();
+            renderShop();
+          };
+          trailList.appendChild(row);
+        });
+      }
+
+      function renderMissions() {
+        missionsList.innerHTML = '';
+        save.missions.forEach(m => {
+          const done = m.progress >= m.target;
+          const pct = Math.min(100, Math.round((m.progress / m.target) * 100));
+          const card = document.createElement('div');
+          card.className = 'rounded-2xl bg-slate-900/80 border border-slate-700/60 p-3.5';
+          card.innerHTML = `
+            <div class="flex items-center justify-between gap-2 mb-2">
+              <div class="text-xs font-bold text-slate-100">${m.label}</div>
+              <div class="text-[11px] font-extrabold text-amber-300 shrink-0">+◆${m.reward}</div>
+            </div>
+            <div class="flex items-center gap-2">
+              <div class="h-2 flex-1 rounded-full bg-slate-800 overflow-hidden">
+                <div class="h-full rounded-full ${done ? 'bg-emerald-400' : 'bg-cyan-400'}" style="width:${pct}%"></div>
+              </div>
+              <span class="text-[10px] font-bold text-slate-400 tabular-nums">${m.progress}/${m.target}</span>
+            </div>
+          `;
+          if (done && !m.claimed) {
+            const btn = document.createElement('button');
+            btn.className = 'btn-press mt-2.5 w-full rounded-xl bg-emerald-400 py-1.5 text-xs font-black uppercase tracking-wider text-slate-950';
+            btn.textContent = `Claim +${m.reward} Shards`;
+            btn.onclick = () => {
+              m.claimed = true;
+              save.shards += m.reward;
+              sfx.playBreak();
+              persistSave();
+              syncHud();
+              renderMissions();
+            };
+            card.appendChild(btn);
+          } else if (m.claimed) {
+            const badge = document.createElement('div');
+            badge.className = 'mt-2 text-[10px] font-bold uppercase tracking-widest text-emerald-400';
+            badge.textContent = 'Completed';
+            card.appendChild(badge);
+          }
+          missionsList.appendChild(card);
+        });
+      }
+
+      // =========================================================================
+      // PLAYER NAME & LEADERBOARD (Firebase Firestore + Local Fallback)
+      // =========================================================================
+      let fbState = null; // { db, doc, getDoc, setDoc, collection, query, orderBy, limit, getDocs, serverTimestamp }
+      let fbLoadPromise = null;
+      let lbActiveMode = isFirebaseConfigured ? 'global' : 'local';
+
+      function syncPlayerInputs() {
+        if (playerNameInput) playerNameInput.value = save.playerName || '';
+        if (goNameInput) goNameInput.value = save.playerName || '';
+        if (lbMyName) lbMyName.textContent = save.playerName || 'Unnamed Player';
+        if (lbMyBest) lbMyBest.textContent = String(save.highScore || 0);
+      }
+
+      function savePlayerName(raw) {
+        const clean = sanitizeName(raw);
+        save.playerName = clean;
+        persistSave();
+        syncPlayerInputs();
+        return clean;
+      }
+
+      function upsertLocalLeaderboard(name, bestScore) {
+        if (!name || bestScore <= 0) return;
+        const list = Array.isArray(save.localLeaderboard) ? save.localLeaderboard : [];
+        const existing = list.find(entry => entry.id === save.playerId);
+        if (existing) {
+          existing.name = name;
+          if (bestScore > existing.score) existing.score = bestScore;
+          existing.updatedAt = Date.now();
+        } else {
+          list.push({
+            id: save.playerId,
+            name,
+            score: bestScore,
+            updatedAt: Date.now()
+          });
+        }
+        list.sort((a, b) => b.score - a.score || (a.updatedAt || 0) - (b.updatedAt || 0));
+        save.localLeaderboard = list.slice(0, 50);
+        persistSave();
+      }
+
+      async function getFirestoreClient() {
+        if (!isFirebaseConfigured) return null;
+        if (fbState) return fbState;
+        if (!fbLoadPromise) {
+          fbLoadPromise = (async () => {
+            const [appMod, fsMod] = await Promise.all([
+              import('https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js'),
+              import('https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js')
+            ]);
+            const app = appMod.getApps().length
+              ? appMod.getApps()[0]
+              : appMod.initializeApp(FIREBASE_CONFIG);
+            fbState = {
+              db: fsMod.getFirestore(app),
+              doc: fsMod.doc,
+              getDoc: fsMod.getDoc,
+              setDoc: fsMod.setDoc,
+              collection: fsMod.collection,
+              query: fsMod.query,
+              orderBy: fsMod.orderBy,
+              limit: fsMod.limit,
+              getDocs: fsMod.getDocs,
+              serverTimestamp: fsMod.serverTimestamp
+            };
+            return fbState;
+          })().catch((err) => {
+            fbLoadPromise = null;
+            throw err;
+          });
+        }
+        return fbLoadPromise;
+      }
+
+      async function submitScoreToLeaderboard(bestScore) {
+        const name = sanitizeName(save.playerName);
+        if (!name) {
+          return { ok: false, message: 'Add your name to save your score' };
+        }
+        if (bestScore <= 0) {
+          return { ok: false, message: 'Score at least 1 point to rank' };
+        }
+
+        upsertLocalLeaderboard(name, bestScore);
+
+        if (!isFirebaseConfigured) {
+          return { ok: true, message: `Saved locally as ${name} (best: ${bestScore})` };
+        }
+
+        try {
+          const fb = await getFirestoreClient();
+          const ref = fb.doc(fb.db, 'leaderboard', save.playerId);
+          const snap = await fb.getDoc(ref);
+          const existingScore = snap.exists() ? (Number(snap.data().score) || 0) : 0;
+          const existingName = snap.exists() ? String(snap.data().name || '') : '';
+          const nextScore = Math.max(existingScore, Math.floor(bestScore));
+
+          if (snap.exists() && nextScore === existingScore && existingName === name) {
+            return { ok: true, message: `Ranked as ${name} (best: ${existingScore})` };
+          }
+
+          await fb.setDoc(ref, {
+            name,
+            score: nextScore,
+            updatedAt: fb.serverTimestamp()
+          });
+          save.submittedBest = nextScore;
+          persistSave();
+          lbActiveMode = 'global';
+          return {
+            ok: true,
+            message: nextScore > existingScore
+              ? `New global best saved: ${nextScore}!`
+              : `Updated leaderboard name to ${name}`
+          };
+        } catch (err) {
+          lbActiveMode = 'local';
+          return { ok: false, message: 'Saved locally (global board unavailable)' };
+        }
+      }
+
+      function renderLeaderboardRows(entries, mode) {
+        leaderboardList.innerHTML = '';
+        lbModeBadge.textContent = mode === 'global' ? 'Global' : 'Local';
+        lbModeBadge.className = mode === 'global'
+          ? 'rounded-full bg-emerald-500/20 border border-emerald-400/40 px-2 py-0.5 text-[9px] font-extrabold uppercase tracking-widest text-emerald-300'
+          : 'rounded-full bg-slate-800 border border-slate-600/60 px-2 py-0.5 text-[9px] font-extrabold uppercase tracking-widest text-slate-300';
+        lbSubtitle.textContent = mode === 'global'
+          ? 'Live scores across all players'
+          : 'Scores saved on this device';
+
+        const myIdx = entries.findIndex(e => e.id === save.playerId);
+        if (myIdx >= 0) {
+          lbMyRank.textContent = `Rank #${myIdx + 1}`;
+          lbMyBest.textContent = String(Math.max(save.highScore || 0, entries[myIdx].score || 0));
+        } else {
+          lbMyRank.textContent = save.playerName ? 'Unranked' : 'Set name';
+          lbMyBest.textContent = String(save.highScore || 0);
+        }
+
+        if (!entries.length) {
+          const empty = document.createElement('div');
+          empty.className = 'rounded-2xl bg-slate-900/60 border border-slate-700/50 p-6 text-center text-xs text-slate-400';
+          empty.textContent = 'No scores yet. Add your name and play a run to claim #1!';
+          leaderboardList.appendChild(empty);
+          return;
+        }
+
+        entries.forEach((entry, idx) => {
+          const isMe = entry.id === save.playerId;
+          const row = document.createElement('div');
+          row.className = isMe
+            ? 'flex items-center gap-3 rounded-2xl bg-cyan-500/15 border border-cyan-400/60 px-3 py-2.5'
+            : 'flex items-center gap-3 rounded-2xl bg-slate-900/70 border border-slate-700/60 px-3 py-2.5';
+
+          const rank = document.createElement('div');
+          const rankColor = idx === 0
+            ? 'bg-amber-400/20 text-amber-300 border-amber-400/50'
+            : idx === 1
+              ? 'bg-slate-300/20 text-slate-200 border-slate-300/50'
+              : idx === 2
+                ? 'bg-orange-400/20 text-orange-300 border-orange-400/50'
+                : 'bg-slate-800 text-slate-400 border-slate-700/60';
+          rank.className = `flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border text-xs font-black tabular-nums ${rankColor}`;
+          rank.textContent = `#${idx + 1}`;
+
+          const nameWrap = document.createElement('div');
+          nameWrap.className = 'min-w-0 flex-1';
+          const nameEl = document.createElement('div');
+          nameEl.className = 'truncate text-sm font-bold text-white';
+          nameEl.textContent = entry.name || 'Player';
+          nameWrap.appendChild(nameEl);
+          if (isMe) {
+            const youTag = document.createElement('div');
+            youTag.className = 'text-[9px] font-extrabold uppercase tracking-widest text-cyan-300';
+            youTag.textContent = 'You';
+            nameWrap.appendChild(youTag);
+          }
+
+          const scoreEl = document.createElement('div');
+          scoreEl.className = 'shrink-0 text-base font-black text-cyan-300 tabular-nums';
+          scoreEl.textContent = String(entry.score || 0);
+
+          row.appendChild(rank);
+          row.appendChild(nameWrap);
+          row.appendChild(scoreEl);
+          leaderboardList.appendChild(row);
+        });
+      }
+
+      async function loadAndRenderLeaderboard() {
+        syncPlayerInputs();
+        leaderboardStatus.classList.add('hidden');
+        leaderboardList.innerHTML = '';
+
+        const loading = document.createElement('div');
+        loading.className = 'py-8 text-center text-xs font-semibold text-slate-400';
+        loading.textContent = 'Loading scores...';
+        leaderboardList.appendChild(loading);
+
+        if (!isFirebaseConfigured) {
+          lbActiveMode = 'local';
+          leaderboardStatus.textContent = 'Showing local device board. Add FIREBASE_CONFIG to go global.';
+          leaderboardStatus.classList.remove('hidden');
+          const localEntries = (save.localLeaderboard || []).slice().sort((a, b) => b.score - a.score).slice(0, 25);
+          renderLeaderboardRows(localEntries, 'local');
+          return;
+        }
+
+        try {
+          const fb = await getFirestoreClient();
+          const q = fb.query(
+            fb.collection(fb.db, 'leaderboard'),
+            fb.orderBy('score', 'desc'),
+            fb.limit(25)
+          );
+          const snap = await fb.getDocs(q);
+          const entries = [];
+          snap.forEach((d) => {
+            const data = d.data() || {};
+            entries.push({
+              id: d.id,
+              name: sanitizeName(data.name) || 'Player',
+              score: Number(data.score) || 0
+            });
+          });
+          lbActiveMode = 'global';
+          renderLeaderboardRows(entries, 'global');
+        } catch (err) {
+          lbActiveMode = 'local';
+          leaderboardStatus.textContent = 'Could not reach global leaderboard. Showing local scores.';
+          leaderboardStatus.classList.remove('hidden');
+          const localEntries = (save.localLeaderboard || []).slice().sort((a, b) => b.score - a.score).slice(0, 25);
+          renderLeaderboardRows(localEntries, 'local');
+        }
+      }
+
+      // =========================================================================
+      // EVENTS
+      // =========================================================================
+      canvas.addEventListener('pointerdown', (e) => {
+        if (state === 'playing') {
+          e.preventDefault();
+          switchRing();
+        }
+      });
+
+      window.addEventListener('keydown', (e) => {
+        const tag = document.activeElement && document.activeElement.tagName;
+        if (tag === 'INPUT' || tag === 'TEXTAREA') {
+          if (e.code === 'Escape') document.activeElement.blur();
+          return;
+        }
+        if (e.code === 'Escape') {
+          shopModal.classList.add('hidden');
+          shopModal.classList.remove('flex');
+          missionsModal.classList.add('hidden');
+          missionsModal.classList.remove('flex');
+          leaderboardModal.classList.add('hidden');
+          leaderboardModal.classList.remove('flex');
+          return;
+        }
+        if (e.code === 'Space' || e.code === 'ArrowUp' || e.code === 'ArrowDown') {
+          e.preventDefault();
+          if (state === 'playing') switchRing();
+          else if (state === 'gameover' && !gameOverLock) startGame();
+          else if (state === 'title') startGame();
+        }
+      });
+
+      function handleSaveTitleName() {
+        const clean = savePlayerName(playerNameInput.value);
+        saveNameBtn.textContent = clean ? 'Saved!' : 'Save';
+        if (clean && save.highScore > 0) {
+          submitScoreToLeaderboard(save.highScore);
+        }
+        setTimeout(() => { saveNameBtn.textContent = 'Save'; }, 1200);
+        playerNameInput.blur();
+      }
+      saveNameBtn.onclick = handleSaveTitleName;
+      playerNameInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') handleSaveTitleName();
+      });
+
+      async function handleSaveGoName() {
+        const clean = savePlayerName(goNameInput.value);
+        if (!clean) {
+          goSubmitStatus.textContent = 'Please enter a name first';
+          goSubmitStatus.className = 'mt-1.5 text-[11px] font-semibold text-amber-300 min-h-[16px]';
+          goNameInput.focus();
+          return;
+        }
+        goSubmitStatus.textContent = 'Saving...';
+        goSubmitStatus.className = 'mt-1.5 text-[11px] font-semibold text-cyan-300 min-h-[16px]';
+        const res = await submitScoreToLeaderboard(save.highScore);
+        goSubmitStatus.textContent = res.message;
+        goSubmitStatus.className = `mt-1.5 text-[11px] font-semibold min-h-[16px] ${res.ok ? 'text-emerald-300' : 'text-amber-300'}`;
+        goNameInput.blur();
+      }
+      goSaveScoreBtn.onclick = handleSaveGoName;
+      goNameInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') handleSaveGoName();
+      });
+
+      playBtn.onclick = () => {
+        // Save any typed name automatically before starting
+        if (playerNameInput && playerNameInput.value.trim()) {
+          savePlayerName(playerNameInput.value);
+        }
+        startGame();
+      };
+      retryBtn.onclick = () => { if (!gameOverLock) startGame(); };
+      goHomeBtn.onclick = () => {
+        state = 'title';
+        gameOverOverlay.classList.add('hidden');
+        gameOverOverlay.classList.remove('flex');
+        titleOverlay.classList.remove('hidden');
+        scoreContainer.classList.add('opacity-0');
+        syncPlayerInputs();
+      };
+
+      const openLeaderboard = () => {
+        leaderboardModal.classList.remove('hidden');
+        leaderboardModal.classList.add('flex');
+        loadAndRenderLeaderboard();
+      };
+      openLeaderboardBtn.onclick = openLeaderboard;
+      goLeaderboardBtn.onclick = openLeaderboard;
+      refreshLeaderboardBtn.onclick = loadAndRenderLeaderboard;
+      closeLeaderboardBtn.onclick = () => {
+        leaderboardModal.classList.add('hidden');
+        leaderboardModal.classList.remove('flex');
+      };
+
+      const openShop = () => {
+        renderShop();
+        shopModal.classList.remove('hidden');
+        shopModal.classList.add('flex');
+      };
+      openShopBtn.onclick = openShop;
+      goShopBtn.onclick = openShop;
+      closeShopBtn.onclick = () => {
+        shopModal.classList.add('hidden');
+        shopModal.classList.remove('flex');
+      };
+
+      openMissionsBtn.onclick = () => {
+        renderMissions();
+        missionsModal.classList.remove('hidden');
+        missionsModal.classList.add('flex');
+      };
+      closeMissionsBtn.onclick = () => {
+        missionsModal.classList.add('hidden');
+        missionsModal.classList.remove('flex');
+      };
+
+      muteBtn.onclick = () => {
+        save.muted = !save.muted;
+        persistSave();
+        syncMuteUI();
+      };
+
+      // =========================================================================
+      // MAIN LOOP
+      // =========================================================================
+      function loop(now) {
+        const dt = Math.min(0.033, Math.max(0.001, (now - lastFrame) / 1000));
+        lastFrame = now;
+        update(dt);
+        draw();
+        requestAnimationFrame(loop);
+      }
+
+      window.onload = function () {
+        resize();
+        syncMuteUI();
+        syncPlayerInputs();
+        syncHud();
+        lastFrame = performance.now();
+        requestAnimationFrame(loop);
+      };
+    })();
+  </script>
+</body>
+</html>
