@@ -1,0 +1,3643 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#060913" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="RINGLO" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="description" content="RINGLO — Minimal futuristic one-tap orbital arcade game. Switch rings, collect Diamonds, and climb the global leaderboard." />
+  <meta property="og:title" content="RINGLO — One-Tap Arcade" />
+  <meta property="og:description" content="Switch between inner and outer orbits, collect Diamonds, trigger Break Mode, and beat the global leaderboard." />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:title" content="RINGLO — One-Tap Arcade" />
+  <meta name="twitter:description" content="Switch rings, collect Diamonds, and beat the global leaderboard." />
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+  <link rel="apple-touch-icon" href="./favicon.svg" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <title>RINGLO</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-void: #060913;
+      --bg-surface: rgba(13, 20, 36, 0.78);
+      --bg-surface-strong: rgba(10, 16, 30, 0.90);
+      --border-subtle: rgba(148, 163, 184, 0.16);
+      --border-glow: rgba(34, 211, 238, 0.42);
+      --accent-cyan: #22d3ee;
+      --accent-blue: #3b82f6;
+      --accent-purple: #c084fc;
+      --accent-gold: #fbbf24;
+      --accent-rose: #fb7185;
+      --ease-spring: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      overscroll-behavior: none;
+      background-color: var(--bg-void);
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      color: #f8fafc;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    #gameCanvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+      cursor: pointer;
+    }
+
+    /* Premium glass surfaces */
+    .glass {
+      background: var(--bg-surface);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid var(--border-subtle);
+      box-shadow:
+        0 14px 44px rgba(0, 0, 0, 0.52),
+        inset 0 1px 0 rgba(255, 255, 255, 0.07);
+    }
+
+    .glass-modal {
+      background: var(--bg-surface-strong);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      box-shadow:
+        0 24px 70px rgba(0, 0, 0, 0.72),
+        inset 0 1px 0 rgba(255, 255, 255, 0.09);
+    }
+
+    .btn-press {
+      transition: transform 0.14s var(--ease-spring), filter 0.18s ease, border-color 0.18s ease, box-shadow 0.2s ease, background-color 0.18s ease;
+    }
+    .btn-press:hover {
+      filter: brightness(1.06);
+    }
+    .btn-press:active {
+      transform: scale(0.95);
+    }
+
+    /* Primary PLAY / REPLAY shimmer */
+    .btn-primary {
+      position: relative;
+      overflow: hidden;
+      background: linear-gradient(135deg, #22d3ee 0%, #0ea5e9 52%, #6366f1 100%);
+      box-shadow:
+        0 10px 34px rgba(14, 165, 233, 0.36),
+        inset 0 1px 0 rgba(255, 255, 255, 0.38);
+    }
+    .btn-primary::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(110deg, transparent 22%, rgba(255, 255, 255, 0.32) 48%, transparent 72%);
+      transform: translateX(-120%);
+      animation: btnShimmer 3.4s ease-in-out infinite;
+      pointer-events: none;
+    }
+    @keyframes btnShimmer {
+      0%, 55% { transform: translateX(-120%); }
+      100% { transform: translateX(130%); }
+    }
+
+    .glow-text {
+      text-shadow: 0 0 22px rgba(34, 211, 238, 0.5);
+    }
+    .glow-gold {
+      text-shadow: 0 0 20px rgba(251, 191, 36, 0.5);
+    }
+
+    /* Safe-area spacing for notched phones */
+    .hud-pad {
+      padding-top: max(1rem, env(safe-area-inset-top));
+      padding-left: max(1rem, env(safe-area-inset-left));
+      padding-right: max(1rem, env(safe-area-inset-right));
+    }
+    .menu-pad {
+      padding-top: max(1.5rem, env(safe-area-inset-top));
+      padding-bottom: max(1.5rem, env(safe-area-inset-bottom));
+      padding-left: max(1.25rem, env(safe-area-inset-left));
+      padding-right: max(1.25rem, env(safe-area-inset-right));
+    }
+
+    /* Logo subtle animation */
+    @keyframes logoFloat {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-4px); }
+    }
+    .logo-float {
+      animation: logoFloat 4.2s ease-in-out infinite;
+    }
+
+    /* Score / HUD micro-interaction animations */
+    @keyframes scorePop {
+      0% { transform: scale(1); }
+      38% { transform: scale(1.2); }
+      100% { transform: scale(1); }
+    }
+    .score-pop {
+      animation: scorePop 0.22s var(--ease-spring);
+    }
+
+    @keyframes hudBump {
+      0% { transform: scale(1); }
+      40% { transform: scale(1.16); border-color: rgba(251, 191, 36, 0.8); }
+      100% { transform: scale(1); }
+    }
+    .hud-bump {
+      animation: hudBump 0.26s var(--ease-spring);
+    }
+
+    /* Combo & tier toast banner */
+    @keyframes toastPop {
+      0% { opacity: 0; transform: translate(-50%, 10px) scale(0.86); }
+      16% { opacity: 1; transform: translate(-50%, 0) scale(1.04); }
+      28% { opacity: 1; transform: translate(-50%, 0) scale(1); }
+      80% { opacity: 1; transform: translate(-50%, -4px) scale(1); }
+      100% { opacity: 0; transform: translate(-50%, -14px) scale(0.95); }
+    }
+    .toast-active {
+      animation: toastPop 1.35s var(--ease-spring) forwards;
+    }
+
+    /* Modal & Game Over entrance */
+    @keyframes modalIn {
+      from { opacity: 0; transform: translateY(14px) scale(0.96); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .modal-enter {
+      animation: modalIn 0.24s var(--ease-spring) both;
+    }
+
+    @keyframes goShake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-6px); }
+      40% { transform: translateX(6px); }
+      60% { transform: translateX(-4px); }
+      80% { transform: translateX(4px); }
+    }
+    .shake-x {
+      animation: goShake 0.34s ease;
+    }
+
+    @keyframes recordGlow {
+      0%, 100% { box-shadow: 0 0 0 rgba(251, 191, 36, 0.2); transform: scale(1); }
+      50% { box-shadow: 0 0 22px rgba(251, 191, 36, 0.45); transform: scale(1.03); }
+    }
+    .record-pulse {
+      animation: recordGlow 1.8s ease-in-out infinite;
+    }
+
+    @keyframes headingIn {
+      0% { opacity: 0; transform: translateY(-8px) scale(0.92); letter-spacing: 0.28em; }
+      100% { opacity: 1; transform: translateY(0) scale(1); letter-spacing: 0.16em; }
+    }
+    .heading-enter {
+      animation: headingIn 0.38s var(--ease-spring) both;
+    }
+
+    /* Animated mini-demos inside How to Play */
+    @keyframes demoOrbJump {
+      0%, 38% { transform: rotate(0deg) translateX(22px); }
+      48%, 88% { transform: rotate(150deg) translateX(12px); }
+      100% { transform: rotate(360deg) translateX(22px); }
+    }
+    .demo-orb {
+      transform-origin: 32px 32px;
+      animation: demoOrbJump 2.8s ease-in-out infinite;
+    }
+    @keyframes demoDiamondPulse {
+      0%, 100% { transform: translate(32px, 32px) rotate(45deg) scale(1); opacity: 0.9; }
+      50% { transform: translate(32px, 32px) rotate(45deg) scale(1.22); opacity: 1; }
+    }
+    .demo-diamond {
+      animation: demoDiamondPulse 1.5s ease-in-out infinite;
+    }
+    @keyframes demoMeterFill {
+      0% { stroke-dashoffset: 132; }
+      80%, 100% { stroke-dashoffset: 0; }
+    }
+    .demo-meter {
+      stroke-dasharray: 132;
+      animation: demoMeterFill 2.8s ease-in-out infinite;
+    }
+    @keyframes demoHazardSpin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    .demo-hazard {
+      transform-origin: 32px 32px;
+      animation: demoHazardSpin 4.2s linear infinite;
+    }
+    @keyframes demoBarGrow {
+      0%, 100% { transform: scaleY(0.55); opacity: 0.7; }
+      50% { transform: scaleY(1); opacity: 1; }
+    }
+    .demo-bar {
+      transform-origin: bottom;
+      animation: demoBarGrow 1.8s ease-in-out infinite;
+    }
+    .demo-bar-2 { animation-delay: 0.25s; }
+    .demo-bar-3 { animation-delay: 0.5s; }
+
+    /* Custom toggle switch */
+    .toggle-track {
+      width: 44px;
+      height: 24px;
+      border-radius: 999px;
+      background: rgba(51, 65, 85, 0.9);
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      position: relative;
+      transition: background-color 0.2s ease, border-color 0.2s ease;
+    }
+    .toggle-track[data-on="true"] {
+      background: rgba(34, 211, 238, 0.28);
+      border-color: rgba(34, 211, 238, 0.75);
+    }
+    .toggle-thumb {
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      width: 18px;
+      height: 18px;
+      border-radius: 999px;
+      background: #94a3b8;
+      transition: transform 0.2s var(--ease-spring), background-color 0.2s ease;
+    }
+    .toggle-track[data-on="true"] .toggle-thumb {
+      transform: translateX(20px);
+      background: #22d3ee;
+      box-shadow: 0 0 10px rgba(34, 211, 238, 0.7);
+    }
+
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    /* Respect reduced-motion accessibility preferences */
+    @media (prefers-reduced-motion: reduce) {
+      .logo-float,
+      .btn-primary::after,
+      .record-pulse,
+      .demo-orb,
+      .demo-diamond,
+      .demo-meter,
+      .demo-hazard,
+      .demo-bar {
+        animation: none !important;
+      }
+      .btn-press,
+      .modal-enter,
+      .heading-enter,
+      .score-pop,
+      .hud-bump,
+      .toast-active {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body class="relative w-full h-full overflow-hidden bg-[#060913]">
+
+  <!-- Main Game Canvas -->
+  <canvas id="gameCanvas"></canvas>
+
+  <!-- In-Game HUD -->
+  <div id="hud" class="pointer-events-none fixed inset-x-0 top-0 z-20 flex items-start justify-between hud-pad">
+    <!-- Left: Back & Mute -->
+    <div class="pointer-events-auto flex items-center gap-2">
+      <a href="../" class="btn-press glass flex h-10 w-10 items-center justify-center rounded-xl text-slate-200 hover:border-cyan-400/50" aria-label="Back to Games" title="Back to Games">
+        <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/>
+        </svg>
+      </a>
+      <button id="muteBtn" type="button" class="btn-press glass flex h-10 w-10 items-center justify-center rounded-xl text-slate-200 hover:border-cyan-400/50" aria-label="Toggle Sound" title="Toggle Sound">
+        <svg id="soundOnIcon" class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5z"/>
+          <path stroke-linecap="round" stroke-linejoin="round" d="M15.54 8.46a5 5 0 010 7.07M19.07 4.93a10 10 0 010 14.14"/>
+        </svg>
+        <svg id="soundOffIcon" class="hidden h-5 w-5 text-slate-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5z"/>
+          <path stroke-linecap="round" stroke-linejoin="round" d="M23 9l-6 6M17 9l6 6"/>
+        </svg>
+      </button>
+    </div>
+
+    <!-- Center: Score, Difficulty Progression & Combo -->
+    <div id="scoreContainer" class="flex flex-col items-center opacity-0 transition-opacity duration-200">
+      <div id="scoreDisplay" class="glow-text text-5xl sm:text-6xl font-black leading-none tracking-tight text-white tabular-nums">0</div>
+      <div class="mt-1.5 flex items-center gap-1.5">
+        <div id="tierBadge" class="inline-flex items-center gap-1.5 rounded-full bg-slate-900/75 border border-cyan-400/35 px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-[0.16em] text-cyan-300">
+          <span id="tierDot" class="h-1.5 w-1.5 rounded-full bg-cyan-400"></span>
+          <span id="tierLabel">LV 1</span>
+          <span class="h-1 w-8 overflow-hidden rounded-full bg-slate-700/80">
+            <span id="tierBar" class="block h-full w-0 rounded-full bg-cyan-400 transition-all duration-200"></span>
+          </span>
+        </div>
+        <div id="comboBadge" class="rounded-full bg-cyan-500/20 border border-cyan-400/50 px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-widest text-cyan-200 opacity-0 scale-90 transition-all duration-150">
+          x1
+        </div>
+      </div>
+    </div>
+
+    <!-- Right: How to Play & Diamonds Counter -->
+    <div class="pointer-events-auto flex items-center gap-2">
+      <button id="openInfoBtn" type="button" class="btn-press glass flex h-10 w-10 items-center justify-center rounded-xl text-slate-200 hover:border-cyan-400/50 text-sm font-black" aria-label="How to play" title="How to play">
+        ?
+      </button>
+      <button id="diamondsHudBtn" type="button" class="btn-press glass flex h-10 items-center gap-1.5 rounded-xl px-3 text-amber-300 hover:border-amber-400/50" aria-label="Diamonds balance and info" title="What are Diamonds?">
+        <svg class="h-4 w-4 fill-amber-400 drop-shadow-[0_0_6px_rgba(251,191,36,0.85)]" viewBox="0 0 24 24">
+          <path d="M12 2L4.5 12 12 22l7.5-10L12 2z"/>
+        </svg>
+        <span id="shardCountHud" class="text-sm font-extrabold tabular-nums">0</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Transient Combo / Tier / Record Toast -->
+  <div id="comboToast" class="pointer-events-none fixed left-1/2 top-28 sm:top-32 z-20 hidden -translate-x-1/2 rounded-full border border-cyan-400/50 bg-slate-950/80 px-4 py-1 text-xs font-black uppercase tracking-[0.2em] text-cyan-200 shadow-[0_0_24px_rgba(34,211,238,0.35)] backdrop-blur-md whitespace-nowrap"></div>
+
+  <!-- Title Screen Overlay -->
+  <div id="titleOverlay" class="fixed inset-0 z-30 flex flex-col items-center justify-between menu-pad">
+    <!-- Animated Hero Header -->
+    <div class="flex flex-col items-center text-center mt-10 sm:mt-12 logo-float">
+      <div class="mb-2.5 inline-flex items-center gap-2 rounded-full border border-cyan-400/30 bg-cyan-500/10 px-3.5 py-1 text-[10px] font-extrabold uppercase tracking-[0.24em] text-cyan-300 shadow-[0_0_20px_rgba(34,211,238,0.16)]">
+        <span class="h-1.5 w-1.5 rounded-full bg-cyan-400 animate-pulse"></span>
+        One-Tap Arcade
+      </div>
+      <h1 class="text-5xl sm:text-6xl font-black tracking-[-0.03em] leading-none text-white drop-shadow-[0_0_28px_rgba(34,211,238,0.38)]">
+        RING<span class="bg-gradient-to-r from-cyan-300 via-sky-400 to-indigo-400 bg-clip-text text-transparent">LO</span>
+      </h1>
+      <p class="mt-2.5 text-xs sm:text-sm text-slate-400 font-medium tracking-wide">
+        Switch rings • Collect <span class="text-amber-300 font-bold">◆ Diamonds</span> • Beat the world
+      </p>
+    </div>
+
+    <div class="flex-1 min-h-[24px]"></div>
+
+    <!-- Bottom Action Stack -->
+    <div class="w-full max-w-xs flex flex-col gap-2.5">
+      <!-- Personal Best & Diamonds Summary Pills -->
+      <div class="grid grid-cols-2 gap-2">
+        <div class="glass flex items-center justify-between rounded-2xl px-3.5 py-2">
+          <span class="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-slate-400">
+            <svg class="h-3.5 w-3.5 text-purple-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M8 21h8m-4-4v4m-5-9a5 5 0 0010 0V5H7v7zm10-4h2a2 2 0 01-2 2M7 8H5a2 2 0 002 2"/>
+            </svg>
+            Best
+          </span>
+          <span id="titleBestStat" class="text-sm font-black text-white tabular-nums">0</span>
+        </div>
+        <div class="glass flex items-center justify-between rounded-2xl px-3.5 py-2">
+          <span class="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-slate-400">
+            <svg class="h-3.5 w-3.5 fill-amber-400" viewBox="0 0 24 24">
+              <path d="M12 2L4.5 12 12 22l7.5-10L12 2z"/>
+            </svg>
+            Diamonds
+          </span>
+          <span id="titleDiamondsStat" class="text-sm font-black text-amber-300 tabular-nums">0</span>
+        </div>
+      </div>
+
+      <!-- Mandatory Player Name Input -->
+      <div class="flex flex-col gap-1">
+        <div id="titleNameBox" class="glass flex items-center gap-2 rounded-2xl px-3.5 py-2.5 border border-slate-700/60 focus-within:border-cyan-400/70 transition-colors">
+          <svg class="h-4 w-4 shrink-0 text-cyan-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/>
+          </svg>
+          <input id="playerNameInput" type="text" maxlength="20" placeholder="Enter your name (required)" autocomplete="nickname" spellcheck="false" required
+            class="w-full bg-transparent text-sm font-bold text-white placeholder-slate-400 outline-none select-text"
+            style="user-select:text;-webkit-user-select:text;" />
+          <button id="saveNameBtn" type="button" class="btn-press shrink-0 rounded-lg bg-cyan-500/20 border border-cyan-400/40 px-2.5 py-1 text-[10px] font-extrabold uppercase tracking-wider text-cyan-300 hover:bg-cyan-500/30">
+            Save
+          </button>
+        </div>
+        <div id="titleNameError" class="hidden text-center text-[11px] font-bold text-rose-400">
+          Please enter your name to play
+        </div>
+      </div>
+
+      <!-- Primary PLAY Button -->
+      <button id="playBtn" type="button" class="btn-press btn-primary w-full rounded-2xl py-4 text-lg font-black uppercase tracking-[0.22em] text-slate-950 flex items-center justify-center gap-2.5">
+        <svg class="h-5 w-5 fill-slate-950" viewBox="0 0 24 24">
+          <path d="M8 5v14l11-7z"/>
+        </svg>
+        Play
+      </button>
+
+      <!-- Secondary Navigation Grid -->
+      <div class="grid grid-cols-4 gap-2">
+        <button id="openShopBtn" type="button" class="btn-press glass flex flex-col items-center justify-center gap-1 rounded-2xl py-2.5 text-slate-200 hover:border-cyan-400/50">
+          <svg class="h-4 w-4 text-cyan-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 3l2.2 4.5L19 8.2l-3.5 3.4.8 4.8L12 14.1l-4.3 2.3.8-4.8L5 8.2l4.8-.7L12 3z"/>
+          </svg>
+          <span class="text-[10px] font-bold uppercase tracking-wider">Skins</span>
+        </button>
+
+        <button id="openMissionsBtn" type="button" class="btn-press glass relative flex flex-col items-center justify-center gap-1 rounded-2xl py-2.5 text-slate-200 hover:border-amber-400/50">
+          <span id="missionDot" class="hidden absolute top-1.5 right-1.5 h-2 w-2 rounded-full bg-amber-400 shadow-[0_0_8px_#fbbf24]"></span>
+          <svg class="h-4 w-4 text-amber-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/>
+          </svg>
+          <span class="text-[10px] font-bold uppercase tracking-wider">Quests</span>
+        </button>
+
+        <button id="openLeaderboardBtn" type="button" class="btn-press glass flex flex-col items-center justify-center gap-1 rounded-2xl py-2.5 text-slate-200 hover:border-purple-400/50">
+          <svg class="h-4 w-4 text-purple-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M8 21h8m-4-4v4m-5-9a5 5 0 0010 0V5H7v7zm10-4h2a2 2 0 01-2 2M7 8H5a2 2 0 002 2"/>
+          </svg>
+          <span class="text-[10px] font-bold uppercase tracking-wider">Top <span id="titleBestScore" class="hidden">0</span></span>
+        </button>
+
+        <button id="openSettingsBtn" type="button" class="btn-press glass flex flex-col items-center justify-center gap-1 rounded-2xl py-2.5 text-slate-200 hover:border-sky-400/50">
+          <svg class="h-4 w-4 text-sky-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/>
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+          </svg>
+          <span class="text-[10px] font-bold uppercase tracking-wider">Set</span>
+        </button>
+      </div>
+
+      <!-- Small HOW TO PLAY button -->
+      <button id="menuHowToBtn" type="button" class="btn-press mx-auto mt-0.5 inline-flex items-center gap-1.5 rounded-full border border-slate-700/60 bg-slate-900/60 px-4 py-1.5 text-[10px] font-bold uppercase tracking-[0.18em] text-slate-300 hover:border-cyan-400/50 hover:text-cyan-200">
+        <svg class="h-3.5 w-3.5 text-cyan-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+        </svg>
+        How to Play
+      </button>
+    </div>
+  </div>
+
+  <!-- Game Over Overlay -->
+  <div id="gameOverOverlay" class="fixed inset-0 z-30 hidden items-center justify-center bg-[#060913]/72 backdrop-blur-md p-4">
+    <div id="goCard" class="glass-modal modal-enter w-full max-w-xs rounded-3xl p-6 text-center">
+      <div class="inline-flex items-center gap-1.5 rounded-full bg-rose-500/15 border border-rose-400/35 px-3 py-0.5 text-[10px] font-extrabold uppercase tracking-[0.2em] text-rose-300">
+        Orb Shattered
+      </div>
+      <div id="goHeading" class="heading-enter mt-2 text-2xl font-black uppercase text-white tracking-[0.16em]">Game Over</div>
+
+      <!-- New Record Badge -->
+      <div id="goNewRecordBadge" class="hidden record-pulse mt-2.5 inline-flex items-center gap-1.5 rounded-full bg-amber-400/20 border border-amber-400/60 px-3 py-1 text-[10px] font-black uppercase tracking-[0.18em] text-amber-300">
+        <svg class="h-3.5 w-3.5 fill-amber-300" viewBox="0 0 24 24"><path d="M12 2l2.9 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l7.1-1.01L12 2z"/></svg>
+        New Record!
+      </div>
+
+      <div id="goScore" class="glow-text mt-2 text-6xl font-black leading-none text-white tabular-nums">0</div>
+      <div class="mt-1 text-[10px] font-bold uppercase tracking-[0.18em] text-slate-400">Final Score</div>
+
+      <div class="mt-4 grid grid-cols-2 gap-2.5">
+        <div class="rounded-2xl bg-slate-900/80 border border-slate-700/55 py-3 px-2">
+          <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Personal Best</div>
+          <div id="goBest" class="mt-0.5 text-xl font-black text-cyan-300 tabular-nums">0</div>
+        </div>
+        <div class="rounded-2xl bg-slate-900/80 border border-amber-500/25 py-3 px-2">
+          <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Diamonds</div>
+          <div id="goShards" class="glow-gold mt-0.5 text-xl font-black text-amber-300 tabular-nums">+0</div>
+        </div>
+      </div>
+
+      <!-- Quick Name / Leaderboard Submit -->
+      <div class="mt-3 rounded-2xl bg-slate-900/80 border border-slate-700/55 p-2.5">
+        <div id="goNameRow" class="flex items-center gap-1.5">
+          <input id="goNameInput" type="text" maxlength="20" placeholder="Name required for leaderboard" autocomplete="nickname" spellcheck="false" required
+            class="min-w-0 flex-1 rounded-xl bg-slate-950/75 border border-slate-700/60 px-2.5 py-1.5 text-xs font-bold text-white placeholder-slate-500 outline-none focus:border-cyan-400/60 select-text"
+            style="user-select:text;-webkit-user-select:text;" />
+          <button id="goSaveScoreBtn" type="button" class="btn-press shrink-0 rounded-xl bg-cyan-400 px-3 py-1.5 text-[11px] font-black uppercase tracking-wider text-slate-950">
+            Save
+          </button>
+        </div>
+        <div id="goSubmitStatus" class="mt-1.5 text-[11px] font-semibold text-slate-400 min-h-[16px]"></div>
+      </div>
+
+      <!-- Prominent Replay Button -->
+      <button id="retryBtn" type="button" class="btn-press btn-primary mt-4 w-full rounded-2xl py-4 text-base font-black uppercase tracking-[0.2em] text-slate-950 flex items-center justify-center gap-2">
+        <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2.8" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
+        </svg>
+        Replay
+      </button>
+
+      <div class="mt-3 grid grid-cols-3 gap-2">
+        <button id="goHomeBtn" type="button" class="btn-press rounded-xl bg-slate-800/80 border border-slate-700/60 py-2.5 text-[11px] font-bold uppercase tracking-wider text-slate-200 hover:border-slate-500">
+          Menu
+        </button>
+        <button id="goShopBtn" type="button" class="btn-press rounded-xl bg-slate-800/80 border border-slate-700/60 py-2.5 text-[11px] font-bold uppercase tracking-wider text-cyan-300 hover:border-cyan-400/50">
+          Skins
+        </button>
+        <button id="goLeaderboardBtn" type="button" class="btn-press rounded-xl bg-slate-800/80 border border-slate-700/60 py-2.5 text-[11px] font-bold uppercase tracking-wider text-purple-300 hover:border-purple-400/50">
+          Ranks
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Skins & Trails Shop Modal -->
+  <div id="shopModal" class="fixed inset-0 z-40 hidden items-center justify-center bg-[#060913]/80 backdrop-blur-md p-4">
+    <div class="glass-modal modal-enter flex max-h-[85vh] w-full max-w-sm flex-col rounded-3xl p-5">
+      <div class="flex items-center justify-between mb-4">
+        <div>
+          <h2 class="text-xl font-black text-white tracking-tight">Skins &amp; Trails</h2>
+          <p class="text-xs text-slate-400">Customize your orb with Diamonds</p>
+        </div>
+        <button id="closeShopBtn" type="button" class="btn-press flex h-9 w-9 items-center justify-center rounded-xl bg-slate-800/80 border border-slate-700/60 text-slate-300" aria-label="Close Skins">
+          <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <div class="overflow-y-auto no-scrollbar flex flex-col gap-4 pr-0.5">
+        <div>
+          <div class="mb-2 text-[11px] font-bold uppercase tracking-widest text-cyan-300">Orb Styles</div>
+          <div id="orbList" class="grid grid-cols-1 gap-2"></div>
+        </div>
+        <div>
+          <div class="mb-2 text-[11px] font-bold uppercase tracking-widest text-purple-300">Trail Effects</div>
+          <div id="trailList" class="grid grid-cols-1 gap-2"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Daily Mini-Missions Modal -->
+  <div id="missionsModal" class="fixed inset-0 z-40 hidden items-center justify-center bg-[#060913]/80 backdrop-blur-md p-4">
+    <div class="glass-modal modal-enter w-full max-w-sm rounded-3xl p-5">
+      <div class="flex items-center justify-between mb-4">
+        <div>
+          <h2 class="text-xl font-black text-white tracking-tight">Daily Missions</h2>
+          <p class="text-xs text-slate-400">Complete for bonus Diamonds</p>
+        </div>
+        <button id="closeMissionsBtn" type="button" class="btn-press flex h-9 w-9 items-center justify-center rounded-xl bg-slate-800/80 border border-slate-700/60 text-slate-300" aria-label="Close Missions">
+          <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div id="missionsList" class="flex flex-col gap-2.5"></div>
+    </div>
+  </div>
+
+  <!-- Leaderboard Modal -->
+  <div id="leaderboardModal" class="fixed inset-0 z-40 hidden items-center justify-center bg-[#060913]/80 backdrop-blur-md p-4">
+    <div class="glass-modal modal-enter flex max-h-[85vh] w-full max-w-sm flex-col rounded-3xl p-5">
+      <div class="flex items-center justify-between mb-3">
+        <div>
+          <div class="flex items-center gap-2">
+            <h2 class="text-xl font-black text-white tracking-tight">Leaderboard</h2>
+            <span id="lbModeBadge" class="rounded-full bg-slate-800 border border-slate-600/60 px-2 py-0.5 text-[9px] font-extrabold uppercase tracking-widest text-slate-300">Local</span>
+          </div>
+          <p id="lbSubtitle" class="text-xs text-slate-400">Top Ringlo players</p>
+        </div>
+        <div class="flex items-center gap-1.5">
+          <button id="refreshLeaderboardBtn" type="button" class="btn-press flex h-9 w-9 items-center justify-center rounded-xl bg-slate-800/80 border border-slate-700/60 text-cyan-300" aria-label="Refresh Leaderboard" title="Refresh">
+            <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+          </button>
+          <button id="closeLeaderboardBtn" type="button" class="btn-press flex h-9 w-9 items-center justify-center rounded-xl bg-slate-800/80 border border-slate-700/60 text-slate-300" aria-label="Close Leaderboard">
+            <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Current Player Summary -->
+      <div class="mb-3 flex items-center justify-between rounded-2xl bg-slate-900/80 border border-cyan-500/30 px-3.5 py-2.5">
+        <div class="min-w-0">
+          <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Your Profile</div>
+          <div id="lbMyName" class="truncate text-sm font-extrabold text-white">Unnamed</div>
+        </div>
+        <div class="text-right shrink-0 ml-3">
+          <div id="lbMyRank" class="text-[10px] font-bold uppercase tracking-wider text-purple-300">Unranked</div>
+          <div id="lbMyBest" class="text-lg font-black text-cyan-300 leading-tight tabular-nums">0</div>
+        </div>
+      </div>
+
+      <div id="leaderboardStatus" class="hidden mb-2 rounded-xl bg-slate-900/70 border border-slate-700/60 px-3 py-2 text-[11px] text-slate-300"></div>
+
+      <div id="leaderboardList" class="overflow-y-auto no-scrollbar flex flex-col gap-2 pr-0.5 min-h-[140px]"></div>
+    </div>
+  </div>
+
+  <!-- Interactive Playable Tutorial Overlay -->
+  <div id="tutorialOverlay" class="pointer-events-none fixed inset-0 z-30 hidden flex-col justify-between menu-pad">
+    <!-- Top Bar: Progress, Restart, Skip/Exit -->
+    <div class="pointer-events-auto mx-auto flex w-full max-w-md items-center justify-between gap-2">
+      <div class="glass flex items-center gap-2 rounded-2xl px-3 py-2">
+        <span class="h-2 w-2 rounded-full bg-cyan-400 animate-pulse"></span>
+        <span id="tutStepLabel" class="text-[11px] font-black uppercase tracking-[0.16em] text-cyan-300 tabular-nums">1 / 6</span>
+        <div id="tutDots" class="flex items-center gap-1 ml-1"></div>
+      </div>
+
+      <div class="flex items-center gap-1.5">
+        <button id="tutRestartBtn" type="button" class="btn-press glass flex h-9 items-center justify-center rounded-xl px-2.5 text-[10px] font-extrabold uppercase tracking-wider text-slate-200 hover:border-cyan-400/50" aria-label="Restart Tutorial" title="Restart">
+          Restart
+        </button>
+        <button id="tutSkipBtn" type="button" class="btn-press glass flex h-9 items-center justify-center rounded-xl px-3 text-[10px] font-extrabold uppercase tracking-wider text-amber-300 hover:border-amber-400/50">
+          Skip
+        </button>
+      </div>
+    </div>
+
+    <!-- Bottom Guided Instruction Card -->
+    <div class="pointer-events-auto mx-auto w-full max-w-sm">
+      <!-- Steps 1-5 Card -->
+      <div id="tutCard" class="glass-modal modal-enter rounded-3xl p-4 sm:p-5 text-center">
+        <div id="tutBadge" class="inline-flex items-center gap-1.5 rounded-full bg-cyan-500/15 border border-cyan-400/40 px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-[0.18em] text-cyan-300">
+          Step 1
+        </div>
+        <h2 id="tutTitle" class="mt-2 text-lg sm:text-xl font-black text-white tracking-tight">Welcome to Ringlo!</h2>
+        <p id="tutDesc" class="mt-1 text-xs sm:text-[13px] text-slate-300 leading-relaxed">Two orbits. One mission. Stay alive!</p>
+
+        <!-- Real Control Pills (highlighted for current device) -->
+        <div id="tutControls" class="mt-2.5 hidden items-center justify-center gap-1.5 text-[10px] font-bold">
+          <span id="tutCtrlTap" class="rounded-lg bg-slate-800/90 border border-cyan-400/40 px-2 py-1 text-cyan-200">Tap</span>
+          <span id="tutCtrlSpace" class="rounded-lg bg-slate-800/90 border border-slate-700 px-2 py-1 text-slate-200">Space</span>
+          <span id="tutCtrlArrows" class="rounded-lg bg-slate-800/90 border border-slate-700 px-2 py-1 text-slate-200">↑ / ↓</span>
+        </div>
+
+        <!-- Stage 5 Practice Progress -->
+        <div id="tutScoreSummary" class="mt-2.5 hidden rounded-2xl bg-slate-900/80 border border-cyan-500/30 px-3 py-2 text-center">
+          <div class="flex items-center justify-between text-[10px] font-extrabold uppercase tracking-wider mb-1.5">
+            <span class="text-cyan-300">Practice Goal</span>
+            <span id="tutPracticeCount" class="text-amber-300 tabular-nums">0 / 4</span>
+          </div>
+          <div class="h-2 w-full overflow-hidden rounded-full bg-slate-800">
+            <div id="tutPracticeBar" class="h-full w-0 rounded-full bg-gradient-to-r from-cyan-400 via-sky-400 to-amber-300 transition-all duration-200"></div>
+          </div>
+          <div class="mt-1.5 text-[10px] text-slate-400">Collect ◆ diamonds or dodge red spikes (safe mode)</div>
+        </div>
+
+        <!-- Live Feedback Status -->
+        <div id="tutStatus" class="mt-2.5 min-h-[18px] text-[11px] font-extrabold tracking-wide text-cyan-300"></div>
+
+        <!-- Action Buttons -->
+        <div class="mt-2.5 flex items-center justify-center gap-2">
+          <button id="tutPrevBtn" type="button" class="hidden btn-press rounded-xl bg-slate-800/85 border border-slate-700/70 px-3 py-2.5 text-[11px] font-extrabold uppercase tracking-wider text-slate-200 hover:border-slate-500">
+            Prev
+          </button>
+          <button id="tutRetryStepBtn" type="button" class="hidden btn-press flex-1 rounded-xl bg-slate-800/85 border border-slate-700/70 py-2.5 text-[11px] font-extrabold uppercase tracking-wider text-slate-200 hover:border-cyan-400/50">
+            Retry
+          </button>
+          <button id="tutNextBtn" type="button" class="hidden btn-press btn-primary flex-1 rounded-xl py-2.5 text-xs font-black uppercase tracking-[0.18em] text-slate-950">
+            Next
+          </button>
+        </div>
+      </div>
+
+      <!-- Step 6: Completion Card -->
+      <div id="tutCompleteCard" class="hidden glass-modal modal-enter rounded-3xl p-5 text-center">
+        <div class="record-pulse mx-auto mb-2 inline-flex items-center gap-1.5 rounded-full bg-emerald-500/15 border border-emerald-400/50 px-3 py-1 text-[10px] font-black uppercase tracking-[0.18em] text-emerald-300">
+          Tutorial Complete
+        </div>
+        <h2 class="text-2xl font-black text-white tracking-tight uppercase">You're Ready!</h2>
+        <p class="mt-1 text-xs text-slate-300">Switch fast, collect <span class="text-amber-300 font-bold">◆ Diamonds</span>, trigger Break Mode at 10, and climb the global leaderboard.</p>
+
+        <button id="tutPlayFullBtn" type="button" class="btn-press btn-primary mt-4 w-full rounded-2xl py-3.5 text-sm font-black uppercase tracking-[0.2em] text-slate-950">
+          Play Full Game
+        </button>
+
+        <div class="mt-2.5 grid grid-cols-2 gap-2">
+          <button id="tutMenuBtn" type="button" class="btn-press rounded-xl bg-slate-800/85 border border-slate-700/70 py-2.5 text-[11px] font-bold uppercase tracking-wider text-slate-200 hover:border-slate-500">
+            Main Menu
+          </button>
+          <button id="tutReplayTutBtn" type="button" class="btn-press rounded-xl bg-slate-800/85 border border-slate-700/70 py-2.5 text-[11px] font-bold uppercase tracking-wider text-cyan-300 hover:border-cyan-400/50">
+            Replay Tutorial
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Settings Modal -->
+  <div id="settingsModal" class="fixed inset-0 z-40 hidden items-center justify-center bg-[#060913]/80 backdrop-blur-md p-4">
+    <div class="glass-modal modal-enter w-full max-w-sm rounded-3xl p-5">
+      <div class="flex items-center justify-between mb-4">
+        <div>
+          <h2 class="text-xl font-black text-white tracking-tight">Settings</h2>
+          <p class="text-xs text-slate-400">Audio, controls &amp; display</p>
+        </div>
+        <button id="closeSettingsBtn" type="button" class="btn-press flex h-9 w-9 items-center justify-center rounded-xl bg-slate-800/80 border border-slate-700/60 text-slate-300" aria-label="Close Settings">
+          <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <div class="flex flex-col gap-2.5">
+        <button id="settingsSoundToggle" type="button" class="btn-press flex items-center justify-between rounded-2xl bg-slate-900/80 border border-slate-700/60 px-4 py-3 text-left">
+          <div>
+            <div class="text-sm font-bold text-white">Sound Effects</div>
+            <div class="text-[11px] text-slate-400">Synth audio cues &amp; chimes</div>
+          </div>
+          <span id="settingsSoundTrack" class="toggle-track" data-on="true"><span class="toggle-thumb"></span></span>
+        </button>
+
+        <button id="settingsHapticsToggle" type="button" class="btn-press flex items-center justify-between rounded-2xl bg-slate-900/80 border border-slate-700/60 px-4 py-3 text-left">
+          <div>
+            <div class="text-sm font-bold text-white">Vibration / Haptics</div>
+            <div class="text-[11px] text-slate-400">Tactile feedback on mobile</div>
+          </div>
+          <span id="settingsHapticsTrack" class="toggle-track" data-on="true"><span class="toggle-thumb"></span></span>
+        </button>
+
+        <button id="settingsCameraToggle" type="button" class="btn-press flex items-center justify-between rounded-2xl bg-slate-900/80 border border-slate-700/60 px-4 py-3 text-left">
+          <div>
+            <div class="text-sm font-bold text-white">Camera Effects</div>
+            <div class="text-[11px] text-slate-400">Dynamic zoom &amp; screen shake</div>
+          </div>
+          <span id="settingsCameraTrack" class="toggle-track" data-on="true"><span class="toggle-thumb"></span></span>
+        </button>
+
+        <button id="settingsFullscreenBtn" type="button" class="btn-press flex items-center justify-between rounded-2xl bg-slate-900/80 border border-slate-700/60 px-4 py-3 text-left">
+          <div>
+            <div class="text-sm font-bold text-white">Fullscreen Mode</div>
+            <div id="settingsFsStatus" class="text-[11px] text-slate-400">Expand game to fill screen</div>
+          </div>
+          <svg class="h-5 w-5 text-cyan-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 8V4h4M20 8V4h-4M4 16v4h4M20 16v4h-4"/>
+          </svg>
+        </button>
+
+        <button id="settingsHowToBtn" type="button" class="btn-press flex items-center justify-between rounded-2xl bg-slate-900/80 border border-slate-700/60 px-4 py-3 text-left">
+          <div>
+            <div class="text-sm font-bold text-white">Interactive Tutorial</div>
+            <div class="text-[11px] text-slate-400">Play the 6-step guided practice</div>
+          </div>
+          <svg class="h-5 w-5 text-sky-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/>
+          </svg>
+        </button>
+
+        <a href="../" class="btn-press flex items-center justify-between rounded-2xl bg-slate-900/80 border border-slate-700/60 px-4 py-3 text-left">
+          <div>
+            <div class="text-sm font-bold text-white">Back to Arcade Hub</div>
+            <div class="text-[11px] text-slate-400">Browse games on 3xample.ca</div>
+          </div>
+          <svg class="h-5 w-5 text-slate-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M10 19l-7-7m0 0l7-7m-7 7h18"/>
+          </svg>
+        </a>
+      </div>
+
+      <button id="settingsDoneBtn" type="button" class="btn-press mt-4 w-full rounded-2xl bg-slate-800 border border-slate-700/70 py-3 text-xs font-black uppercase tracking-[0.2em] text-white hover:border-cyan-400/50">
+        Back
+      </button>
+    </div>
+  </div>
+
+  <!-- How to Play Modal (4-step animated guide + first-launch Skip) -->
+  <div id="infoModal" class="fixed inset-0 z-40 hidden items-center justify-center bg-[#060913]/84 backdrop-blur-md p-4">
+    <div class="glass-modal modal-enter flex max-h-[88vh] w-full max-w-sm flex-col rounded-3xl p-5">
+      <div class="flex items-center justify-between mb-3.5">
+        <div>
+          <h2 class="text-xl font-black text-white tracking-tight">How to Play</h2>
+          <p class="text-xs text-slate-400">Master Ringlo in 4 steps</p>
+        </div>
+        <button id="skipTutorialBtn" type="button" class="hidden btn-press rounded-xl border border-slate-700/70 bg-slate-800/80 px-3 py-1.5 text-[10px] font-extrabold uppercase tracking-widest text-slate-300 hover:text-white">
+          Skip
+        </button>
+        <button id="closeInfoBtn" type="button" class="btn-press flex h-9 w-9 items-center justify-center rounded-xl bg-slate-800/80 border border-slate-700/60 text-slate-300" aria-label="Close How to Play">
+          <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <div class="overflow-y-auto no-scrollbar flex flex-col gap-2.5 text-xs">
+        <!-- Step 1: Switch Orbits -->
+        <div class="flex items-center gap-3 rounded-2xl bg-slate-900/80 border border-cyan-500/25 p-3">
+          <div class="shrink-0 flex h-16 w-16 items-center justify-center rounded-2xl bg-slate-950/80 border border-slate-800">
+            <svg width="64" height="64" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+              <circle cx="32" cy="32" r="22" stroke="#22d3ee" stroke-opacity="0.3" stroke-width="2"/>
+              <circle cx="32" cy="32" r="12" stroke="#22d3ee" stroke-opacity="0.3" stroke-width="2"/>
+              <circle class="demo-orb" cx="32" cy="32" r="4.5" fill="#22d3ee"/>
+              <circle class="demo-orb" cx="32" cy="32" r="2" fill="#ffffff"/>
+            </svg>
+          </div>
+          <div class="min-w-0">
+            <div class="text-[10px] font-black uppercase tracking-[0.16em] text-cyan-300">1. Switch Orbits</div>
+            <p class="mt-0.5 text-slate-300 leading-snug">Jump between the inner and outer rings.</p>
+            <div class="mt-1.5 flex flex-wrap items-center gap-1 text-[10px] font-bold">
+              <span class="rounded-md bg-slate-800 border border-slate-700 px-1.5 py-0.5 text-white">Tap</span>
+              <span class="rounded-md bg-slate-800 border border-slate-700 px-1.5 py-0.5 text-white">Space</span>
+              <span class="rounded-md bg-slate-800 border border-slate-700 px-1.5 py-0.5 text-white">↑ / ↓</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Step 2: Collect Diamonds -->
+        <div class="flex items-center gap-3 rounded-2xl bg-slate-900/80 border border-amber-500/25 p-3">
+          <div class="shrink-0 flex h-16 w-16 items-center justify-center rounded-2xl bg-slate-950/80 border border-slate-800">
+            <svg width="64" height="64" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+              <circle cx="32" cy="32" r="21" stroke="rgba(148,163,184,0.2)" stroke-width="4"/>
+              <circle class="demo-meter" cx="32" cy="32" r="21" stroke="#fbbf24" stroke-width="4" stroke-linecap="round" transform="rotate(-90 32 32)"/>
+              <rect class="demo-diamond" x="-6" y="-6" width="12" height="12" rx="1.5" fill="#fbbf24"/>
+            </svg>
+          </div>
+          <div class="min-w-0">
+            <div class="text-[10px] font-black uppercase tracking-[0.16em] text-amber-300">2. Collect Diamonds</div>
+            <p class="mt-0.5 text-slate-300 leading-snug"><span class="text-white font-bold">+1 score</span> and <span class="text-white font-bold">+1 ◆</span> for Skins. Collect <span class="text-amber-300 font-bold">10</span> to trigger <span class="text-yellow-200 font-bold">Break Mode</span> (5s magnet &amp; smash +5).</p>
+          </div>
+        </div>
+
+        <!-- Step 3: Avoid Obstacles -->
+        <div class="flex items-center gap-3 rounded-2xl bg-slate-900/80 border border-rose-500/25 p-3">
+          <div class="shrink-0 flex h-16 w-16 items-center justify-center rounded-2xl bg-slate-950/80 border border-slate-800">
+            <svg width="64" height="64" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+              <circle cx="32" cy="32" r="21" stroke="#fb7185" stroke-opacity="0.25" stroke-width="2"/>
+              <g class="demo-hazard">
+                <polygon points="32,5 38,16 26,16" fill="#ef4444"/>
+                <rect x="26" y="49" width="12" height="6" rx="1" fill="#f43f5e"/>
+                <circle cx="11" cy="32" r="5" fill="#a855f7"/>
+              </g>
+            </svg>
+          </div>
+          <div class="min-w-0">
+            <div class="text-[10px] font-black uppercase tracking-[0.16em] text-rose-300">3. Avoid Obstacles</div>
+            <p class="mt-0.5 text-slate-300 leading-snug">Dodge red spikes, gates &amp; pulsing blocks. Purple <span class="text-purple-300 font-bold">⇄</span> reverses direction. Dodge close for <span class="text-sky-300 font-bold">Near-Miss</span> combos.</p>
+          </div>
+        </div>
+
+        <!-- Step 4: Beat Your Record -->
+        <div class="flex items-center gap-3 rounded-2xl bg-slate-900/80 border border-purple-500/25 p-3">
+          <div class="shrink-0 flex h-16 w-16 items-center justify-center rounded-2xl bg-slate-950/80 border border-slate-800">
+            <svg width="64" height="64" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+              <rect class="demo-bar" x="14" y="34" width="9" height="18" rx="3" fill="#38bdf8"/>
+              <rect class="demo-bar demo-bar-2" x="27.5" y="22" width="9" height="30" rx="3" fill="#c084fc"/>
+              <rect class="demo-bar demo-bar-3" x="41" y="14" width="9" height="38" rx="3" fill="#fbbf24"/>
+            </svg>
+          </div>
+          <div class="min-w-0">
+            <div class="text-[10px] font-black uppercase tracking-[0.16em] text-purple-300">4. Beat Your Record</div>
+            <p class="mt-0.5 text-slate-300 leading-snug">Survive longer as speed &amp; levels rise every 20 pts. Add your name to climb the global leaderboard.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="mt-4 flex flex-col gap-2">
+        <button id="infoLaunchTutBtn" type="button" class="btn-press btn-primary w-full rounded-2xl py-3 text-xs font-black uppercase tracking-[0.18em] text-slate-950">
+          Play Interactive Tutorial
+        </button>
+        <button id="infoGotItBtn" type="button" class="btn-press w-full rounded-2xl bg-slate-800 border border-slate-700/70 py-2.5 text-xs font-black uppercase tracking-[0.18em] text-slate-200 hover:border-cyan-400/50">
+          Back
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      // =========================================================================
+      // FIREBASE GLOBAL LEADERBOARD CONFIG
+      // =========================================================================
+      const FIREBASE_CONFIG = {
+        apiKey: 'AIzaSyA0zNA58umjZL_MnGliWYXM5rAAQVaf8HM',
+        authDomain: 'orbitdash-55f5a.firebaseapp.com',
+        projectId: 'orbitdash-55f5a',
+        storageBucket: 'orbitdash-55f5a.firebasestorage.app',
+        messagingSenderId: '397047306834',
+        appId: '1:397047306834:web:646bcdaae2f39ad7189d8b',
+        measurementId: 'G-GS4L0NB752'
+      };
+
+      const isFirebaseConfigured = Boolean(
+        FIREBASE_CONFIG.apiKey &&
+        FIREBASE_CONFIG.projectId &&
+        FIREBASE_CONFIG.appId
+      );
+
+      const prefersReducedMotion = Boolean(
+        window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches
+      );
+
+      // =========================================================================
+      // STORAGE & PERSISTENCE
+      // =========================================================================
+      const SAVE_KEY = 'orbit_dash_save_v1';
+
+      function generatePlayerId() {
+        try {
+          if (window.crypto && crypto.randomUUID) return crypto.randomUUID();
+        } catch (e) {}
+        return 'p_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 10);
+      }
+
+      function sanitizeName(raw) {
+        return String(raw || '').replace(/\s+/g, ' ').trim().slice(0, 20);
+      }
+
+      const ORB_SKINS = [
+        { id: 'classic', name: 'Classic Pulse', cost: 0, desc: 'Crisp neon core' },
+        { id: 'solar', name: 'Solar Flare', cost: 30, desc: 'Radiant amber corona' },
+        { id: 'ghost', name: 'Ghost Ring', cost: 60, desc: 'Hollow phase halo' },
+        { id: 'glitch', name: 'Glitch Cube', cost: 100, desc: 'Digital vector prism' },
+        { id: 'void', name: 'Void Core', cost: 150, desc: 'Dark matter eclipse' }
+      ];
+
+      const TRAIL_SKINS = [
+        { id: 'comet', name: 'Comet Tail', cost: 0, desc: 'Smooth glowing ribbon' },
+        { id: 'pixel', name: 'Pixel Sparks', cost: 35, desc: 'Retro drifting squares' },
+        { id: 'lightning', name: 'Lightning Arc', cost: 75, desc: 'High-voltage crackle' },
+        { id: 'rainbow', name: 'Rainbow Ribbon', cost: 120, desc: 'Prismatic spectrum' }
+      ];
+
+      function getTodayKey() {
+        const d = new Date();
+        return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
+      }
+
+      function createDailyMissions() {
+        return [
+          { id: 'shards_25', label: 'Collect 25 Diamonds in one run', target: 25, progress: 0, reward: 25, claimed: false },
+          { id: 'nearmiss_3', label: 'Pull off 3 Near-Misses', target: 3, progress: 0, reward: 30, claimed: false },
+          { id: 'survive_45', label: 'Survive 45 seconds in a run', target: 45, progress: 0, reward: 35, claimed: false }
+        ];
+      }
+
+      function loadSave() {
+        try {
+          const raw = localStorage.getItem(SAVE_KEY);
+          if (raw) {
+            const data = JSON.parse(raw);
+            if (data.missionDate !== getTodayKey()) {
+              data.missionDate = getTodayKey();
+              data.missions = createDailyMissions();
+            }
+            return {
+              highScore: data.highScore || 0,
+              shards: data.shards || 0,
+              ownedOrbs: Array.isArray(data.ownedOrbs) ? data.ownedOrbs : ['classic'],
+              ownedTrails: Array.isArray(data.ownedTrails) ? data.ownedTrails : ['comet'],
+              equippedOrb: data.equippedOrb || 'classic',
+              equippedTrail: data.equippedTrail || 'comet',
+              missionDate: data.missionDate || getTodayKey(),
+              missions: Array.isArray(data.missions) && data.missions.length === 3 ? data.missions : createDailyMissions(),
+              muted: Boolean(data.muted),
+              haptics: data.haptics === undefined ? true : Boolean(data.haptics),
+              cameraEffects: data.cameraEffects === undefined ? true : Boolean(data.cameraEffects),
+              seenTutorial: Boolean(data.seenTutorial),
+              playerId: typeof data.playerId === 'string' && data.playerId ? data.playerId : generatePlayerId(),
+              playerName: sanitizeName(data.playerName),
+              submittedBest: Number(data.submittedBest) || 0,
+              localLeaderboard: Array.isArray(data.localLeaderboard) ? data.localLeaderboard : []
+            };
+          }
+        } catch (e) {}
+        return {
+          highScore: 0,
+          shards: 0,
+          ownedOrbs: ['classic'],
+          ownedTrails: ['comet'],
+          equippedOrb: 'classic',
+          equippedTrail: 'comet',
+          missionDate: getTodayKey(),
+          missions: createDailyMissions(),
+          muted: false,
+          haptics: true,
+          cameraEffects: true,
+          seenTutorial: false,
+          playerId: generatePlayerId(),
+          playerName: '',
+          submittedBest: 0,
+          localLeaderboard: []
+        };
+      }
+
+      let save = loadSave();
+      function persistSave() {
+        try {
+          localStorage.setItem(SAVE_KEY, JSON.stringify(save));
+        } catch (e) {}
+      }
+
+      // =========================================================================
+      // WEB AUDIO API SYNTHESIZER
+      // =========================================================================
+      class SoundEngine {
+        constructor() {
+          this.ctx = null;
+        }
+        ensure() {
+          if (save.muted) return null;
+          if (!this.ctx) {
+            const AC = window.AudioContext || window.webkitAudioContext;
+            if (AC) this.ctx = new AC();
+          }
+          if (this.ctx && this.ctx.state === 'suspended') {
+            this.ctx.resume().catch(() => {});
+          }
+          return this.ctx;
+        }
+        playSwitch() {
+          const ac = this.ensure();
+          if (!ac) return;
+          const now = ac.currentTime;
+          const osc = ac.createOscillator();
+          const g = ac.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(340, now);
+          osc.frequency.exponentialRampToValueAtTime(620, now + 0.065);
+          g.gain.setValueAtTime(0.11, now);
+          g.gain.exponentialRampToValueAtTime(0.001, now + 0.075);
+          osc.connect(g);
+          g.connect(ac.destination);
+          osc.start(now);
+          osc.stop(now + 0.08);
+        }
+        playShard(streak) {
+          const ac = this.ensure();
+          if (!ac) return;
+          const now = ac.currentTime;
+          const osc = ac.createOscillator();
+          const g = ac.createGain();
+          osc.type = 'triangle';
+          const base = 580 + Math.min(streak, 10) * 45;
+          osc.frequency.setValueAtTime(base, now);
+          osc.frequency.exponentialRampToValueAtTime(base * 1.4, now + 0.09);
+          g.gain.setValueAtTime(0.11, now);
+          g.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
+          osc.connect(g);
+          g.connect(ac.destination);
+          osc.start(now);
+          osc.stop(now + 0.15);
+        }
+        playNearMiss() {
+          const ac = this.ensure();
+          if (!ac) return;
+          const now = ac.currentTime;
+          [784, 1174.66].forEach((freq, i) => {
+            const osc = ac.createOscillator();
+            const g = ac.createGain();
+            osc.type = 'sine';
+            const t = now + i * 0.05;
+            osc.frequency.setValueAtTime(freq, t);
+            g.gain.setValueAtTime(0.13, t);
+            g.gain.exponentialRampToValueAtTime(0.001, t + 0.22);
+            osc.connect(g);
+            g.connect(ac.destination);
+            osc.start(t);
+            osc.stop(t + 0.24);
+          });
+        }
+        playTierUp() {
+          const ac = this.ensure();
+          if (!ac) return;
+          const now = ac.currentTime;
+          [440, 554.37, 659.25].forEach((freq, i) => {
+            const osc = ac.createOscillator();
+            const g = ac.createGain();
+            osc.type = 'sine';
+            const t = now + i * 0.055;
+            osc.frequency.setValueAtTime(freq, t);
+            g.gain.setValueAtTime(0.09, t);
+            g.gain.exponentialRampToValueAtTime(0.001, t + 0.24);
+            osc.connect(g);
+            g.connect(ac.destination);
+            osc.start(t);
+            osc.stop(t + 0.26);
+          });
+        }
+        playBreak() {
+          const ac = this.ensure();
+          if (!ac) return;
+          const now = ac.currentTime;
+          [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => {
+            const osc = ac.createOscillator();
+            const g = ac.createGain();
+            osc.type = 'triangle';
+            const t = now + i * 0.06;
+            osc.frequency.setValueAtTime(f, t);
+            g.gain.setValueAtTime(0.13, t);
+            g.gain.exponentialRampToValueAtTime(0.001, t + 0.35);
+            osc.connect(g);
+            g.connect(ac.destination);
+            osc.start(t);
+            osc.stop(t + 0.38);
+          });
+        }
+        playSmash() {
+          const ac = this.ensure();
+          if (!ac) return;
+          const now = ac.currentTime;
+          const osc = ac.createOscillator();
+          const g = ac.createGain();
+          osc.type = 'square';
+          osc.frequency.setValueAtTime(220, now);
+          osc.frequency.exponentialRampToValueAtTime(75, now + 0.11);
+          g.gain.setValueAtTime(0.09, now);
+          g.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
+          osc.connect(g);
+          g.connect(ac.destination);
+          osc.start(now);
+          osc.stop(now + 0.13);
+        }
+        playFlip() {
+          const ac = this.ensure();
+          if (!ac) return;
+          const now = ac.currentTime;
+          const osc = ac.createOscillator();
+          const g = ac.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(880, now);
+          osc.frequency.exponentialRampToValueAtTime(290, now + 0.14);
+          g.gain.setValueAtTime(0.12, now);
+          g.gain.exponentialRampToValueAtTime(0.001, now + 0.15);
+          osc.connect(g);
+          g.connect(ac.destination);
+          osc.start(now);
+          osc.stop(now + 0.16);
+        }
+        playCrash() {
+          const ac = this.ensure();
+          if (!ac) return;
+          const now = ac.currentTime;
+          const osc = ac.createOscillator();
+          const g = ac.createGain();
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(170, now);
+          osc.frequency.exponentialRampToValueAtTime(38, now + 0.32);
+          g.gain.setValueAtTime(0.16, now);
+          g.gain.exponentialRampToValueAtTime(0.001, now + 0.36);
+          osc.connect(g);
+          g.connect(ac.destination);
+          osc.start(now);
+          osc.stop(now + 0.38);
+        }
+      }
+      const sfx = new SoundEngine();
+
+      function vibrate(pattern) {
+        if (!save.haptics || prefersReducedMotion) return;
+        if (navigator.vibrate) {
+          try { navigator.vibrate(pattern); } catch (e) {}
+        }
+      }
+
+      // =========================================================================
+      // PALETTE ESCALATION (Every 20 points: Cyan -> Purple -> Amber -> Crimson)
+      // =========================================================================
+      const PALETTES = [
+        { name: 'Cyan', primary: '#22d3ee', ring: 'rgba(34, 211, 238, 0.28)', glow: 'rgba(34, 211, 238, 0.45)', bg: '#0B1528' },
+        { name: 'Purple', primary: '#c084fc', ring: 'rgba(192, 132, 252, 0.28)', glow: 'rgba(192, 132, 252, 0.45)', bg: '#150B26' },
+        { name: 'Amber', primary: '#fbbf24', ring: 'rgba(251, 191, 36, 0.28)', glow: 'rgba(251, 191, 36, 0.45)', bg: '#1F1407' },
+        { name: 'Crimson', primary: '#fb7185', ring: 'rgba(251, 113, 133, 0.3)', glow: 'rgba(251, 113, 133, 0.5)', bg: '#210A12' }
+      ];
+
+      function getActivePalette() {
+        const tier = Math.floor(score / 20) % PALETTES.length;
+        return PALETTES[tier];
+      }
+
+      // =========================================================================
+      // DOM ELEMENTS
+      // =========================================================================
+      const canvas = document.getElementById('gameCanvas');
+      const ctx = canvas.getContext('2d');
+      const muteBtn = document.getElementById('muteBtn');
+      const soundOnIcon = document.getElementById('soundOnIcon');
+      const soundOffIcon = document.getElementById('soundOffIcon');
+      const scoreContainer = document.getElementById('scoreContainer');
+      const scoreDisplay = document.getElementById('scoreDisplay');
+      const tierBadge = document.getElementById('tierBadge');
+      const tierDot = document.getElementById('tierDot');
+      const tierLabel = document.getElementById('tierLabel');
+      const tierBar = document.getElementById('tierBar');
+      const comboBadge = document.getElementById('comboBadge');
+      const comboToast = document.getElementById('comboToast');
+      const shardCountHud = document.getElementById('shardCountHud');
+      const openInfoBtn = document.getElementById('openInfoBtn');
+      const diamondsHudBtn = document.getElementById('diamondsHudBtn');
+      const infoModal = document.getElementById('infoModal');
+      const closeInfoBtn = document.getElementById('closeInfoBtn');
+      const skipTutorialBtn = document.getElementById('skipTutorialBtn');
+      const infoGotItBtn = document.getElementById('infoGotItBtn');
+      const infoLaunchTutBtn = document.getElementById('infoLaunchTutBtn');
+      const titleOverlay = document.getElementById('titleOverlay');
+      const titleBestScore = document.getElementById('titleBestScore');
+      const titleBestStat = document.getElementById('titleBestStat');
+      const titleDiamondsStat = document.getElementById('titleDiamondsStat');
+      const titleNameBox = document.getElementById('titleNameBox');
+      const titleNameError = document.getElementById('titleNameError');
+      const playerNameInput = document.getElementById('playerNameInput');
+      const saveNameBtn = document.getElementById('saveNameBtn');
+      const playBtn = document.getElementById('playBtn');
+      const openShopBtn = document.getElementById('openShopBtn');
+      const openMissionsBtn = document.getElementById('openMissionsBtn');
+      const openLeaderboardBtn = document.getElementById('openLeaderboardBtn');
+      const openSettingsBtn = document.getElementById('openSettingsBtn');
+      const menuHowToBtn = document.getElementById('menuHowToBtn');
+      const missionDot = document.getElementById('missionDot');
+      const gameOverOverlay = document.getElementById('gameOverOverlay');
+      const goHeading = document.getElementById('goHeading');
+      const goNewRecordBadge = document.getElementById('goNewRecordBadge');
+      const goScore = document.getElementById('goScore');
+      const goBest = document.getElementById('goBest');
+      const goShards = document.getElementById('goShards');
+      const goNameInput = document.getElementById('goNameInput');
+      const goSaveScoreBtn = document.getElementById('goSaveScoreBtn');
+      const goSubmitStatus = document.getElementById('goSubmitStatus');
+      const retryBtn = document.getElementById('retryBtn');
+      const goHomeBtn = document.getElementById('goHomeBtn');
+      const goShopBtn = document.getElementById('goShopBtn');
+      const goLeaderboardBtn = document.getElementById('goLeaderboardBtn');
+      const shopModal = document.getElementById('shopModal');
+      const closeShopBtn = document.getElementById('closeShopBtn');
+      const orbList = document.getElementById('orbList');
+      const trailList = document.getElementById('trailList');
+      const missionsModal = document.getElementById('missionsModal');
+      const closeMissionsBtn = document.getElementById('closeMissionsBtn');
+      const missionsList = document.getElementById('missionsList');
+      const leaderboardModal = document.getElementById('leaderboardModal');
+      const closeLeaderboardBtn = document.getElementById('closeLeaderboardBtn');
+      const refreshLeaderboardBtn = document.getElementById('refreshLeaderboardBtn');
+      const lbModeBadge = document.getElementById('lbModeBadge');
+      const lbSubtitle = document.getElementById('lbSubtitle');
+      const lbMyName = document.getElementById('lbMyName');
+      const lbMyRank = document.getElementById('lbMyRank');
+      const lbMyBest = document.getElementById('lbMyBest');
+      const leaderboardStatus = document.getElementById('leaderboardStatus');
+      const leaderboardList = document.getElementById('leaderboardList');
+      const settingsModal = document.getElementById('settingsModal');
+      const closeSettingsBtn = document.getElementById('closeSettingsBtn');
+      const settingsDoneBtn = document.getElementById('settingsDoneBtn');
+      const settingsSoundToggle = document.getElementById('settingsSoundToggle');
+      const settingsSoundTrack = document.getElementById('settingsSoundTrack');
+      const settingsHapticsToggle = document.getElementById('settingsHapticsToggle');
+      const settingsHapticsTrack = document.getElementById('settingsHapticsTrack');
+      const settingsCameraToggle = document.getElementById('settingsCameraToggle');
+      const settingsCameraTrack = document.getElementById('settingsCameraTrack');
+      const settingsFullscreenBtn = document.getElementById('settingsFullscreenBtn');
+      const settingsFsStatus = document.getElementById('settingsFsStatus');
+      const settingsHowToBtn = document.getElementById('settingsHowToBtn');
+      const tutorialOverlay = document.getElementById('tutorialOverlay');
+      const tutStepLabel = document.getElementById('tutStepLabel');
+      const tutDots = document.getElementById('tutDots');
+      const tutRestartBtn = document.getElementById('tutRestartBtn');
+      const tutSkipBtn = document.getElementById('tutSkipBtn');
+      const tutCard = document.getElementById('tutCard');
+      const tutCompleteCard = document.getElementById('tutCompleteCard');
+      const tutBadge = document.getElementById('tutBadge');
+      const tutTitle = document.getElementById('tutTitle');
+      const tutDesc = document.getElementById('tutDesc');
+      const tutControls = document.getElementById('tutControls');
+      const tutCtrlTap = document.getElementById('tutCtrlTap');
+      const tutCtrlSpace = document.getElementById('tutCtrlSpace');
+      const tutCtrlArrows = document.getElementById('tutCtrlArrows');
+      const tutScoreSummary = document.getElementById('tutScoreSummary');
+      const tutPracticeCount = document.getElementById('tutPracticeCount');
+      const tutPracticeBar = document.getElementById('tutPracticeBar');
+      const tutStatus = document.getElementById('tutStatus');
+      const tutPrevBtn = document.getElementById('tutPrevBtn');
+      const tutRetryStepBtn = document.getElementById('tutRetryStepBtn');
+      const tutNextBtn = document.getElementById('tutNextBtn');
+      const tutPlayFullBtn = document.getElementById('tutPlayFullBtn');
+      const tutMenuBtn = document.getElementById('tutMenuBtn');
+      const tutReplayTutBtn = document.getElementById('tutReplayTutBtn');
+
+      // =========================================================================
+      // CANVAS LAYOUT & STATE
+      // =========================================================================
+      let width = 400;
+      let height = 700;
+      let cx = 200;
+      let cy = 350;
+      let innerR = 90;
+      let outerR = 148;
+      let orbR = 11;
+
+      const MAX_PARTICLES = 140;
+      const bgStars = Array.from({ length: 34 }, () => ({
+        angle: Math.random() * Math.PI * 2,
+        dist: 0.25 + Math.random() * 0.72,
+        speed: (0.015 + Math.random() * 0.03) * (Math.random() < 0.5 ? 1 : -1),
+        r: 0.8 + Math.random() * 1.6,
+        alpha: 0.14 + Math.random() * 0.34,
+        twinkle: Math.random() * Math.PI * 2
+      }));
+
+      function resize() {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        width = window.innerWidth;
+        height = window.innerHeight;
+        canvas.width = Math.floor(width * dpr);
+        canvas.height = Math.floor(height * dpr);
+        canvas.style.width = width + 'px';
+        canvas.style.height = height + 'px';
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        cx = width / 2;
+        cy = height / 2;
+        const base = Math.min(width, height);
+        outerR = Math.max(106, Math.min(188, base * 0.32));
+        innerR = outerR * 0.61;
+        orbR = Math.max(9, Math.min(13, outerR * 0.076));
+      }
+      window.addEventListener('resize', resize);
+
+      // Dynamic Camera Zoom Configuration (render-only; collisions unchanged)
+      const ZOOM_CONFIG = {
+        base: 1.0,
+        diamond: 1.04,
+        milestone: 1.06,
+        nearMiss: 1.07,
+        breakMode: 1.10,
+        breakHold: 1.04,
+        tierBonusMax: 0.03,
+        maxZoom: 1.12
+      };
+
+      let cameraZoom = ZOOM_CONFIG.base;
+      let cameraImpulse = 0;
+      let lastZoomMilestone = 0;
+
+      function canUseCameraEffects() {
+        return Boolean(save.cameraEffects && !prefersReducedMotion);
+      }
+
+      function getMaxSafeViewportZoom() {
+        const minHalf = Math.min(width, height) * 0.5;
+        const safeFit = minHalf / Math.max(1, outerR + orbR + 20);
+        return Math.max(1.0, Math.min(ZOOM_CONFIG.maxZoom, safeFit));
+      }
+
+      function triggerZoom(peakScale) {
+        if (!canUseCameraEffects()) return;
+        const boost = Math.max(0, peakScale - ZOOM_CONFIG.base);
+        if (boost > cameraImpulse) {
+          cameraImpulse = Math.min(0.14, boost);
+        }
+      }
+
+      function resetCamera() {
+        cameraZoom = ZOOM_CONFIG.base;
+        cameraImpulse = 0;
+        lastZoomMilestone = 0;
+      }
+
+      function updateCameraZoom(dt) {
+        if (!canUseCameraEffects() || state === 'title' || state === 'gameover') {
+          cameraImpulse *= Math.exp(-8 * dt);
+          if (cameraImpulse < 0.0005) cameraImpulse = 0;
+          cameraZoom += (ZOOM_CONFIG.base - cameraZoom) * Math.min(1, dt * 8);
+          if (Math.abs(cameraZoom - ZOOM_CONFIG.base) < 0.0005) cameraZoom = ZOOM_CONFIG.base;
+          return;
+        }
+
+        // Decay temporary zoom impulse smoothly back to 0
+        cameraImpulse *= Math.exp(-4.0 * dt);
+        if (cameraImpulse < 0.0005) cameraImpulse = 0;
+
+        let baseTarget = ZOOM_CONFIG.base;
+        if (state === 'playing') {
+          const tier = Math.floor(score / 20);
+          // Subtle progressive tension zoom in later levels (capped cleanly)
+          baseTarget += Math.min(ZOOM_CONFIG.tierBonusMax, tier * 0.006);
+          if (breakTimer > 0) {
+            baseTarget = Math.max(baseTarget, ZOOM_CONFIG.breakHold);
+          }
+          // Subtle controlled breathing pulse at higher difficulty
+          if (tier >= 1) {
+            const pulseAmp = Math.min(0.009, 0.002 + tier * 0.0015);
+            baseTarget += Math.sin(bgPulse * (1.8 + Math.min(tier * 0.15, 1.2))) * pulseAmp;
+          }
+        }
+
+        const maxAllowed = getMaxSafeViewportZoom();
+        const desired = Math.max(ZOOM_CONFIG.base, Math.min(maxAllowed, baseTarget + cameraImpulse));
+        const lerpRate = desired > cameraZoom ? 10 : 6.2;
+        cameraZoom += (desired - cameraZoom) * Math.min(1, dt * lerpRate);
+      }
+
+      // Game State
+      let state = 'title'; // 'title' | 'playing' | 'tutorial' | 'gameover'
+      let score = 0;
+      let lastRenderedScore = -1;
+      let lastTier = 0;
+      let scoreTimer = 0;
+      let runTime = 0;
+      let runShards = 0;
+      let runNearMisses = 0;
+      let shardStreak = 0;
+      let diamondComboStreak = 0;
+      let combo = 1;
+      let comboTimer = 0;
+      let breakTimer = 0;
+      let hitStopTimer = 0;
+      let flashAlpha = 0;
+      let shakeMag = 0;
+      let gameOverLock = false;
+      let bgPulse = 0;
+      let toastTimer = null;
+
+      // Player Orb
+      let angle = -Math.PI / 2;
+      let direction = 1; // 1 = CW, -1 = CCW
+      let ring = 1; // 0 = inner, 1 = outer
+      let currentR = 148;
+      let switchCooldown = 0;
+
+      // Entities
+      let hazards = [];
+      let shards = [];
+      let particles = [];
+      let ripples = [];
+      let switchArcs = [];
+      let floatingTexts = [];
+      let trail = [];
+      let spawnTimer = 0;
+      let shardSpawnTimer = 0;
+      let lastFrame = performance.now();
+
+      function normalizeAngle(a) {
+        const twoPi = Math.PI * 2;
+        return ((a % twoPi) + twoPi) % twoPi;
+      }
+
+      function angleDiff(a, b) {
+        let d = Math.abs(normalizeAngle(a) - normalizeAngle(b));
+        return d > Math.PI ? Math.PI * 2 - d : d;
+      }
+
+      function getRingRadius(r) {
+        return r === 0 ? innerR : outerR;
+      }
+
+      // Preserved: gentler starting speed and smoother ramp every 20 pts
+      function getOrbitSpeed() {
+        const tier = Math.floor(score / 20);
+        return 1.40 + Math.min(tier * 0.16, 1.9);
+      }
+
+      // =========================================================================
+      // HUD & FEEDBACK HELPERS
+      // =========================================================================
+      function showToast(text, accent = 'cyan') {
+        if (!comboToast) return;
+        const styles = {
+          cyan: 'border-cyan-400/55 text-cyan-200 shadow-[0_0_24px_rgba(34,211,238,0.35)]',
+          gold: 'border-amber-400/65 text-amber-200 shadow-[0_0_24px_rgba(251,191,36,0.4)]',
+          purple: 'border-purple-400/60 text-purple-200 shadow-[0_0_24px_rgba(192,132,252,0.35)]',
+          rose: 'border-rose-400/60 text-rose-200 shadow-[0_0_24px_rgba(251,113,133,0.35)]'
+        };
+        comboToast.className = `pointer-events-none fixed left-1/2 top-28 sm:top-32 z-20 rounded-full border bg-slate-950/82 px-4 py-1 text-xs font-black uppercase tracking-[0.2em] backdrop-blur-md whitespace-nowrap ${styles[accent] || styles.cyan}`;
+        comboToast.textContent = text;
+        void comboToast.offsetWidth;
+        comboToast.classList.add('toast-active');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          comboToast.classList.add('hidden');
+          comboToast.classList.remove('toast-active');
+        }, 1400);
+      }
+
+      function animateScorePop() {
+        if (prefersReducedMotion) return;
+        scoreDisplay.classList.remove('score-pop');
+        void scoreDisplay.offsetWidth;
+        scoreDisplay.classList.add('score-pop');
+      }
+
+      function animateDiamondsBump() {
+        if (prefersReducedMotion) return;
+        diamondsHudBtn.classList.remove('hud-bump');
+        void diamondsHudBtn.offsetWidth;
+        diamondsHudBtn.classList.add('hud-bump');
+      }
+
+      function spawnRipple(x, y, color, startR = 6, endR = 52, lineWidth = 2.5) {
+        if (ripples.length > 18) ripples.shift();
+        ripples.push({ x, y, r: startR, startR, endR, life: 0.36, maxLife: 0.36, color, lineWidth });
+      }
+
+      function syncSettingsUI() {
+        soundOnIcon.classList.toggle('hidden', save.muted);
+        soundOffIcon.classList.toggle('hidden', !save.muted);
+        if (settingsSoundTrack) settingsSoundTrack.dataset.on = String(!save.muted);
+        if (settingsHapticsTrack) settingsHapticsTrack.dataset.on = String(Boolean(save.haptics));
+        if (settingsCameraTrack) settingsCameraTrack.dataset.on = String(Boolean(save.cameraEffects));
+        if (settingsFullscreenBtn) {
+          const canFs = Boolean(document.documentElement.requestFullscreen);
+          settingsFullscreenBtn.classList.toggle('hidden', !canFs);
+          if (settingsFsStatus) {
+            settingsFsStatus.textContent = document.fullscreenElement ? 'Tap to exit fullscreen' : 'Expand game to fill screen';
+          }
+        }
+      }
+
+      function syncMuteUI() {
+        syncSettingsUI();
+      }
+
+      function syncHud() {
+        shardCountHud.textContent = save.shards;
+        titleBestScore.textContent = save.highScore;
+        if (titleBestStat) titleBestStat.textContent = save.highScore;
+        if (titleDiamondsStat) titleDiamondsStat.textContent = save.shards;
+
+        if (score !== lastRenderedScore) {
+          scoreDisplay.textContent = score;
+          if (state === 'playing' && lastRenderedScore >= 0 && score > lastRenderedScore) {
+            animateScorePop();
+          }
+          lastRenderedScore = score;
+        }
+
+        // Difficulty Tier progression indicator (matches score / 20)
+        const tierIdx = Math.floor(score / 20);
+        const tierPct = Math.min(100, ((score % 20) / 20) * 100);
+        const pal = getActivePalette();
+        tierLabel.textContent = `LV ${tierIdx + 1}`;
+        tierDot.style.backgroundColor = pal.primary;
+        tierBar.style.backgroundColor = pal.primary;
+        tierBar.style.width = `${tierPct}%`;
+        tierBadge.style.borderColor = `${pal.primary}66`;
+        tierBadge.style.color = pal.primary;
+
+        if (combo > 1) {
+          comboBadge.textContent = `x${combo} COMBO`;
+          comboBadge.classList.remove('opacity-0', 'scale-90');
+          comboBadge.classList.add('opacity-100', 'scale-100');
+        } else {
+          comboBadge.classList.add('opacity-0', 'scale-90');
+          comboBadge.classList.remove('opacity-100', 'scale-100');
+        }
+
+        const hasClaimable = save.missions.some(m => !m.claimed && m.progress >= m.target);
+        missionDot.classList.toggle('hidden', !hasClaimable);
+      }
+
+      function updateMissionProgress(id, value) {
+        const m = save.missions.find(item => item.id === id);
+        if (!m || m.claimed) return;
+        if (value > m.progress) {
+          m.progress = Math.min(m.target, value);
+          persistSave();
+          syncHud();
+        }
+      }
+
+      // Check for level-up transitions & score milestones during gameplay
+      function checkTierUp() {
+        const tier = Math.floor(score / 20);
+        if (tier > lastTier) {
+          lastTier = tier;
+          const pal = getActivePalette();
+          spawnRipple(cx, cy, pal.primary, innerR * 0.5, outerR * 1.45, 3.5);
+          triggerZoom(ZOOM_CONFIG.milestone);
+          sfx.playTierUp();
+          const accentKey = pal.name === 'Purple' ? 'purple' : pal.name === 'Amber' ? 'gold' : pal.name === 'Crimson' ? 'rose' : 'cyan';
+          showToast(`LEVEL ${tier + 1} • ${pal.name.toUpperCase()}`, accentKey);
+        }
+        const milestone = Math.floor(score / 50);
+        if (milestone > lastZoomMilestone && score >= 50) {
+          lastZoomMilestone = milestone;
+          triggerZoom(ZOOM_CONFIG.milestone);
+          spawnRipple(cx, cy, '#fbbf24', innerR * 0.45, outerR * 1.5, 3);
+        }
+      }
+
+      // =========================================================================
+      // START / RESET / GAME OVER
+      // =========================================================================
+      function showNameRequiredError() {
+        titleNameBox.classList.remove('border-slate-700/60', 'shake-x');
+        void titleNameBox.offsetWidth;
+        titleNameBox.classList.add('border-rose-400', 'shake-x');
+        titleNameError.classList.remove('hidden');
+        playerNameInput.focus();
+      }
+
+      function clearNameRequiredError() {
+        titleNameBox.classList.remove('border-rose-400', 'shake-x');
+        titleNameBox.classList.add('border-slate-700/60');
+        titleNameError.classList.add('hidden');
+      }
+
+      function ensurePlayerName() {
+        const candidate = sanitizeName(playerNameInput ? playerNameInput.value : save.playerName);
+        if (candidate) {
+          savePlayerName(candidate);
+          clearNameRequiredError();
+          return true;
+        }
+        if (sanitizeName(save.playerName)) {
+          clearNameRequiredError();
+          return true;
+        }
+        showNameRequiredError();
+        return false;
+      }
+
+      function animateCountUp(el, target) {
+        if (prefersReducedMotion || target <= 0) {
+          el.textContent = String(target);
+          return;
+        }
+        const duration = 420;
+        const start = performance.now();
+        function step(now) {
+          const t = Math.min(1, (now - start) / duration);
+          const eased = 1 - Math.pow(1 - t, 3);
+          el.textContent = String(Math.round(target * eased));
+          if (t < 1) requestAnimationFrame(step);
+        }
+        requestAnimationFrame(step);
+      }
+
+      function startGame() {
+        if (!ensurePlayerName()) {
+          if (state !== 'title') {
+            state = 'title';
+            gameOverOverlay.classList.add('hidden');
+            gameOverOverlay.classList.remove('flex');
+            titleOverlay.classList.remove('hidden');
+            scoreContainer.classList.add('opacity-0');
+          }
+          return;
+        }
+        state = 'playing';
+        score = 0;
+        lastRenderedScore = -1;
+        lastTier = 0;
+        scoreTimer = 0;
+        runTime = 0;
+        runShards = 0;
+        runNearMisses = 0;
+        shardStreak = 0;
+        diamondComboStreak = 0;
+        combo = 1;
+        comboTimer = 0;
+        breakTimer = 0;
+        hitStopTimer = 0;
+        flashAlpha = 0;
+        shakeMag = 0;
+        gameOverLock = false;
+        resetCamera();
+
+        angle = -Math.PI / 2;
+        direction = 1;
+        ring = 1;
+        currentR = outerR;
+        hazards = [];
+        shards = [];
+        particles = [];
+        ripples = [];
+        switchArcs = [];
+        floatingTexts = [];
+        trail = [];
+        spawnTimer = 1.6;
+        shardSpawnTimer = 0.4;
+
+        titleOverlay.classList.add('hidden');
+        tutorialOverlay.classList.add('hidden');
+        tutorialOverlay.classList.remove('flex');
+        gameOverOverlay.classList.add('hidden');
+        gameOverOverlay.classList.remove('flex');
+        scoreContainer.classList.remove('opacity-0');
+
+        // Seed an initial inviting diamond ahead
+        shards.push({
+          angle: angle + 0.9,
+          ring: 1,
+          collected: false,
+          pulse: 0
+        });
+
+        syncHud();
+      }
+
+      function triggerGameOver() {
+        if (state !== 'playing') return;
+        state = 'gameover';
+        gameOverLock = true;
+        setTimeout(() => { gameOverLock = false; }, 220);
+
+        const px = cx + Math.cos(angle) * currentR;
+        const py = cy + Math.sin(angle) * currentR;
+        spawnExplosion(px, py, '#fb7185', 28);
+        spawnExplosion(px, py, '#ffffff', 14);
+        spawnRipple(px, py, '#fb7185', 8, 90, 4);
+        shakeMag = canUseCameraEffects() ? 14 : 0;
+        flashAlpha = prefersReducedMotion ? 0 : 0.48;
+        sfx.playCrash();
+        vibrate([60, 40, 120]);
+
+        const isNewRecord = score > save.highScore && score > 0;
+        if (isNewRecord) {
+          save.highScore = score;
+          setTimeout(() => {
+            spawnExplosion(cx, cy - 30, '#fbbf24', 24);
+            spawnExplosion(cx, cy - 30, '#22d3ee', 16);
+          }, 260);
+        }
+        persistSave();
+
+        goBest.textContent = save.highScore;
+        goShards.textContent = `+${runShards}`;
+        goNameInput.value = save.playerName || '';
+        goNewRecordBadge.classList.toggle('hidden', !isNewRecord);
+
+        // Re-trigger heading animation
+        goHeading.classList.remove('heading-enter');
+        void goHeading.offsetWidth;
+        goHeading.classList.add('heading-enter');
+
+        if (save.playerName && save.highScore > 0) {
+          goSubmitStatus.textContent = 'Saving score...';
+          goSubmitStatus.className = 'mt-1.5 text-[11px] font-semibold text-cyan-300 min-h-[16px]';
+          submitScoreToLeaderboard(save.highScore).then((res) => {
+            goSubmitStatus.textContent = res.message;
+            goSubmitStatus.className = `mt-1.5 text-[11px] font-semibold min-h-[16px] ${res.ok ? 'text-emerald-300' : 'text-amber-300'}`;
+          });
+        } else if (!save.playerName && save.highScore > 0) {
+          goSubmitStatus.textContent = 'Enter your name to post your best score';
+          goSubmitStatus.className = 'mt-1.5 text-[11px] font-semibold text-slate-400 min-h-[16px]';
+        } else {
+          goSubmitStatus.textContent = '';
+        }
+
+        scoreContainer.classList.add('opacity-0');
+        setTimeout(() => {
+          if (state === 'gameover') {
+            gameOverOverlay.classList.remove('hidden');
+            gameOverOverlay.classList.add('flex');
+            animateCountUp(goScore, score);
+          }
+        }, 210);
+        syncHud();
+      }
+
+      // =========================================================================
+      // RING SWITCHING + NEAR-MISS DETECTION (Shared by Playing & Tutorial!)
+      // =========================================================================
+      function switchRing() {
+        if ((state !== 'playing' && state !== 'tutorial') || switchCooldown > 0) return;
+        switchCooldown = 0.04;
+
+        const oldRing = ring;
+        const oldR = currentR;
+        ring = ring === 0 ? 1 : 0;
+        const targetR = getRingRadius(ring);
+        const pal = getActivePalette();
+        const activeColor = breakTimer > 0 ? '#fbbf24' : pal.primary;
+
+        // Crisp visual ring-switch feedback
+        const ox = cx + Math.cos(angle) * oldR;
+        const oy = cy + Math.sin(angle) * oldR;
+        const tx = cx + Math.cos(angle) * targetR;
+        const ty = cy + Math.sin(angle) * targetR;
+        spawnRipple(ox, oy, activeColor, 5, 32, 2);
+        switchArcs.push({ x1: ox, y1: oy, x2: tx, y2: ty, life: 0.2, maxLife: 0.2, color: activeColor });
+        if (switchArcs.length > 8) switchArcs.shift();
+
+        sfx.playSwitch();
+
+        // Tutorial delegates real switch event to state machine
+        if (state === 'tutorial') {
+          onTutorialOrbitSwitch(tx, ty);
+          return;
+        }
+
+        // Check for Near-Miss on the ring we just escaped
+        for (const h of hazards) {
+          if (h.ring !== oldRing || h.nearMissed || h.smashed) continue;
+          if (h.type === 'flipper') continue;
+          if (h.type === 'pulse' && h.pulsePhase < 1.0) continue;
+
+          const d = angleDiff(angle, h.angle);
+          if (d < 0.36 && d > 0.02) {
+            h.nearMissed = true;
+            runNearMisses++;
+            combo = Math.min(8, combo + 1);
+            comboTimer = 4.5;
+            const bonus = 2 * combo;
+            score += bonus;
+            checkTierUp();
+            hitStopTimer = prefersReducedMotion ? 0 : 0.048;
+            flashAlpha = prefersReducedMotion ? 0 : 0.22;
+            shakeMag = canUseCameraEffects() ? 5 : 0;
+            triggerZoom(ZOOM_CONFIG.nearMiss);
+            sfx.playNearMiss();
+            vibrate(25);
+
+            const px = cx + Math.cos(angle) * getRingRadius(oldRing);
+            const py = cy + Math.sin(angle) * getRingRadius(oldRing);
+            spawnExplosion(px, py, '#38bdf8', 10);
+            spawnRipple(px, py, '#38bdf8', 8, 56, 2.5);
+            floatingTexts.push({
+              x: px, y: py - 16,
+              text: `BONUS +${bonus}`,
+              color: '#38bdf8',
+              life: 0.95, maxLife: 0.95
+            });
+            showToast(`${combo}x COMBO • +${bonus}`, 'cyan');
+            updateMissionProgress('nearmiss_3', runNearMisses);
+            syncHud();
+            break;
+          }
+        }
+      }
+
+      // =========================================================================
+      // SPAWNING LOGIC (Shared by Playing & Tutorial; options preserve balance)
+      // =========================================================================
+      function spawnHazard(opts) {
+        const aheadOffset = (opts && typeof opts.angleOffset === 'number'
+          ? opts.angleOffset
+          : (Math.PI * 0.95 + Math.random() * 0.7)) * direction;
+        const hAngle = normalizeAngle(angle + aheadOffset);
+        const hRing = (opts && (opts.forcedRing === 0 || opts.forcedRing === 1))
+          ? opts.forcedRing
+          : (Math.random() < 0.5 ? 0 : 1);
+
+        let type = opts && opts.forcedType ? opts.forcedType : 'spike';
+        if (!(opts && opts.forcedType)) {
+          const r = Math.random();
+          if (score >= 65 && r < 0.16) {
+            type = 'flipper';
+          } else if (score >= 40 && r < 0.40) {
+            type = 'pulse';
+          } else if (score >= 20 && r < 0.66) {
+            type = 'gate';
+          }
+        }
+
+        const minGap = opts && typeof opts.minGap === 'number' ? opts.minGap : 0.85;
+        const tooClose = hazards.some(h => angleDiff(h.angle, hAngle) < minGap);
+        if (tooClose) return false;
+
+        hazards.push({
+          type,
+          ring: hRing,
+          angle: hAngle,
+          speed: type === 'gate' ? (0.45 + Math.random() * 0.3) * (Math.random() < 0.5 ? 1 : -1) : 0,
+          pulsePhase: 0,
+          nearMissed: false,
+          smashed: false,
+          passed: false,
+          life: (opts && opts.life) ? opts.life : (type === 'flipper' ? 12 : 10)
+        });
+        return true;
+      }
+
+      function spawnShard(opts) {
+        const aheadOffset = (opts && typeof opts.angleOffset === 'number'
+          ? opts.angleOffset
+          : (Math.PI * 0.55 + Math.random() * 0.9)) * direction;
+        const sAngle = normalizeAngle(angle + aheadOffset);
+        const sRing = (opts && (opts.forcedRing === 0 || opts.forcedRing === 1))
+          ? opts.forcedRing
+          : (Math.random() < 0.5 ? 0 : 1);
+        const minGap = opts && typeof opts.minGap === 'number' ? opts.minGap : 0.28;
+        const blocked = hazards.some(h => h.ring === sRing && angleDiff(h.angle, sAngle) < minGap);
+        if (blocked) return false;
+
+        shards.push({
+          angle: sAngle,
+          ring: sRing,
+          collected: false,
+          pulse: Math.random() * Math.PI * 2
+        });
+        return true;
+      }
+
+      function spawnExplosion(x, y, color, count) {
+        const cap = prefersReducedMotion ? Math.ceil(count * 0.4) : count;
+        for (let i = 0; i < cap; i++) {
+          if (particles.length >= MAX_PARTICLES) particles.shift();
+          const a = Math.random() * Math.PI * 2;
+          const sp = 60 + Math.random() * 240;
+          particles.push({
+            x, y,
+            vx: Math.cos(a) * sp,
+            vy: Math.sin(a) * sp,
+            life: 0.35 + Math.random() * 0.4,
+            maxLife: 0.75,
+            r: 2 + Math.random() * 3.5,
+            color
+          });
+        }
+      }
+
+      // =========================================================================
+      // UPDATE LOOP
+      // =========================================================================
+      function update(dt) {
+        bgPulse += dt;
+        if (flashAlpha > 0) flashAlpha = Math.max(0, flashAlpha - dt * 1.9);
+        if (shakeMag > 0) shakeMag = Math.max(0, shakeMag - dt * 38);
+        if (switchCooldown > 0) switchCooldown -= dt;
+
+        // Drift ambient stars gently
+        if (!prefersReducedMotion) {
+          for (const st of bgStars) {
+            st.angle += st.speed * dt;
+            st.twinkle += dt * 1.8;
+          }
+        }
+
+        // Update particles
+        for (let i = particles.length - 1; i >= 0; i--) {
+          const p = particles[i];
+          p.x += p.vx * dt;
+          p.y += p.vy * dt;
+          p.vx *= 0.93;
+          p.vy *= 0.93;
+          p.life -= dt;
+          if (p.life <= 0) particles.splice(i, 1);
+        }
+
+        // Update ripples
+        for (let i = ripples.length - 1; i >= 0; i--) {
+          const rp = ripples[i];
+          rp.life -= dt;
+          const t = 1 - Math.max(0, rp.life / rp.maxLife);
+          rp.r = rp.startR + (rp.endR - rp.startR) * (1 - Math.pow(1 - t, 2));
+          if (rp.life <= 0) ripples.splice(i, 1);
+        }
+
+        // Update switch arcs
+        for (let i = switchArcs.length - 1; i >= 0; i--) {
+          switchArcs[i].life -= dt;
+          if (switchArcs[i].life <= 0) switchArcs.splice(i, 1);
+        }
+
+        // Update floating texts
+        for (let i = floatingTexts.length - 1; i >= 0; i--) {
+          const ft = floatingTexts[i];
+          ft.y -= 44 * dt;
+          ft.life -= dt;
+          if (ft.life <= 0) floatingTexts.splice(i, 1);
+        }
+
+        if (state === 'title') {
+          angle = normalizeAngle(angle + 0.95 * dt);
+          currentR += (outerR - currentR) * Math.min(1, dt * 12);
+          recordTrail();
+          updateCameraZoom(dt);
+          return;
+        }
+
+        if (state === 'tutorial') {
+          updateTutorial(dt);
+          updateCameraZoom(dt);
+          return;
+        }
+
+        if (state !== 'playing') {
+          updateCameraZoom(dt);
+          return;
+        }
+
+        updateCameraZoom(dt);
+
+        // Hit-stop freeze frame on Near-Miss
+        if (hitStopTimer > 0) {
+          hitStopTimer -= dt;
+          return;
+        }
+
+        runTime += dt;
+        updateMissionProgress('survive_45', Math.floor(runTime));
+
+        // Passive survival score ticking
+        scoreTimer += dt;
+        if (scoreTimer >= 0.85) {
+          scoreTimer = 0;
+          score += 1;
+          checkTierUp();
+          syncHud();
+        }
+
+        // Combo decay
+        if (comboTimer > 0) {
+          comboTimer -= dt;
+          if (comboTimer <= 0) {
+            combo = 1;
+            syncHud();
+          }
+        }
+
+        // Break Mode countdown
+        if (breakTimer > 0) {
+          breakTimer = Math.max(0, breakTimer - dt);
+        }
+
+        // Orbit movement & snappy ring interpolation
+        const speed = getOrbitSpeed() * (breakTimer > 0 ? 1.15 : 1);
+        angle = normalizeAngle(angle + direction * speed * dt);
+        const targetR = getRingRadius(ring);
+        currentR += (targetR - currentR) * Math.min(1, dt * 28);
+        recordTrail();
+
+        // Spawn timers
+        spawnTimer -= dt;
+        if (spawnTimer <= 0) {
+          spawnHazard();
+          const tier = Math.floor(score / 20);
+          spawnTimer = Math.max(0.75, 1.85 - tier * 0.11);
+        }
+        shardSpawnTimer -= dt;
+        if (shardSpawnTimer <= 0) {
+          spawnShard();
+          shardSpawnTimer = 1.25 + Math.random() * 0.7;
+        }
+
+        const ox = cx + Math.cos(angle) * currentR;
+        const oy = cy + Math.sin(angle) * currentR;
+
+        // Update Diamonds + Magnet in Break Mode
+        for (let i = shards.length - 1; i >= 0; i--) {
+          const s = shards[i];
+          s.pulse += dt * 5;
+          const sr = getRingRadius(s.ring);
+          const sx = cx + Math.cos(s.angle) * sr;
+          const sy = cy + Math.sin(s.angle) * sr;
+          const dist = Math.hypot(ox - sx, oy - sy);
+
+          if (breakTimer > 0 && dist < 130) {
+            s.angle = angle;
+            s.ring = ring;
+          }
+
+          if (dist < orbR + 14 || (s.ring === ring && angleDiff(angle, s.angle) < 0.14)) {
+            runShards++;
+            save.shards++;
+            score += 1;
+            shardStreak = Math.min(10, shardStreak + 1);
+            diamondComboStreak++;
+            sfx.playShard(shardStreak);
+            triggerZoom(ZOOM_CONFIG.diamond);
+            spawnExplosion(sx, sy, '#fbbf24', 10);
+            spawnRipple(sx, sy, '#fbbf24', 5, 38, 2.2);
+            animateDiamondsBump();
+
+            // Visual consecutive diamond notifications (preserves exact scoring!)
+            floatingTexts.push({
+              x: sx, y: sy - 10,
+              text: '+1 ◆',
+              color: '#fde047',
+              life: 0.75, maxLife: 0.75
+            });
+            if (diamondComboStreak === 2 || diamondComboStreak === 3 || diamondComboStreak === 5 || diamondComboStreak === 7 || diamondComboStreak === 10) {
+              showToast(`${diamondComboStreak}x DIAMOND STREAK`, 'gold');
+            }
+
+            checkTierUp();
+
+            if (shardStreak >= 10 && breakTimer <= 0) {
+              breakTimer = 5.0;
+              shardStreak = 0;
+              flashAlpha = prefersReducedMotion ? 0 : 0.32;
+              shakeMag = canUseCameraEffects() ? 7 : 0;
+              triggerZoom(ZOOM_CONFIG.breakMode);
+              spawnRipple(cx, cy, '#fbbf24', innerR * 0.4, outerR * 1.35, 4);
+              sfx.playBreak();
+              vibrate([40, 30, 40]);
+              floatingTexts.push({
+                x: cx, y: cy - 30,
+                text: 'BREAK MODE!',
+                color: '#fbbf24',
+                life: 1.25, maxLife: 1.25
+              });
+              showToast('BREAK MODE ACTIVE', 'gold');
+            }
+
+            updateMissionProgress('shards_25', runShards);
+            persistSave();
+            syncHud();
+            shards.splice(i, 1);
+          }
+        }
+
+        // Update Hazards & Collisions (exact hitbox: orbR + 5)
+        for (let i = hazards.length - 1; i >= 0; i--) {
+          const h = hazards[i];
+          h.life -= dt;
+          if (h.life <= 0 || h.smashed) {
+            hazards.splice(i, 1);
+            continue;
+          }
+
+          if (h.type === 'gate') {
+            h.angle = normalizeAngle(h.angle + h.speed * dt);
+          } else if (h.type === 'pulse') {
+            h.pulsePhase += dt;
+          }
+
+          const hr = getRingRadius(h.ring);
+          const hx = cx + Math.cos(h.angle) * hr;
+          const hy = cy + Math.sin(h.angle) * hr;
+
+          const hit = Math.hypot(ox - hx, oy - hy) < orbR + 5;
+          if (hit) {
+            if (h.type === 'flipper') {
+              direction *= -1;
+              h.smashed = true;
+              sfx.playFlip();
+              vibrate(30);
+              spawnExplosion(hx, hy, '#a855f7', 12);
+              spawnRipple(hx, hy, '#c084fc', 6, 48, 2.5);
+              floatingTexts.push({
+                x: hx, y: hy - 14,
+                text: 'FLIP!',
+                color: '#d8b4fe',
+                life: 0.75, maxLife: 0.75
+              });
+              continue;
+            }
+
+            if (h.type === 'pulse' && h.pulsePhase < 1.0) {
+              continue;
+            }
+
+            if (breakTimer > 0) {
+              h.smashed = true;
+              score += 5;
+              checkTierUp();
+              shakeMag = canUseCameraEffects() ? 6 : 0;
+              triggerZoom(ZOOM_CONFIG.diamond);
+              sfx.playSmash();
+              vibrate(25);
+              spawnExplosion(hx, hy, '#fbbf24', 14);
+              spawnRipple(hx, hy, '#fbbf24', 6, 50, 2.8);
+              floatingTexts.push({
+                x: hx, y: hy - 12,
+                text: 'SMASH +5',
+                color: '#fde047',
+                life: 0.75, maxLife: 0.75
+              });
+              syncHud();
+              continue;
+            }
+
+            triggerGameOver();
+            return;
+          }
+        }
+      }
+
+      function recordTrail() {
+        const px = cx + Math.cos(angle) * currentR;
+        const py = cy + Math.sin(angle) * currentR;
+        trail.push({ x: px, y: py, life: 1 });
+        if (trail.length > 24) trail.shift();
+      }
+
+      // =========================================================================
+      // RENDERING
+      // =========================================================================
+      function draw() {
+        const pal = getActivePalette();
+        const isBreak = breakTimer > 0;
+        const activeColor = isBreak ? '#fbbf24' : pal.primary;
+        const maxDim = Math.max(width, height);
+
+        // Deep midnight radial backdrop
+        const bgGrad = ctx.createRadialGradient(cx, cy, 16, cx, cy, maxDim * 0.78);
+        bgGrad.addColorStop(0, isBreak ? '#291c05' : pal.bg);
+        bgGrad.addColorStop(0.55, '#090f1e');
+        bgGrad.addColorStop(1, '#050811');
+        ctx.fillStyle = bgGrad;
+        ctx.fillRect(0, 0, width, height);
+
+        // Subtle drifting starfield for depth
+        const starSpan = maxDim * 0.56;
+        for (const st of bgStars) {
+          const sx = cx + Math.cos(st.angle) * (st.dist * starSpan);
+          const sy = cy + Math.sin(st.angle) * (st.dist * starSpan);
+          const a = st.alpha * (0.72 + Math.sin(st.twinkle) * 0.28);
+          ctx.fillStyle = `rgba(226, 232, 240, ${a.toFixed(3)})`;
+          ctx.beginPath();
+          ctx.arc(sx, sy, st.r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        ctx.save();
+        // Pure render-time camera shake + zoom around canvas center (collision coords untouched)
+        const shakeX = shakeMag > 0 ? (Math.random() - 0.5) * shakeMag : 0;
+        const shakeY = shakeMag > 0 ? (Math.random() - 0.5) * shakeMag : 0;
+        ctx.translate(cx + shakeX, cy + shakeY);
+        if (Math.abs(cameraZoom - 1) > 0.0005) {
+          ctx.scale(cameraZoom, cameraZoom);
+        }
+        ctx.translate(-cx, -cy);
+
+        // Subtle decorative outer ambient halo ring
+        const haloPulse = prefersReducedMotion ? 1 : (1 + Math.sin(bgPulse * 1.4) * 0.025);
+        ctx.beginPath();
+        ctx.arc(cx, cy, outerR * 1.24 * haloPulse, 0, Math.PI * 2);
+        ctx.strokeStyle = isBreak ? 'rgba(251, 191, 36, 0.08)' : 'rgba(148, 163, 184, 0.07)';
+        ctx.lineWidth = 1.25;
+        ctx.setLineDash([4, 10]);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        // Center Break Mode Meter Ring
+        const meterR = innerR * 0.48;
+        ctx.beginPath();
+        ctx.arc(cx, cy, meterR, 0, Math.PI * 2);
+        ctx.strokeStyle = 'rgba(148, 163, 184, 0.14)';
+        ctx.lineWidth = 6;
+        ctx.stroke();
+
+        const progress = isBreak ? breakTimer / 5.0 : shardStreak / 10;
+        if (progress > 0) {
+          ctx.beginPath();
+          ctx.arc(cx, cy, meterR, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * progress);
+          ctx.strokeStyle = isBreak ? '#fbbf24' : activeColor;
+          ctx.lineWidth = 6;
+          ctx.lineCap = 'round';
+          ctx.shadowColor = isBreak ? '#fbbf24' : activeColor;
+          ctx.shadowBlur = 10;
+          ctx.stroke();
+          ctx.shadowBlur = 0;
+        }
+
+        ctx.fillStyle = isBreak ? '#fde047' : 'rgba(203, 213, 225, 0.52)';
+        ctx.font = '800 10px Inter, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(isBreak ? 'BREAK' : `${shardStreak}/10`, cx, cy);
+
+        // Concentric Orbit Rings with subtle highlight on active ring
+        [innerR, outerR].forEach((r, idx) => {
+          const isCurrent = (state === 'playing' || state === 'tutorial') && ring === idx;
+          ctx.beginPath();
+          ctx.arc(cx, cy, r, 0, Math.PI * 2);
+          ctx.strokeStyle = isBreak
+            ? (isCurrent ? 'rgba(251, 191, 36, 0.55)' : 'rgba(251, 191, 36, 0.25)')
+            : (isCurrent ? `${pal.primary}66` : pal.ring);
+          ctx.lineWidth = isCurrent ? 3 : 2;
+          ctx.stroke();
+        });
+
+        // Interactive tutorial highlights (drawn on live playfield)
+        if (state === 'tutorial') {
+          drawTutorialHighlights();
+        }
+
+        // Ring-switch connector lines
+        for (const arc of switchArcs) {
+          const a = Math.max(0, arc.life / arc.maxLife);
+          ctx.save();
+          ctx.globalAlpha = a * 0.85;
+          ctx.strokeStyle = arc.color;
+          ctx.lineWidth = 3 * a;
+          ctx.lineCap = 'round';
+          ctx.beginPath();
+          ctx.moveTo(arc.x1, arc.y1);
+          ctx.lineTo(arc.x2, arc.y2);
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        // Expanding ripples
+        for (const rp of ripples) {
+          const a = Math.max(0, rp.life / rp.maxLife);
+          ctx.save();
+          ctx.globalAlpha = a * 0.7;
+          ctx.strokeStyle = rp.color;
+          ctx.lineWidth = rp.lineWidth * a;
+          ctx.beginPath();
+          ctx.arc(rp.x, rp.y, rp.r, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        // Golden Diamonds
+        for (const s of shards) {
+          const sr = getRingRadius(s.ring);
+          const sx = cx + Math.cos(s.angle) * sr;
+          const sy = cy + Math.sin(s.angle) * sr;
+          const scale = 1 + Math.sin(s.pulse) * 0.18;
+          ctx.save();
+          ctx.translate(sx, sy);
+          ctx.scale(scale, scale);
+          ctx.rotate(Math.PI / 4);
+          ctx.fillStyle = '#fbbf24';
+          ctx.shadowColor = '#fbbf24';
+          ctx.shadowBlur = 14;
+          ctx.fillRect(-5.5, -5.5, 11, 11);
+          ctx.fillStyle = '#fffbeb';
+          ctx.fillRect(-2, -2, 4, 4);
+          ctx.restore();
+        }
+
+        // Hazards
+        for (const h of hazards) {
+          const hr = getRingRadius(h.ring);
+          const hx = cx + Math.cos(h.angle) * hr;
+          const hy = cy + Math.sin(h.angle) * hr;
+          ctx.save();
+          ctx.translate(hx, hy);
+          ctx.rotate(h.angle + Math.PI / 2);
+
+          if (h.type === 'flipper') {
+            ctx.fillStyle = '#a855f7';
+            ctx.shadowColor = '#c084fc';
+            ctx.shadowBlur = 16;
+            ctx.beginPath();
+            ctx.arc(0, 0, 12, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillStyle = '#ffffff';
+            ctx.font = '900 13px Inter, sans-serif';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText('⇄', 0, 0.5);
+          } else if (h.type === 'pulse' && h.pulsePhase < 1.0) {
+            const blink = Math.sin(h.pulsePhase * 24) > 0;
+            ctx.fillStyle = blink ? '#facc15' : 'rgba(250, 204, 21, 0.45)';
+            ctx.shadowColor = '#facc15';
+            ctx.shadowBlur = 12;
+            ctx.fillRect(-10, -10, 20, 20);
+          } else if (h.type === 'gate') {
+            ctx.fillStyle = '#f43f5e';
+            ctx.shadowColor = '#fb7185';
+            ctx.shadowBlur = 14;
+            ctx.fillRect(-16, -6, 32, 12);
+          } else {
+            ctx.fillStyle = '#ef4444';
+            ctx.shadowColor = '#ef4444';
+            ctx.shadowBlur = 14;
+            ctx.beginPath();
+            ctx.moveTo(0, -13);
+            ctx.lineTo(11, 10);
+            ctx.lineTo(-11, 10);
+            ctx.closePath();
+            ctx.fill();
+          }
+          ctx.restore();
+        }
+
+        // Trail
+        drawTrail(activeColor);
+
+        // Player Orb
+        if (state !== 'gameover') {
+          const px = cx + Math.cos(angle) * currentR;
+          const py = cy + Math.sin(angle) * currentR;
+          drawOrb(px, py, activeColor, isBreak);
+        }
+
+        // Particles
+        for (const p of particles) {
+          const a = Math.max(0, p.life / p.maxLife);
+          ctx.globalAlpha = a;
+          ctx.fillStyle = p.color;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.r * a, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.globalAlpha = 1;
+
+        // Floating Texts
+        for (const ft of floatingTexts) {
+          const a = Math.max(0, ft.life / ft.maxLife);
+          ctx.globalAlpha = a;
+          ctx.fillStyle = ft.color;
+          ctx.font = '900 13px Inter, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText(ft.text, ft.x, ft.y);
+        }
+        ctx.globalAlpha = 1;
+
+        ctx.restore();
+
+        if (flashAlpha > 0) {
+          ctx.fillStyle = `rgba(255, 255, 255, ${flashAlpha})`;
+          ctx.fillRect(0, 0, width, height);
+        }
+      }
+
+      function drawTrail(activeColor) {
+        const style = save.equippedTrail;
+        if (trail.length < 2) return;
+
+        if (style === 'pixel') {
+          for (let i = 0; i < trail.length; i += 2) {
+            const t = trail[i];
+            const f = i / trail.length;
+            ctx.fillStyle = activeColor;
+            ctx.globalAlpha = f * 0.65;
+            const sz = Math.max(3, orbR * f * 0.9);
+            ctx.fillRect(t.x - sz / 2, t.y - sz / 2, sz, sz);
+          }
+          ctx.globalAlpha = 1;
+        } else if (style === 'lightning') {
+          ctx.beginPath();
+          for (let i = 0; i < trail.length; i++) {
+            const t = trail[i];
+            const jx = (Math.random() - 0.5) * 6;
+            const jy = (Math.random() - 0.5) * 6;
+            if (i === 0) ctx.moveTo(t.x, t.y);
+            else ctx.lineTo(t.x + jx, t.y + jy);
+          }
+          ctx.strokeStyle = activeColor;
+          ctx.lineWidth = 3;
+          ctx.globalAlpha = 0.75;
+          ctx.stroke();
+          ctx.globalAlpha = 1;
+        } else if (style === 'rainbow') {
+          for (let i = 1; i < trail.length; i++) {
+            const p0 = trail[i - 1];
+            const p1 = trail[i];
+            const f = i / trail.length;
+            ctx.beginPath();
+            ctx.moveTo(p0.x, p0.y);
+            ctx.lineTo(p1.x, p1.y);
+            ctx.strokeStyle = `hsl(${(i * 18 + performance.now() * 0.25) % 360}, 95%, 65%)`;
+            ctx.lineWidth = Math.max(2, orbR * 1.15 * f);
+            ctx.lineCap = 'round';
+            ctx.globalAlpha = f * 0.8;
+            ctx.stroke();
+          }
+          ctx.globalAlpha = 1;
+        } else {
+          for (let i = 1; i < trail.length; i++) {
+            const p0 = trail[i - 1];
+            const p1 = trail[i];
+            const f = i / trail.length;
+            ctx.beginPath();
+            ctx.moveTo(p0.x, p0.y);
+            ctx.lineTo(p1.x, p1.y);
+            ctx.strokeStyle = activeColor;
+            ctx.lineWidth = Math.max(1.5, orbR * 1.1 * f);
+            ctx.lineCap = 'round';
+            ctx.globalAlpha = f * 0.55;
+            ctx.stroke();
+          }
+          ctx.globalAlpha = 1;
+        }
+      }
+
+      function drawOrb(x, y, activeColor, isBreak) {
+        const skin = isBreak ? 'solar' : save.equippedOrb;
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.shadowColor = activeColor;
+        ctx.shadowBlur = 22;
+
+        if (skin === 'ghost') {
+          ctx.beginPath();
+          ctx.arc(0, 0, orbR, 0, Math.PI * 2);
+          ctx.strokeStyle = activeColor;
+          ctx.lineWidth = 3.5;
+          ctx.stroke();
+        } else if (skin === 'glitch') {
+          ctx.rotate(angle * 2);
+          ctx.fillStyle = activeColor;
+          ctx.fillRect(-orbR, -orbR, orbR * 2, orbR * 2);
+          ctx.fillStyle = '#ffffff';
+          ctx.fillRect(-orbR * 0.45, -orbR * 0.45, orbR * 0.9, orbR * 0.9);
+        } else if (skin === 'void') {
+          ctx.beginPath();
+          ctx.arc(0, 0, orbR + 1, 0, Math.PI * 2);
+          ctx.fillStyle = '#090d16';
+          ctx.fill();
+          ctx.strokeStyle = activeColor;
+          ctx.lineWidth = 3;
+          ctx.stroke();
+        } else if (skin === 'solar') {
+          ctx.beginPath();
+          ctx.arc(0, 0, orbR + 2, 0, Math.PI * 2);
+          ctx.fillStyle = '#fbbf24';
+          ctx.fill();
+          ctx.beginPath();
+          ctx.arc(0, 0, orbR * 0.55, 0, Math.PI * 2);
+          ctx.fillStyle = '#fffbeb';
+          ctx.fill();
+        } else {
+          ctx.beginPath();
+          ctx.arc(0, 0, orbR, 0, Math.PI * 2);
+          ctx.fillStyle = activeColor;
+          ctx.fill();
+          ctx.beginPath();
+          ctx.arc(0, 0, orbR * 0.48, 0, Math.PI * 2);
+          ctx.fillStyle = '#ffffff';
+          ctx.fill();
+        }
+        ctx.restore();
+      }
+
+      // =========================================================================
+      // SHOP & MISSIONS RENDERING
+      // =========================================================================
+      function renderShop() {
+        orbList.innerHTML = '';
+        ORB_SKINS.forEach(item => {
+          const owned = save.ownedOrbs.includes(item.id);
+          const equipped = save.equippedOrb === item.id;
+          const row = document.createElement('button');
+          row.type = 'button';
+          row.className = `btn-press flex items-center justify-between rounded-2xl p-3 border text-left ${equipped ? 'bg-cyan-500/15 border-cyan-400/60' : 'bg-slate-900/75 border-slate-700/60 hover:border-slate-500'}`;
+          row.innerHTML = `
+            <div>
+              <div class="text-sm font-bold text-white">${item.name}</div>
+              <div class="text-[11px] text-slate-400">${item.desc}</div>
+            </div>
+            <div class="rounded-xl px-3 py-1.5 text-xs font-extrabold ${equipped ? 'bg-cyan-400 text-slate-950' : owned ? 'bg-slate-700 text-slate-200' : 'bg-amber-500/20 text-amber-300 border border-amber-400/30'}">
+              ${equipped ? 'ON' : owned ? 'EQUIP' : `◆ ${item.cost}`}
+            </div>
+          `;
+          row.onclick = () => {
+            if (owned) {
+              save.equippedOrb = item.id;
+            } else if (save.shards >= item.cost) {
+              save.shards -= item.cost;
+              save.ownedOrbs.push(item.id);
+              save.equippedOrb = item.id;
+              sfx.playBreak();
+            } else {
+              sfx.playCrash();
+              return;
+            }
+            persistSave();
+            syncHud();
+            renderShop();
+          };
+          orbList.appendChild(row);
+        });
+
+        trailList.innerHTML = '';
+        TRAIL_SKINS.forEach(item => {
+          const owned = save.ownedTrails.includes(item.id);
+          const equipped = save.equippedTrail === item.id;
+          const row = document.createElement('button');
+          row.type = 'button';
+          row.className = `btn-press flex items-center justify-between rounded-2xl p-3 border text-left ${equipped ? 'bg-purple-500/15 border-purple-400/60' : 'bg-slate-900/75 border-slate-700/60 hover:border-slate-500'}`;
+          row.innerHTML = `
+            <div>
+              <div class="text-sm font-bold text-white">${item.name}</div>
+              <div class="text-[11px] text-slate-400">${item.desc}</div>
+            </div>
+            <div class="rounded-xl px-3 py-1.5 text-xs font-extrabold ${equipped ? 'bg-purple-400 text-slate-950' : owned ? 'bg-slate-700 text-slate-200' : 'bg-amber-500/20 text-amber-300 border border-amber-400/30'}">
+              ${equipped ? 'ON' : owned ? 'EQUIP' : `◆ ${item.cost}`}
+            </div>
+          `;
+          row.onclick = () => {
+            if (owned) {
+              save.equippedTrail = item.id;
+            } else if (save.shards >= item.cost) {
+              save.shards -= item.cost;
+              save.ownedTrails.push(item.id);
+              save.equippedTrail = item.id;
+              sfx.playBreak();
+            } else {
+              sfx.playCrash();
+              return;
+            }
+            persistSave();
+            syncHud();
+            renderShop();
+          };
+          trailList.appendChild(row);
+        });
+      }
+
+      function renderMissions() {
+        missionsList.innerHTML = '';
+        save.missions.forEach(m => {
+          const done = m.progress >= m.target;
+          const pct = Math.min(100, Math.round((m.progress / m.target) * 100));
+          const card = document.createElement('div');
+          card.className = 'rounded-2xl bg-slate-900/80 border border-slate-700/60 p-3.5';
+          card.innerHTML = `
+            <div class="flex items-center justify-between gap-2 mb-2">
+              <div class="text-xs font-bold text-slate-100">${m.label}</div>
+              <div class="text-[11px] font-extrabold text-amber-300 shrink-0">+◆${m.reward}</div>
+            </div>
+            <div class="flex items-center gap-2">
+              <div class="h-2 flex-1 rounded-full bg-slate-800 overflow-hidden">
+                <div class="h-full rounded-full ${done ? 'bg-emerald-400' : 'bg-cyan-400'}" style="width:${pct}%"></div>
+              </div>
+              <span class="text-[10px] font-bold text-slate-400 tabular-nums">${m.progress}/${m.target}</span>
+            </div>
+          `;
+          if (done && !m.claimed) {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'btn-press mt-2.5 w-full rounded-xl bg-emerald-400 py-2 text-xs font-black uppercase tracking-wider text-slate-950';
+            btn.textContent = `Claim +${m.reward} Diamonds`;
+            btn.onclick = () => {
+              m.claimed = true;
+              save.shards += m.reward;
+              sfx.playBreak();
+              persistSave();
+              syncHud();
+              renderMissions();
+            };
+            card.appendChild(btn);
+          } else if (m.claimed) {
+            const badge = document.createElement('div');
+            badge.className = 'mt-2 text-[10px] font-bold uppercase tracking-widest text-emerald-400';
+            badge.textContent = 'Completed';
+            card.appendChild(badge);
+          }
+          missionsList.appendChild(card);
+        });
+      }
+
+      // =========================================================================
+      // PLAYER NAME & LEADERBOARD (Firebase Firestore + Local Fallback)
+      // =========================================================================
+      let fbState = null;
+      let fbLoadPromise = null;
+
+      function syncPlayerInputs() {
+        if (playerNameInput) playerNameInput.value = save.playerName || '';
+        if (goNameInput) goNameInput.value = save.playerName || '';
+        if (lbMyName) lbMyName.textContent = save.playerName || 'Unnamed Player';
+        if (lbMyBest) lbMyBest.textContent = String(save.highScore || 0);
+      }
+
+      function savePlayerName(raw) {
+        const clean = sanitizeName(raw);
+        save.playerName = clean;
+        persistSave();
+        syncPlayerInputs();
+        return clean;
+      }
+
+      function upsertLocalLeaderboard(name, bestScore) {
+        if (!name || bestScore <= 0) return;
+        const list = Array.isArray(save.localLeaderboard) ? save.localLeaderboard : [];
+        const existing = list.find(entry => entry.id === save.playerId);
+        if (existing) {
+          existing.name = name;
+          if (bestScore > existing.score) existing.score = bestScore;
+          existing.updatedAt = Date.now();
+        } else {
+          list.push({
+            id: save.playerId,
+            name,
+            score: bestScore,
+            updatedAt: Date.now()
+          });
+        }
+        list.sort((a, b) => b.score - a.score || (a.updatedAt || 0) - (b.updatedAt || 0));
+        save.localLeaderboard = list.slice(0, 50);
+        persistSave();
+      }
+
+      async function getFirestoreClient() {
+        if (!isFirebaseConfigured) return null;
+        if (fbState) return fbState;
+        if (!fbLoadPromise) {
+          fbLoadPromise = (async () => {
+            const [appMod, fsMod] = await Promise.all([
+              import('https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js'),
+              import('https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js')
+            ]);
+            const app = appMod.getApps().length
+              ? appMod.getApps()[0]
+              : appMod.initializeApp(FIREBASE_CONFIG);
+            fbState = {
+              db: fsMod.getFirestore(app),
+              doc: fsMod.doc,
+              getDoc: fsMod.getDoc,
+              setDoc: fsMod.setDoc,
+              collection: fsMod.collection,
+              query: fsMod.query,
+              orderBy: fsMod.orderBy,
+              limit: fsMod.limit,
+              getDocs: fsMod.getDocs,
+              serverTimestamp: fsMod.serverTimestamp
+            };
+            return fbState;
+          })().catch((err) => {
+            fbLoadPromise = null;
+            throw err;
+          });
+        }
+        return fbLoadPromise;
+      }
+
+      async function submitScoreToLeaderboard(bestScore) {
+        const name = sanitizeName(save.playerName);
+        if (!name) return { ok: false, message: 'Add your name to save your score' };
+        if (bestScore <= 0) return { ok: false, message: 'Score at least 1 point to rank' };
+
+        upsertLocalLeaderboard(name, bestScore);
+
+        if (!isFirebaseConfigured) {
+          return { ok: true, message: `Saved locally as ${name} (best: ${bestScore})` };
+        }
+
+        try {
+          const fb = await getFirestoreClient();
+          const ref = fb.doc(fb.db, 'leaderboard', save.playerId);
+          const snap = await fb.getDoc(ref);
+          const existingScore = snap.exists() ? (Number(snap.data().score) || 0) : 0;
+          const existingName = snap.exists() ? String(snap.data().name || '') : '';
+          const nextScore = Math.max(existingScore, Math.floor(bestScore));
+
+          if (snap.exists() && nextScore === existingScore && existingName === name) {
+            return { ok: true, message: `Ranked as ${name} (best: ${existingScore})` };
+          }
+
+          await fb.setDoc(ref, {
+            name,
+            score: nextScore,
+            updatedAt: fb.serverTimestamp()
+          });
+          save.submittedBest = nextScore;
+          persistSave();
+          return {
+            ok: true,
+            message: nextScore > existingScore
+              ? `New global best saved: ${nextScore}!`
+              : `Updated leaderboard name to ${name}`
+          };
+        } catch (err) {
+          return { ok: false, message: 'Saved locally (global board unavailable)' };
+        }
+      }
+
+      function renderLeaderboardRows(entries, mode) {
+        leaderboardList.innerHTML = '';
+        lbModeBadge.textContent = mode === 'global' ? 'Global' : 'Local';
+        lbModeBadge.className = mode === 'global'
+          ? 'rounded-full bg-emerald-500/20 border border-emerald-400/40 px-2 py-0.5 text-[9px] font-extrabold uppercase tracking-widest text-emerald-300'
+          : 'rounded-full bg-slate-800 border border-slate-600/60 px-2 py-0.5 text-[9px] font-extrabold uppercase tracking-widest text-slate-300';
+        lbSubtitle.textContent = mode === 'global'
+          ? 'Live scores across all players'
+          : 'Scores saved on this device';
+
+        const myIdx = entries.findIndex(e => e.id === save.playerId);
+        if (myIdx >= 0) {
+          lbMyRank.textContent = `Rank #${myIdx + 1}`;
+          lbMyBest.textContent = String(Math.max(save.highScore || 0, entries[myIdx].score || 0));
+        } else {
+          lbMyRank.textContent = save.playerName ? 'Unranked' : 'Set name';
+          lbMyBest.textContent = String(save.highScore || 0);
+        }
+
+        if (!entries.length) {
+          const empty = document.createElement('div');
+          empty.className = 'rounded-2xl bg-slate-900/60 border border-slate-700/50 p-6 text-center text-xs text-slate-400';
+          empty.textContent = 'No scores yet. Add your name and play a run to claim #1!';
+          leaderboardList.appendChild(empty);
+          return;
+        }
+
+        entries.forEach((entry, idx) => {
+          const isMe = entry.id === save.playerId;
+          const row = document.createElement('div');
+          row.className = isMe
+            ? 'flex items-center gap-3 rounded-2xl bg-cyan-500/15 border border-cyan-400/60 px-3 py-2.5'
+            : 'flex items-center gap-3 rounded-2xl bg-slate-900/75 border border-slate-700/60 px-3 py-2.5';
+
+          const rank = document.createElement('div');
+          const rankColor = idx === 0
+            ? 'bg-amber-400/20 text-amber-300 border-amber-400/50'
+            : idx === 1
+              ? 'bg-slate-300/20 text-slate-200 border-slate-300/50'
+              : idx === 2
+                ? 'bg-orange-400/20 text-orange-300 border-orange-400/50'
+                : 'bg-slate-800 text-slate-400 border-slate-700/60';
+          rank.className = `flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border text-xs font-black tabular-nums ${rankColor}`;
+          rank.textContent = `#${idx + 1}`;
+
+          const nameWrap = document.createElement('div');
+          nameWrap.className = 'min-w-0 flex-1';
+          const nameEl = document.createElement('div');
+          nameEl.className = 'truncate text-sm font-bold text-white';
+          nameEl.textContent = entry.name || 'Player';
+          nameWrap.appendChild(nameEl);
+          if (isMe) {
+            const youTag = document.createElement('div');
+            youTag.className = 'text-[9px] font-extrabold uppercase tracking-widest text-cyan-300';
+            youTag.textContent = 'You';
+            nameWrap.appendChild(youTag);
+          }
+
+          const scoreEl = document.createElement('div');
+          scoreEl.className = 'shrink-0 text-base font-black text-cyan-300 tabular-nums';
+          scoreEl.textContent = String(entry.score || 0);
+
+          row.appendChild(rank);
+          row.appendChild(nameWrap);
+          row.appendChild(scoreEl);
+          leaderboardList.appendChild(row);
+        });
+      }
+
+      async function loadAndRenderLeaderboard() {
+        syncPlayerInputs();
+        leaderboardStatus.classList.add('hidden');
+        leaderboardList.innerHTML = '';
+
+        const loading = document.createElement('div');
+        loading.className = 'py-8 text-center text-xs font-semibold text-slate-400';
+        loading.textContent = 'Loading scores...';
+        leaderboardList.appendChild(loading);
+
+        if (!isFirebaseConfigured) {
+          leaderboardStatus.textContent = 'Showing local device board. Add FIREBASE_CONFIG to go global.';
+          leaderboardStatus.classList.remove('hidden');
+          const localEntries = (save.localLeaderboard || []).slice().sort((a, b) => b.score - a.score).slice(0, 25);
+          renderLeaderboardRows(localEntries, 'local');
+          return;
+        }
+
+        try {
+          const fb = await getFirestoreClient();
+          const q = fb.query(
+            fb.collection(fb.db, 'leaderboard'),
+            fb.orderBy('score', 'desc'),
+            fb.limit(25)
+          );
+          const snap = await fb.getDocs(q);
+          const entries = [];
+          snap.forEach((d) => {
+            const data = d.data() || {};
+            entries.push({
+              id: d.id,
+              name: sanitizeName(data.name) || 'Player',
+              score: Number(data.score) || 0
+            });
+          });
+          renderLeaderboardRows(entries, 'global');
+        } catch (err) {
+          leaderboardStatus.textContent = 'Could not reach global leaderboard. Showing local scores.';
+          leaderboardStatus.classList.remove('hidden');
+          const localEntries = (save.localLeaderboard || []).slice().sort((a, b) => b.score - a.score).slice(0, 25);
+          renderLeaderboardRows(localEntries, 'local');
+        }
+      }
+
+      // =========================================================================
+      // INTERACTIVE PLAYABLE TUTORIAL ENGINE (Explicit State Machine)
+      // Reuses real switchRing(), spawnHazard(), spawnShard(), rendering,
+      // collisions, and controls. Completely isolated from real scores,
+      // Diamonds, daily missions, Game Over, and Firebase leaderboard!
+      // =========================================================================
+      const TUT_STATES = {
+        INTRO: 'INTRO',
+        LEARN_ORBITS: 'LEARN_ORBITS',
+        SWITCH_ORBITS: 'SWITCH_ORBITS',
+        COLLECT_DIAMOND: 'COLLECT_DIAMOND',
+        AVOID_OBSTACLE: 'AVOID_OBSTACLE',
+        PRACTICE: 'PRACTICE',
+        COMPLETED: 'COMPLETED'
+      };
+
+      const TUT_SEQUENCE = [
+        TUT_STATES.LEARN_ORBITS,
+        TUT_STATES.SWITCH_ORBITS,
+        TUT_STATES.COLLECT_DIAMOND,
+        TUT_STATES.AVOID_OBSTACLE,
+        TUT_STATES.PRACTICE,
+        TUT_STATES.COMPLETED
+      ];
+
+      const TUT_TOTAL_STEPS = TUT_SEQUENCE.length;
+      const isTouchDevice = ('ontouchstart' in window) || (navigator.maxTouchPoints > 0);
+      const TUT_CONTROL_LABEL = isTouchDevice ? 'Tap' : 'Space';
+
+      const tut = {
+        phase: TUT_STATES.INTRO,
+        step: 1,
+        done: false,
+        visitedInner: false,
+        visitedOuter: false,
+        switchCount: 0,
+        targetRing: 0,
+        practicePoints: 0,
+        practiceGoal: 4,
+        practiceDiamonds: 0,
+        practiceDodges: 0,
+        practiceSpawnTimer: 0,
+        practiceShardTimer: 0,
+        autoAdvanceTimer: 0,
+        hitCooldown: 0,
+        pulse: 0
+      };
+
+      function syncTutControlHints() {
+        if (!tutCtrlTap || !tutCtrlSpace || !tutCtrlArrows) return;
+        if (isTouchDevice) {
+          tutCtrlTap.className = 'rounded-lg bg-cyan-500/20 border border-cyan-400/70 px-2.5 py-1 text-cyan-200';
+          tutCtrlSpace.className = 'hidden';
+          tutCtrlArrows.className = 'hidden';
+        } else {
+          tutCtrlTap.textContent = 'Click';
+          tutCtrlTap.className = 'rounded-lg bg-slate-800/90 border border-slate-700 px-2 py-1 text-slate-200';
+          tutCtrlSpace.className = 'rounded-lg bg-cyan-500/20 border border-cyan-400/70 px-2.5 py-1 text-cyan-200';
+          tutCtrlArrows.className = 'rounded-lg bg-slate-800/90 border border-slate-700 px-2 py-1 text-slate-200';
+        }
+      }
+
+      function renderTutProgress() {
+        tutStepLabel.textContent = `${tut.step} / ${TUT_TOTAL_STEPS}`;
+        tutDots.innerHTML = '';
+        for (let i = 1; i <= TUT_TOTAL_STEPS; i++) {
+          const dot = document.createElement('span');
+          if (i < tut.step) {
+            dot.className = 'h-1.5 w-3 rounded-full bg-emerald-400 transition-all duration-200';
+          } else if (i === tut.step) {
+            dot.className = 'h-1.5 w-5 rounded-full bg-cyan-400 shadow-[0_0_8px_rgba(34,211,238,0.8)] transition-all duration-200';
+          } else {
+            dot.className = 'h-1.5 w-1.5 rounded-full bg-slate-700 transition-all duration-200';
+          }
+          tutDots.appendChild(dot);
+        }
+      }
+
+      function setTutStatus(text, tone = 'cyan') {
+        const toneMap = {
+          cyan: 'text-cyan-300',
+          gold: 'text-amber-300',
+          emerald: 'text-emerald-300',
+          rose: 'text-rose-300'
+        };
+        tutStatus.textContent = text;
+        tutStatus.className = `mt-2.5 min-h-[18px] text-[11px] font-extrabold tracking-wide ${toneMap[tone] || toneMap.cyan}`;
+      }
+
+      function updatePracticeHUD() {
+        const pct = Math.min(100, Math.round((tut.practicePoints / tut.practiceGoal) * 100));
+        tutPracticeCount.textContent = `${tut.practicePoints} / ${tut.practiceGoal}`;
+        tutPracticeBar.style.width = `${pct}%`;
+      }
+
+      function spawnTutDiamond() {
+        shards = [];
+        const dRing = ring === 1 ? 0 : 1;
+        tut.targetRing = dRing;
+        spawnShard({ forcedRing: dRing, angleOffset: 1.45, minGap: 0 });
+      }
+
+      function spawnTutHazard() {
+        hazards = [];
+        const hRing = ring;
+        tut.targetRing = hRing === 1 ? 0 : 1;
+        spawnHazard({ forcedType: 'spike', forcedRing: hRing, angleOffset: 1.9, minGap: 0, life: 99 });
+      }
+
+      function transitionTutorialPhase(phase) {
+        tut.phase = phase;
+        tut.step = TUT_SEQUENCE.indexOf(phase) + 1;
+        tut.done = false;
+        tut.switchCount = 0;
+        tut.visitedInner = false;
+        tut.visitedOuter = false;
+        tut.autoAdvanceTimer = 0;
+        tut.hitCooldown = 0;
+        tut.practicePoints = 0;
+        tut.practiceDiamonds = 0;
+        tut.practiceDodges = 0;
+        tut.practiceSpawnTimer = 1.1;
+        tut.practiceShardTimer = 0.5;
+        hazards = [];
+        shards = [];
+        renderTutProgress();
+        syncTutControlHints();
+
+        if (phase === TUT_STATES.COMPLETED) {
+          tutCard.classList.add('hidden');
+          tutCompleteCard.classList.remove('hidden');
+          tutSkipBtn.textContent = 'Exit';
+          save.seenTutorial = true;
+          persistSave();
+          triggerZoom(ZOOM_CONFIG.milestone);
+          spawnExplosion(cx, cy - 20, '#22d3ee', 24);
+          spawnExplosion(cx, cy - 20, '#fbbf24', 18);
+          spawnRipple(cx, cy, '#22d3ee', innerR * 0.4, outerR * 1.45, 3);
+          sfx.playBreak();
+          return;
+        }
+
+        tutCard.classList.remove('hidden');
+        tutCompleteCard.classList.add('hidden');
+        tutSkipBtn.textContent = 'Skip';
+        tutControls.classList.add('hidden');
+        tutControls.classList.remove('flex');
+        tutScoreSummary.classList.add('hidden');
+        tutPrevBtn.classList.toggle('hidden', tut.step <= 1);
+        tutRetryStepBtn.classList.add('hidden');
+        tutNextBtn.classList.add('hidden');
+
+        if (phase === TUT_STATES.LEARN_ORBITS) {
+          ring = 1;
+          currentR = outerR;
+          tutBadge.textContent = 'Stage 1 • Learn the Orbits';
+          tutTitle.textContent = 'Welcome to Ringlo!';
+          tutDesc.textContent = 'Two orbits. One mission. Stay alive! Feel free to try moving.';
+          tutControls.classList.remove('hidden');
+          tutControls.classList.add('flex');
+          setTutStatus('Watch the inner and outer rings highlighted above.', 'cyan');
+          tutNextBtn.textContent = 'Next';
+          tutNextBtn.classList.remove('hidden');
+        } else if (phase === TUT_STATES.SWITCH_ORBITS) {
+          ring = 1;
+          currentR = outerR;
+          tut.visitedOuter = true;
+          tut.targetRing = 0;
+          tutBadge.textContent = 'Stage 2 • Switch Orbits';
+          tutTitle.textContent = 'Switch Orbits';
+          tutDesc.textContent = isTouchDevice
+            ? 'Tap to move between the inner and outer rings.'
+            : 'Press Space (or click / ↑ ↓) to switch orbits.';
+          tutControls.classList.remove('hidden');
+          tutControls.classList.add('flex');
+          tutRetryStepBtn.classList.remove('hidden');
+          setTutStatus(`Waiting for ${TUT_CONTROL_LABEL} to switch to inner ring...`, 'cyan');
+        } else if (phase === TUT_STATES.COLLECT_DIAMOND) {
+          tutBadge.textContent = 'Stage 3 • Collect Diamonds';
+          tutTitle.textContent = 'Collect Diamonds';
+          tutDesc.textContent = 'Switch orbits to grab the highlighted ◆ diamond.';
+          tutControls.classList.remove('hidden');
+          tutControls.classList.add('flex');
+          tutRetryStepBtn.classList.remove('hidden');
+          spawnTutDiamond();
+          setTutStatus('Switch to the diamond ring to collect it!', 'gold');
+        } else if (phase === TUT_STATES.AVOID_OBSTACLE) {
+          tutBadge.textContent = 'Stage 4 • Avoid Obstacles';
+          tutTitle.textContent = 'Avoid the Spike!';
+          tutDesc.textContent = 'Switch to the safe ring before the red spike hits.';
+          tutControls.classList.remove('hidden');
+          tutControls.classList.add('flex');
+          tutRetryStepBtn.classList.remove('hidden');
+          spawnTutHazard();
+          setTutStatus('Incoming obstacle — switch rings!', 'rose');
+        } else if (phase === TUT_STATES.PRACTICE) {
+          tutBadge.textContent = 'Stage 5 • Practice Gameplay';
+          tutTitle.textContent = 'Mini Practice Run';
+          tutDesc.textContent = 'Use real controls to collect ◆ diamonds & dodge obstacles.';
+          tutScoreSummary.classList.remove('hidden');
+          tutRetryStepBtn.classList.remove('hidden');
+          updatePracticeHUD();
+          // Seed an immediate inviting diamond using the real spawner
+          spawnShard({ forcedRing: ring === 1 ? 0 : 1, angleOffset: 1.2, minGap: 0 });
+          setTutStatus('Safe mode — hits won’t end the tutorial!', 'cyan');
+        }
+      }
+
+      // Backward-compatible wrapper alias used by existing buttons
+      function setupTutorialStep(stepNum) {
+        const clamped = Math.max(1, Math.min(TUT_TOTAL_STEPS, stepNum));
+        transitionTutorialPhase(TUT_SEQUENCE[clamped - 1]);
+      }
+
+      function startTutorial() {
+        closeAllModals();
+        tut.phase = TUT_STATES.INTRO;
+        state = 'tutorial';
+        titleOverlay.classList.add('hidden');
+        gameOverOverlay.classList.add('hidden');
+        gameOverOverlay.classList.remove('flex');
+        scoreContainer.classList.add('opacity-0');
+        tutorialOverlay.classList.remove('hidden');
+        tutorialOverlay.classList.add('flex');
+
+        score = 0;
+        breakTimer = 0;
+        shardStreak = 0;
+        combo = 1;
+        angle = -Math.PI / 2;
+        direction = 1;
+        ring = 1;
+        currentR = outerR;
+        particles = [];
+        ripples = [];
+        switchArcs = [];
+        floatingTexts = [];
+        trail = [];
+        resetCamera();
+
+        transitionTutorialPhase(TUT_STATES.LEARN_ORBITS);
+      }
+
+      function exitTutorial(launchFullGame = false) {
+        save.seenTutorial = true;
+        persistSave();
+        tutorialOverlay.classList.add('hidden');
+        tutorialOverlay.classList.remove('flex');
+        hazards = [];
+        shards = [];
+        resetCamera();
+
+        if (launchFullGame) {
+          if (ensurePlayerName()) {
+            startGame();
+            return;
+          }
+          state = 'title';
+          titleOverlay.classList.remove('hidden');
+          scoreContainer.classList.add('opacity-0');
+          syncPlayerInputs();
+          syncHud();
+          return;
+        }
+
+        state = 'title';
+        titleOverlay.classList.remove('hidden');
+        scoreContainer.classList.add('opacity-0');
+        syncPlayerInputs();
+        syncHud();
+      }
+
+      // Called directly by the real shared switchRing() function!
+      function onTutorialOrbitSwitch(tx, ty) {
+        if (tut.phase === TUT_STATES.SWITCH_ORBITS && !tut.done) {
+          tut.switchCount++;
+          if (ring === 0) tut.visitedInner = true;
+          if (ring === 1) tut.visitedOuter = true;
+          tut.targetRing = ring === 1 ? 0 : 1;
+          spawnRipple(tx, ty, '#22d3ee', 6, 40, 2.5);
+
+          if (tut.visitedInner && tut.visitedOuter && tut.switchCount >= 2) {
+            tut.done = true;
+            tut.autoAdvanceTimer = 1.0;
+            triggerZoom(ZOOM_CONFIG.diamond);
+            setTutStatus('Great! You switched orbits!', 'emerald');
+            floatingTexts.push({ x: tx, y: ty - 14, text: 'SWITCHED!', color: '#34d399', life: 0.9, maxLife: 0.9 });
+          } else {
+            setTutStatus('Nice! Now switch back to the outer ring.', 'cyan');
+          }
+        }
+      }
+
+      function completePracticeGoal(label, x, y, color) {
+        tut.practicePoints++;
+        updatePracticeHUD();
+        floatingTexts.push({ x, y: y - 14, text: label, color, life: 0.85, maxLife: 0.85 });
+        if (tut.practicePoints >= tut.practiceGoal) {
+          tut.done = true;
+          tut.autoAdvanceTimer = 1.0;
+          triggerZoom(ZOOM_CONFIG.milestone);
+          setTutStatus('Awesome run! Finishing tutorial...', 'emerald');
+        } else {
+          setTutStatus(`${label} — ${tut.practicePoints} / ${tut.practiceGoal} done!`, 'emerald');
+        }
+      }
+
+      function updateTutorial(dt) {
+        tut.pulse += dt * 4.5;
+        if (tut.hitCooldown > 0) tut.hitCooldown -= dt;
+
+        // Progressive gentle speed during Practice; forgiving speed during single-skill stages
+        let tutSpeed = 1.0;
+        if (tut.phase === TUT_STATES.AVOID_OBSTACLE) tutSpeed = 0.9;
+        else if (tut.phase === TUT_STATES.PRACTICE) tutSpeed = 1.05 + tut.practicePoints * 0.08;
+
+        angle = normalizeAngle(angle + direction * tutSpeed * dt);
+        const targetR = getRingRadius(ring);
+        currentR += (targetR - currentR) * Math.min(1, dt * 26);
+        recordTrail();
+
+        if (tut.autoAdvanceTimer > 0) {
+          tut.autoAdvanceTimer -= dt;
+          if (tut.autoAdvanceTimer <= 0 && tut.step < TUT_TOTAL_STEPS) {
+            setupTutorialStep(tut.step + 1);
+          }
+          return;
+        }
+
+        const ox = cx + Math.cos(angle) * currentR;
+        const oy = cy + Math.sin(angle) * currentR;
+
+        // Stage 5: Live simplified Practice mini-game spawning via REAL spawners!
+        if (tut.phase === TUT_STATES.PRACTICE && !tut.done) {
+          tut.practiceSpawnTimer -= dt;
+          if (tut.practiceSpawnTimer <= 0) {
+            spawnHazard({ forcedType: 'spike', minGap: 1.05 });
+            tut.practiceSpawnTimer = Math.max(1.25, 2.0 - tut.practicePoints * 0.14);
+          }
+          tut.practiceShardTimer -= dt;
+          if (tut.practiceShardTimer <= 0) {
+            spawnShard({ minGap: 0.35 });
+            tut.practiceShardTimer = 1.35 + Math.random() * 0.5;
+          }
+        }
+
+        // REAL Diamond Collision Check (Stages 3 & 5) — never modifies save.shards or real score!
+        if ((tut.phase === TUT_STATES.COLLECT_DIAMOND || tut.phase === TUT_STATES.PRACTICE) && !tut.done) {
+          for (let i = shards.length - 1; i >= 0; i--) {
+            const s = shards[i];
+            s.pulse += dt * 5;
+            const sr = getRingRadius(s.ring);
+            const sx = cx + Math.cos(s.angle) * sr;
+            const sy = cy + Math.sin(s.angle) * sr;
+            const dist = Math.hypot(ox - sx, oy - sy);
+
+            if (dist < orbR + 16 || (s.ring === ring && angleDiff(angle, s.angle) < 0.16)) {
+              shards.splice(i, 1);
+              sfx.playShard(3);
+              triggerZoom(ZOOM_CONFIG.diamond);
+              spawnExplosion(sx, sy, '#fbbf24', 14);
+              spawnRipple(sx, sy, '#fbbf24', 6, 46, 2.6);
+
+              if (tut.phase === TUT_STATES.COLLECT_DIAMOND) {
+                tut.done = true;
+                tut.autoAdvanceTimer = 1.05;
+                floatingTexts.push({ x: sx, y: sy - 14, text: '+1 ◆', color: '#fde047', life: 0.9, maxLife: 0.9 });
+                setTutStatus('Diamond collected! Great job!', 'emerald');
+              } else {
+                tut.practiceDiamonds++;
+                completePracticeGoal('+1 ◆', sx, sy, '#fde047');
+              }
+              return;
+            }
+          }
+        }
+
+        // REAL Hazard Collision & Safe-Avoidance Check (Stages 4 & 5) — NEVER triggers Game Over!
+        if ((tut.phase === TUT_STATES.AVOID_OBSTACLE || tut.phase === TUT_STATES.PRACTICE) && !tut.done) {
+          for (let i = hazards.length - 1; i >= 0; i--) {
+            const h = hazards[i];
+            h.life -= dt;
+            if (h.life <= 0) {
+              hazards.splice(i, 1);
+              continue;
+            }
+            const hr = getRingRadius(h.ring);
+            const hx = cx + Math.cos(h.angle) * hr;
+            const hy = cy + Math.sin(h.angle) * hr;
+            const dist = Math.hypot(ox - hx, oy - hy);
+            const dAng = angleDiff(angle, h.angle);
+
+            if (dist < orbR + 6 && tut.hitCooldown <= 0) {
+              tut.hitCooldown = 0.85;
+              spawnExplosion(hx, hy, '#fb7185', 10);
+              spawnRipple(hx, hy, '#fb7185', 6, 42, 2.2);
+              sfx.playCrash();
+              vibrate(35);
+              floatingTexts.push({ x: hx, y: hy - 14, text: 'TRY AGAIN', color: '#fda4af', life: 0.85, maxLife: 0.85 });
+
+              if (tut.phase === TUT_STATES.AVOID_OBSTACLE) {
+                setTutStatus(`Oops! ${TUT_CONTROL_LABEL} sooner to dodge — try again!`, 'rose');
+                spawnTutHazard();
+              } else {
+                hazards.splice(i, 1);
+                setTutStatus('Ouch! Safe mode — keep practicing!', 'rose');
+              }
+              return;
+            }
+
+            // Detected real safe dodge as obstacle passes orb on the opposite ring!
+            if (!h.passed && ring !== h.ring && dAng < 0.24) {
+              h.passed = true;
+              triggerZoom(ZOOM_CONFIG.nearMiss);
+              sfx.playNearMiss();
+              spawnExplosion(ox, oy, '#38bdf8', 10);
+              spawnRipple(ox, oy, '#38bdf8', 6, 48, 2.4);
+
+              if (tut.phase === TUT_STATES.AVOID_OBSTACLE) {
+                tut.done = true;
+                tut.autoAdvanceTimer = 1.05;
+                floatingTexts.push({ x: ox, y: oy - 16, text: 'DODGED!', color: '#38bdf8', life: 0.9, maxLife: 0.9 });
+                setTutStatus('Clean dodge! Now try a mini practice run!', 'emerald');
+              } else {
+                tut.practiceDodges++;
+                completePracticeGoal('DODGED!', ox, oy, '#38bdf8');
+              }
+            }
+          }
+        }
+      }
+
+      function drawTutorialHighlights() {
+        const pulse = 0.5 + 0.5 * Math.sin(tut.pulse);
+
+        if (tut.phase === TUT_STATES.LEARN_ORBITS) {
+          ctx.save();
+          ctx.font = '800 10px Inter, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillStyle = `rgba(34, 211, 238, ${0.55 + pulse * 0.4})`;
+          ctx.fillText('OUTER ORBIT', cx, cy - outerR - 16);
+          ctx.fillStyle = `rgba(192, 132, 252, ${0.55 + pulse * 0.4})`;
+          ctx.fillText('INNER ORBIT', cx, cy - innerR + 16);
+          ctx.restore();
+        } else if (tut.phase === TUT_STATES.SWITCH_ORBITS && !tut.done) {
+          const targetR = getRingRadius(tut.targetRing);
+          ctx.save();
+          ctx.beginPath();
+          ctx.arc(cx, cy, targetR, 0, Math.PI * 2);
+          ctx.strokeStyle = `rgba(34, 211, 238, ${0.45 + pulse * 0.45})`;
+          ctx.lineWidth = 3;
+          ctx.setLineDash([8, 8]);
+          ctx.stroke();
+          ctx.setLineDash([]);
+          const x1 = cx + Math.cos(angle) * currentR;
+          const y1 = cy + Math.sin(angle) * currentR;
+          const x2 = cx + Math.cos(angle) * targetR;
+          const y2 = cy + Math.sin(angle) * targetR;
+          ctx.beginPath();
+          ctx.moveTo(x1, y1);
+          ctx.lineTo(x2, y2);
+          ctx.strokeStyle = '#22d3ee';
+          ctx.lineWidth = 2.5;
+          ctx.stroke();
+          ctx.restore();
+        } else if (tut.phase === TUT_STATES.COLLECT_DIAMOND && !tut.done && shards.length > 0) {
+          const s = shards[0];
+          const sr = getRingRadius(s.ring);
+          const sx = cx + Math.cos(s.angle) * sr;
+          const sy = cy + Math.sin(s.angle) * sr;
+          ctx.save();
+          ctx.beginPath();
+          ctx.arc(sx, sy, 16 + pulse * 7, 0, Math.PI * 2);
+          ctx.strokeStyle = `rgba(251, 191, 36, ${0.45 + pulse * 0.45})`;
+          ctx.lineWidth = 2.5;
+          ctx.stroke();
+          ctx.font = '800 10px Inter, sans-serif';
+          ctx.fillStyle = '#fde047';
+          ctx.textAlign = 'center';
+          ctx.fillText('COLLECT', sx, sy - 26);
+          ctx.restore();
+        } else if (tut.phase === TUT_STATES.AVOID_OBSTACLE && !tut.done && hazards.length > 0) {
+          const h = hazards[0];
+          const hr = getRingRadius(h.ring);
+          const hx = cx + Math.cos(h.angle) * hr;
+          const hy = cy + Math.sin(h.angle) * hr;
+          const safeR = getRingRadius(h.ring === 1 ? 0 : 1);
+          ctx.save();
+          ctx.beginPath();
+          ctx.arc(hx, hy, 18 + pulse * 7, 0, Math.PI * 2);
+          ctx.strokeStyle = `rgba(251, 113, 133, ${0.5 + pulse * 0.45})`;
+          ctx.lineWidth = 2.5;
+          ctx.stroke();
+          ctx.beginPath();
+          ctx.arc(cx, cy, safeR, 0, Math.PI * 2);
+          ctx.strokeStyle = `rgba(52, 211, 153, ${0.35 + pulse * 0.4})`;
+          ctx.lineWidth = 2.5;
+          ctx.setLineDash([7, 7]);
+          ctx.stroke();
+          ctx.setLineDash([]);
+          ctx.font = '800 10px Inter, sans-serif';
+          ctx.fillStyle = '#fda4af';
+          ctx.textAlign = 'center';
+          ctx.fillText('DODGE', hx, hy - 28);
+          ctx.restore();
+        }
+      }
+
+      // =========================================================================
+      // MODAL HELPERS & EVENTS
+      // =========================================================================
+      function showModal(el) {
+        el.classList.remove('hidden');
+        el.classList.add('flex');
+      }
+      function hideModal(el) {
+        el.classList.add('hidden');
+        el.classList.remove('flex');
+      }
+      function closeAllModals() {
+        [shopModal, missionsModal, leaderboardModal, settingsModal, infoModal].forEach(hideModal);
+      }
+
+      function openHowToPlay(isFirstLaunch = false) {
+        skipTutorialBtn.classList.toggle('hidden', !isFirstLaunch);
+        closeInfoBtn.classList.toggle('hidden', isFirstLaunch);
+        infoGotItBtn.textContent = isFirstLaunch ? "Let's Play" : 'Back';
+        showModal(infoModal);
+      }
+
+      function dismissHowToPlay() {
+        if (!save.seenTutorial) {
+          save.seenTutorial = true;
+          persistSave();
+        }
+        hideModal(infoModal);
+      }
+
+      // Click outside modal card closes it
+      [shopModal, missionsModal, leaderboardModal, settingsModal].forEach((backdrop) => {
+        backdrop.addEventListener('click', (e) => {
+          if (e.target === backdrop) hideModal(backdrop);
+        });
+      });
+      infoModal.addEventListener('click', (e) => {
+        if (e.target === infoModal) dismissHowToPlay();
+      });
+
+      canvas.addEventListener('pointerdown', (e) => {
+        if (state === 'playing' || state === 'tutorial') {
+          e.preventDefault();
+          switchRing();
+        }
+      });
+
+      window.addEventListener('keydown', (e) => {
+        const tag = document.activeElement && document.activeElement.tagName;
+        if (tag === 'INPUT' || tag === 'TEXTAREA') {
+          if (e.code === 'Escape') document.activeElement.blur();
+          return;
+        }
+        if (e.code === 'Escape') {
+          if (state === 'tutorial') { exitTutorial(false); return; }
+          if (!infoModal.classList.contains('hidden')) dismissHowToPlay();
+          else closeAllModals();
+          return;
+        }
+        // Don't start game via Space if a modal is open
+        const anyModalOpen = [shopModal, missionsModal, leaderboardModal, settingsModal, infoModal]
+          .some((m) => !m.classList.contains('hidden'));
+        if (anyModalOpen) return;
+
+        if (e.code === 'Space' || e.code === 'ArrowUp' || e.code === 'ArrowDown') {
+          e.preventDefault();
+          if (state === 'playing' || state === 'tutorial') switchRing();
+          else if (state === 'gameover' && !gameOverLock) startGame();
+          else if (state === 'title') startGame();
+        }
+      });
+
+      function handleSaveTitleName() {
+        const clean = savePlayerName(playerNameInput.value);
+        if (!clean) {
+          showNameRequiredError();
+          return;
+        }
+        clearNameRequiredError();
+        saveNameBtn.textContent = 'Saved!';
+        if (save.highScore > 0) submitScoreToLeaderboard(save.highScore);
+        setTimeout(() => { saveNameBtn.textContent = 'Save'; }, 1200);
+        playerNameInput.blur();
+      }
+      saveNameBtn.onclick = handleSaveTitleName;
+      playerNameInput.addEventListener('input', () => {
+        if (sanitizeName(playerNameInput.value)) clearNameRequiredError();
+      });
+      playerNameInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') handleSaveTitleName();
+      });
+
+      async function handleSaveGoName() {
+        const clean = savePlayerName(goNameInput.value);
+        if (!clean) {
+          goSubmitStatus.textContent = 'Please enter a name first';
+          goSubmitStatus.className = 'mt-1.5 text-[11px] font-semibold text-amber-300 min-h-[16px]';
+          goNameInput.focus();
+          return;
+        }
+        goSubmitStatus.textContent = 'Saving...';
+        goSubmitStatus.className = 'mt-1.5 text-[11px] font-semibold text-cyan-300 min-h-[16px]';
+        const res = await submitScoreToLeaderboard(save.highScore);
+        goSubmitStatus.textContent = res.message;
+        goSubmitStatus.className = `mt-1.5 text-[11px] font-semibold min-h-[16px] ${res.ok ? 'text-emerald-300' : 'text-amber-300'}`;
+        goNameInput.blur();
+      }
+      goSaveScoreBtn.onclick = handleSaveGoName;
+      goNameInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') handleSaveGoName();
+      });
+
+      playBtn.onclick = () => startGame();
+      retryBtn.onclick = () => { if (!gameOverLock) startGame(); };
+      goHomeBtn.onclick = () => {
+        state = 'title';
+        hideModal(gameOverOverlay);
+        titleOverlay.classList.remove('hidden');
+        scoreContainer.classList.add('opacity-0');
+        syncPlayerInputs();
+        syncHud();
+      };
+
+      // How to Play quick reference modal + Interactive Tutorial wiring
+      openInfoBtn.onclick = () => {
+        if (state === 'title') startTutorial();
+        else openHowToPlay(false);
+      };
+      diamondsHudBtn.onclick = () => {
+        if (state === 'title') startTutorial();
+        else openHowToPlay(false);
+      };
+      infoLaunchTutBtn.onclick = () => {
+        hideModal(infoModal);
+        startTutorial();
+      };
+      menuHowToBtn.onclick = () => startTutorial();
+      closeInfoBtn.onclick = dismissHowToPlay;
+      skipTutorialBtn.onclick = dismissHowToPlay;
+      infoGotItBtn.onclick = dismissHowToPlay;
+
+      tutPrevBtn.onclick = () => {
+        if (tut.step > 1) setupTutorialStep(tut.step - 1);
+      };
+      tutNextBtn.onclick = () => {
+        if (tut.step < TUT_TOTAL_STEPS) setupTutorialStep(tut.step + 1);
+      };
+      tutRetryStepBtn.onclick = () => setupTutorialStep(tut.step);
+      tutRestartBtn.onclick = () => startTutorial();
+      tutReplayTutBtn.onclick = () => startTutorial();
+      tutSkipBtn.onclick = () => exitTutorial(false);
+      tutMenuBtn.onclick = () => exitTutorial(false);
+      tutPlayFullBtn.onclick = () => exitTutorial(true);
+
+      // Leaderboard modal wiring
+      const openLeaderboard = () => {
+        showModal(leaderboardModal);
+        loadAndRenderLeaderboard();
+      };
+      openLeaderboardBtn.onclick = openLeaderboard;
+      goLeaderboardBtn.onclick = openLeaderboard;
+      refreshLeaderboardBtn.onclick = loadAndRenderLeaderboard;
+      closeLeaderboardBtn.onclick = () => hideModal(leaderboardModal);
+
+      // Shop modal wiring
+      const openShop = () => {
+        renderShop();
+        showModal(shopModal);
+      };
+      openShopBtn.onclick = openShop;
+      goShopBtn.onclick = openShop;
+      closeShopBtn.onclick = () => hideModal(shopModal);
+
+      // Missions modal wiring
+      openMissionsBtn.onclick = () => {
+        renderMissions();
+        showModal(missionsModal);
+      };
+      closeMissionsBtn.onclick = () => hideModal(missionsModal);
+
+      // Settings modal wiring
+      openSettingsBtn.onclick = () => {
+        syncSettingsUI();
+        showModal(settingsModal);
+      };
+      closeSettingsBtn.onclick = () => hideModal(settingsModal);
+      settingsDoneBtn.onclick = () => hideModal(settingsModal);
+      settingsSoundToggle.onclick = () => {
+        save.muted = !save.muted;
+        persistSave();
+        syncSettingsUI();
+      };
+      settingsHapticsToggle.onclick = () => {
+        save.haptics = !save.haptics;
+        persistSave();
+        syncSettingsUI();
+        if (save.haptics) vibrate(20);
+      };
+      settingsCameraToggle.onclick = () => {
+        save.cameraEffects = !save.cameraEffects;
+        if (!save.cameraEffects) resetCamera();
+        persistSave();
+        syncSettingsUI();
+      };
+      settingsFullscreenBtn.onclick = () => {
+        if (!document.fullscreenElement && document.documentElement.requestFullscreen) {
+          document.documentElement.requestFullscreen().catch(() => {});
+        } else if (document.fullscreenElement && document.exitFullscreen) {
+          document.exitFullscreen().catch(() => {});
+        }
+      };
+      document.addEventListener('fullscreenchange', syncSettingsUI);
+      settingsHowToBtn.onclick = () => {
+        hideModal(settingsModal);
+        startTutorial();
+      };
+
+      muteBtn.onclick = () => {
+        save.muted = !save.muted;
+        persistSave();
+        syncSettingsUI();
+      };
+
+      // =========================================================================
+      // MAIN LOOP
+      // =========================================================================
+      function loop(now) {
+        const dt = Math.min(0.033, Math.max(0.001, (now - lastFrame) / 1000));
+        lastFrame = now;
+        update(dt);
+        draw();
+        requestAnimationFrame(loop);
+      }
+
+      window.onload = function () {
+        resize();
+        syncSettingsUI();
+        syncPlayerInputs();
+        syncHud();
+        lastFrame = performance.now();
+        requestAnimationFrame(loop);
+
+        // Launch interactive playable tutorial once for new players (with Skip button)
+        if (!save.seenTutorial) {
+          startTutorial();
+        }
+      };
+    })();
+  </script>
+</body>
+</html>

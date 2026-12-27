@@ -4,7 +4,9 @@ A minimalistic one-page game hub structured so new games can be dropped in easil
 
 - **Current GitHub Pages Hub:** https://ankygautam.github.io/orditdash/
 - **Custom Domain Target:** https://3xample.ca/
-- **Ringlo:** `./orbitdash/` (`https://3xample.ca/orbitdash/` once connected)
+- **RINGLO:** `./ringlo/` (`https://3xample.ca/ringlo/` once connected)
+
+*(Legacy URL `./orbitdash/` automatically redirects to `./ringlo/` so old bookmarks keep working.)*
 
 ## Add a New Game
 
@@ -28,7 +30,7 @@ Push to `main` and GitHub Pages deploys it automatically.
 
 ## Connect Custom Domain (`3xample.ca`)
 
-All links use relative paths (`./orbitdash/`, `../`), so the site works cleanly on both GitHub Pages and `3xample.ca`.
+All links use relative paths (`./ringlo/`, `../`), so the site works cleanly on both GitHub Pages and `3xample.ca`.
 
 1. At your domain registrar for `3xample.ca`, add these DNS records:
    - **A records** for `@`:
@@ -40,12 +42,15 @@ All links use relative paths (`./orbitdash/`, `../`), so the site works cleanly 
 2. In GitHub → **Settings → Pages → Custom domain**, enter `3xample.ca`, click **Save**, and enable **Enforce HTTPS**.
    *(Or add a `CNAME` file containing `3xample.ca` to the repo root once DNS is configured.)*
 
-## Ringlo Controls
+## RINGLO Controls
 
 - **Tap / Click** anywhere or press **Space / Arrow Up / Arrow Down** to switch between inner and outer rings.
 - Dodging hazards closely triggers **Near-Miss** bonuses and combo multipliers.
 - Collect 10 Diamonds in a streak to trigger **Break Mode** and smash through hazards.
+- Includes a **6-step interactive playable tutorial** (`How to Play` on the menu), dynamic camera zoom effects (toggleable in **Settings**), skins & trails, daily missions, and a global leaderboard.
 
-## Firestore Rules
+## Retained Legacy Identifiers
 
-Publish `firestore.rules` in Firebase Console → **Firestore Database → Rules** for the `orbitdash-55f5a` project.
+- `SAVE_KEY = 'orbit_dash_save_v1'` in `ringlo/index.html` is retained so existing players keep their saved high scores, Diamonds, skins, trails, missions, player name, and settings.
+- Firebase project `orbitdash-55f5a` (`firestore.rules`) is retained so the live global leaderboard stays connected without migration.
+- Publish `firestore.rules` in Firebase Console → **Firestore Database → Rules** for the `orbitdash-55f5a` project.
