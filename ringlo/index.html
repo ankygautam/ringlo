@@ -64,6 +64,14 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <!-- Google tag (gtag.js) -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-GS4L0NB752"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', 'G-GS4L0NB752');
+  </script>
   <style>
     :root {
       color-scheme: light only;
@@ -1757,6 +1765,14 @@
         requestAnimationFrame(step);
       }
 
+      function trackEvent(name, params = {}) {
+        try {
+          if (typeof window.gtag === 'function') {
+            window.gtag('event', name, params);
+          }
+        } catch (e) {}
+      }
+
       function startGame() {
         if (!ensurePlayerName()) {
           if (state !== 'title') {
@@ -1770,6 +1786,7 @@
         }
         state = 'playing';
         applySessionPalette(true);
+        trackEvent('game_start', { game: 'ringlo' });
         score = 0;
         lastRenderedScore = -1;
         lastTier = 0;
@@ -1846,6 +1863,14 @@
           }, 260);
         }
         persistSave();
+        trackEvent('game_over', {
+          game: 'ringlo',
+          score: score,
+          high_score: save.highScore,
+          diamonds: runShards,
+          duration_sec: Math.round(runTime),
+          new_record: isNewRecord
+        });
 
         goBest.textContent = save.highScore;
         goShards.textContent = `+${runShards}`;
@@ -3297,6 +3322,7 @@
         }
 
         if (phase === TUT_STATES.COMPLETED) {
+          trackEvent('tutorial_complete', { game: 'ringlo' });
           breakTimer = 0;
           tutCard.classList.add('hidden');
           tutCompleteCard.classList.remove('hidden');
@@ -3376,6 +3402,7 @@
       }
 
       function startTutorial() {
+        trackEvent('tutorial_start', { game: 'ringlo' });
         closeAllModals();
         applySessionPalette(true);
         state = 'tutorial';
