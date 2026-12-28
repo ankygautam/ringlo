@@ -1916,6 +1916,10 @@
       // =========================================================================
       // SPAWNING LOGIC (Shared by Playing & Tutorial; options preserve balance)
       // =========================================================================
+      // Minimum angular clearances so inner and outer rings can never both be blocked
+      const SAFE_OPPOSITE_GAP = 0.72;
+      const SAFE_SAME_RING_GAP = 0.52;
+
       function spawnHazard(opts) {
         const aheadOffset = (opts && typeof opts.angleOffset === 'number'
           ? opts.angleOffset
@@ -1937,8 +1941,15 @@
           }
         }
 
-        const minGap = opts && typeof opts.minGap === 'number' ? opts.minGap : 0.85;
-        const tooClose = hazards.some(h => angleDiff(h.angle, hAngle) < minGap);
+        const minGap = opts && typeof opts.minGap === 'number' ? opts.minGap : 0.90;
+        const tooClose = hazards.some((h) => {
+          const d = angleDiff(h.angle, hAngle);
+          if (d < minGap) return true;
+          if (minGap > 0 && h.ring !== hRing && h.type !== 'flipper' && type !== 'flipper' && d < SAFE_OPPOSITE_GAP) {
+            return true;
+          }
+          return false;
+        });
         if (tooClose) return false;
 
         hazards.push({
@@ -2195,7 +2206,19 @@
           }
 
           if (h.type === 'gate') {
-            h.angle = normalizeAngle(h.angle + h.speed * dt);
+            const nextAngle = normalizeAngle(h.angle + h.speed * dt);
+            const blocked = hazards.some((other) => {
+              if (other === h || other.smashed || other.type === 'flipper') return false;
+              const reqGap = other.ring !== h.ring ? SAFE_OPPOSITE_GAP : SAFE_SAME_RING_GAP;
+              const nextDist = angleDiff(nextAngle, other.angle);
+              const currDist = angleDiff(h.angle, other.angle);
+              return nextDist < reqGap && nextDist < currDist;
+            });
+            if (blocked) {
+              h.speed *= -1;
+            } else {
+              h.angle = nextAngle;
+            }
           } else if (h.type === 'pulse') {
             h.pulsePhase += dt;
           }
