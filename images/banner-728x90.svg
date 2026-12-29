@@ -1,0 +1,86 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="728" height="90" viewBox="0 0 728 90">
+  <defs>
+    <pattern id="dots" width="8" height="8" patternUnits="userSpaceOnUse">
+      <circle cx="4" cy="4" r="0.9" fill="#23201E" fill-opacity="0.16" />
+    </pattern>
+    <clipPath id="cardClip">
+      <rect x="10" y="6" width="704" height="74" rx="10" />
+    </clipPath>
+  </defs>
+
+  <!-- Retro Mint Green Dotted Background -->
+  <rect width="728" height="90" fill="#5CE667" />
+  <rect width="728" height="90" fill="url(#dots)" />
+
+  <!-- Hard Offset Card Shadow -->
+  <rect x="14" y="10" width="704" height="74" rx="10" fill="#23201E" />
+
+  <!-- Retro Mac Window Card -->
+  <g clip-path="url(#cardClip)">
+    <rect x="10" y="6" width="704" height="74" fill="#FAF5EB" />
+    <!-- Subtle top title bar -->
+    <rect x="10" y="6" width="704" height="16" fill="#F2ECDF" />
+    <line x1="10" y1="22" x2="714" y2="22" stroke="#23201E" stroke-width="2" />
+  </g>
+  <rect x="10" y="6" width="704" height="74" rx="10" fill="none" stroke="#23201E" stroke-width="2.5" />
+
+  <!-- Window control dots -->
+  <circle cx="25" cy="14" r="3" fill="#23201E" />
+  <circle cx="35" cy="14" r="3" fill="#FAF5EB" stroke="#23201E" stroke-width="1.5" />
+  <circle cx="45" cy="14" r="3" fill="#FAF5EB" stroke="#23201E" stroke-width="1.5" />
+
+  <!-- Title bar label -->
+  <text x="362" y="17.2" text-anchor="middle" font-family="Menlo, 'SF Mono', 'Courier New', monospace" font-size="8.5" font-weight="700" letter-spacing="0.4" fill="#23201E">Arcade</text>
+
+  <!-- RINGLO Orbit Icon (centered at x=60, y=51) -->
+  <g transform="translate(60, 51)">
+    <!-- Outer Orbit Ring -->
+    <circle cx="0" cy="0" r="22" fill="none" stroke="#23201E" stroke-width="1.9" />
+    <!-- Inner Orbit Ring -->
+    <circle cx="0" cy="0" r="12.8" fill="none" stroke="#23201E" stroke-width="1.8" />
+    <!-- Dashed Motion Trail behind Ball -->
+    <path d="M -25.5 0 A 25.5 25.5 0 0 1 -19.5 -16.5" fill="none" stroke="#23201E" stroke-width="1.7" stroke-linecap="round" stroke-dasharray="3.2 3.2" />
+    <!-- Center Core Ring + Green Arc -->
+    <circle cx="0" cy="0" r="5.6" fill="none" stroke="#23201E" stroke-width="1.8" />
+    <path d="M 0 -5.6 A 5.6 5.6 0 1 1 -4.9 2.7" fill="none" stroke="#5CE667" stroke-width="2.5" stroke-linecap="round" />
+    <!-- Black Spike on Inner Ring (bottom-right) -->
+    <g transform="rotate(35) translate(12.8, 0)">
+      <polygon points="0,-3.5 6.8,0 0,3.5" fill="#23201E" />
+    </g>
+    <!-- Green Diamond 1 (top-right on inner ring) -->
+    <g transform="rotate(-48) translate(12.8, 0) rotate(45)">
+      <rect x="-3.4" y="-3.4" width="6.8" height="6.8" fill="#5CE667" stroke="#23201E" stroke-width="1.4" />
+    </g>
+    <!-- Green Diamond 2 (bottom-left on inner ring) -->
+    <g transform="rotate(138) translate(12.8, 0) rotate(45)">
+      <rect x="-3.4" y="-3.4" width="6.8" height="6.8" fill="#5CE667" stroke="#23201E" stroke-width="1.4" />
+    </g>
+    <!-- Orbiting Player Ball (top-left on outer ring) -->
+    <circle cx="-15.5" cy="-15.5" r="5.6" fill="#23201E" />
+    <circle cx="-17.2" cy="-17.2" r="1.7" fill="#FAF5EB" />
+  </g>
+
+  <!-- Subtle vertical divider -->
+  <line x1="100" y1="33" x2="100" y2="69" stroke="#23201E" stroke-opacity="0.16" stroke-width="1.5" />
+
+  <!-- Brand Lockup -->
+  <text x="118" y="55" font-family="'Avenir Next', 'Helvetica Neue', Inter, Arial, sans-serif" font-size="31" font-weight="900" letter-spacing="-0.6" fill="#23201E">RINGLO</text>
+  <text x="119" y="69.5" font-family="'Avenir Next', 'Helvetica Neue', Inter, Arial, sans-serif" font-size="11.5" font-weight="600" letter-spacing="0.1" fill="#4A443D">One-Tap Orbit Arcade</text>
+
+  <!-- 3xample.ca pill badge -->
+  <g transform="translate(260, 40)">
+    <rect x="0" y="0" width="84" height="22" rx="11" fill="#5CE667" stroke="#23201E" stroke-width="1.8" />
+    <text x="42" y="14.5" text-anchor="middle" font-family="Menlo, 'SF Mono', 'Courier New', monospace" font-size="9.5" font-weight="700" fill="#23201E">3xample.ca</text>
+  </g>
+
+  <!-- Feature micro-copy -->
+  <text x="364" y="48.5" font-family="'Avenir Next', 'Helvetica Neue', Inter, Arial, sans-serif" font-size="11" font-weight="700" fill="#23201E">Two rings. Zero downloads.</text>
+  <text x="364" y="63" font-family="'Avenir Next', 'Helvetica Neue', Inter, Arial, sans-serif" font-size="10.2" font-weight="600" fill="#5F584F">Live global leaderboard</text>
+
+  <!-- Hard-Shadowed CTA Button -->
+  <g transform="translate(524, 33)">
+    <rect x="3" y="3" width="170" height="36" rx="9" fill="#23201E" />
+    <rect x="0" y="0" width="170" height="36" rx="9" fill="#5CE667" stroke="#23201E" stroke-width="2.2" />
+    <text x="85" y="22.8" text-anchor="middle" font-family="'Avenir Next', 'Helvetica Neue', Inter, Arial, sans-serif" font-size="12" font-weight="800" letter-spacing="0.4" fill="#23201E">PLAY FREE • BEAT #1</text>
+  </g>
+</svg>
