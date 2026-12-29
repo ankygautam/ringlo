@@ -754,7 +754,7 @@
       </div>
 
       <!-- Current Player Summary -->
-      <div class="mb-3 flex items-center justify-between rounded-2xl bg-slate-900/80 border border-cyan-500/30 px-3.5 py-2.5">
+      <div class="mb-2 flex items-center justify-between rounded-2xl bg-slate-900/80 border border-cyan-500/30 px-3.5 py-2.5">
         <div class="min-w-0">
           <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Your Profile</div>
           <div id="lbMyName" class="truncate text-sm font-extrabold text-white">Unnamed</div>
@@ -763,6 +763,53 @@
           <div id="lbMyRank" class="text-[10px] font-bold uppercase tracking-wider text-purple-300">Unranked</div>
           <div id="lbMyBest" class="text-lg font-black text-cyan-300 leading-tight tabular-nums">0</div>
         </div>
+      </div>
+
+      <!-- Optional Google Tag-Lock / Cross-Device Sync (No PII stored, zero login wall) -->
+      <div id="lbAuthBox" class="mb-3">
+        <!-- State A: Signed Out -->
+        <button id="authSignInBtn" type="button" class="btn-press w-full flex items-center justify-center gap-2 rounded-xl border-2 border-[#23201E] bg-[#FAF5EB] px-3 py-1.5 text-[10px] font-black uppercase tracking-[0.12em] text-[#23201E] shadow-[2.5px_2.5px_0_#23201E]">
+          <svg class="h-3.5 w-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="#23201E" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="4" y="11" width="16" height="10" rx="2.5"/>
+            <path d="M8 11V7a4 4 0 018 0v4"/>
+          </svg>
+          Sign in to lock tag
+        </button>
+
+        <!-- State B: Signed In & Locked -->
+        <div id="authLockedRow" class="hidden flex items-center justify-between gap-2 rounded-xl border-2 border-[#23201E] px-3 py-1.5 shadow-[2.5px_2.5px_0_#23201E]" style="background: var(--mac-green);">
+          <div class="flex items-center gap-1.5 min-w-0">
+            <svg class="h-3.5 w-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="#23201E" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="4" y="11" width="16" height="10" rx="2.5" fill="#FAF5EB"/>
+              <path d="M8 11V7a4 4 0 018 0v4"/>
+            </svg>
+            <span id="authLockedBadge" class="truncate text-[10px] font-black uppercase tracking-[0.08em] text-[#23201E]">LOCKED: @TAG</span>
+          </div>
+          <button id="authSignOutBtn" type="button" class="shrink-0 text-[9px] font-black uppercase tracking-[0.1em] text-[#23201E] underline underline-offset-2 hover:opacity-70">
+            Sign out
+          </button>
+        </div>
+
+        <!-- State C: Signed In, Needs Custom Gamertag (Never pre-filled with real name) -->
+        <div id="authSetupBox" class="hidden rounded-xl border-2 border-[#23201E] bg-[#F1EBD9] p-2.5 shadow-[2.5px_2.5px_0_#23201E]">
+          <div class="flex items-center justify-between mb-1.5">
+            <span class="text-[10px] font-black uppercase tracking-[0.1em] text-[#23201E]">Pick your gamertag</span>
+            <button id="authCancelBtn" type="button" class="text-[9px] font-black uppercase tracking-[0.08em] text-[#6E675E] underline underline-offset-2">
+              Sign out
+            </button>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <input id="authTagInput" type="text" maxlength="16" placeholder="3-16 chars (A-Z, 0-9, _)" autocomplete="off" spellcheck="false"
+              class="min-w-0 flex-1 rounded-lg border-2 border-[#23201E] bg-[#FAF5EB] px-2.5 py-1.5 text-xs font-bold text-[#23201E] placeholder-[#6E675E] outline-none select-text"
+              style="user-select:text;-webkit-user-select:text;" />
+            <button id="authLockTagBtn" type="button" class="btn-press shrink-0 rounded-lg border-2 border-[#23201E] px-2.5 py-1.5 text-[10px] font-black uppercase tracking-wider text-[#23201E]" style="background: var(--mac-green);">
+              Lock
+            </button>
+          </div>
+          <div id="authSetupNote" class="mt-1 text-[10px] font-semibold text-[#5A534B] min-h-[14px]"></div>
+        </div>
+
+        <div id="authStatusMsg" class="hidden mt-1 text-center text-[10px] font-bold text-[#23201E]"></div>
       </div>
 
       <div id="leaderboardStatus" class="hidden mb-2 rounded-xl bg-slate-900/70 border border-slate-700/60 px-3 py-2 text-[11px] text-slate-300"></div>
@@ -1112,7 +1159,8 @@
               submittedBest: Number(data.submittedBest) || 0,
               localLeaderboard: Array.isArray(data.localLeaderboard) ? data.localLeaderboard : [],
               dailyBestByDate: (data.dailyBestByDate && typeof data.dailyBestByDate === 'object') ? data.dailyBestByDate : {},
-              localDailyLeaderboard: (data.localDailyLeaderboard && typeof data.localDailyLeaderboard === 'object') ? data.localDailyLeaderboard : {}
+              localDailyLeaderboard: (data.localDailyLeaderboard && typeof data.localDailyLeaderboard === 'object') ? data.localDailyLeaderboard : {},
+              authHint: Boolean(data.authHint)
             };
           }
         } catch (e) {}
@@ -1134,7 +1182,8 @@
           submittedBest: 0,
           localLeaderboard: [],
           dailyBestByDate: {},
-          localDailyLeaderboard: {}
+          localDailyLeaderboard: {},
+          authHint: false
         };
       }
 
@@ -1459,6 +1508,16 @@
       const lbTabGlobalBtn = document.getElementById('lbTabGlobalBtn');
       const lbTabDailyBtn = document.getElementById('lbTabDailyBtn');
       const lbTabDailyNum = document.getElementById('lbTabDailyNum');
+      const authSignInBtn = document.getElementById('authSignInBtn');
+      const authLockedRow = document.getElementById('authLockedRow');
+      const authLockedBadge = document.getElementById('authLockedBadge');
+      const authSignOutBtn = document.getElementById('authSignOutBtn');
+      const authSetupBox = document.getElementById('authSetupBox');
+      const authCancelBtn = document.getElementById('authCancelBtn');
+      const authTagInput = document.getElementById('authTagInput');
+      const authLockTagBtn = document.getElementById('authLockTagBtn');
+      const authSetupNote = document.getElementById('authSetupNote');
+      const authStatusMsg = document.getElementById('authStatusMsg');
       const settingsModal = document.getElementById('settingsModal');
       const closeSettingsBtn = document.getElementById('closeSettingsBtn');
       const settingsDoneBtn = document.getElementById('settingsDoneBtn');
@@ -1776,7 +1835,173 @@
       let trail = [];
       let spawnTimer = 0;
       let shardSpawnTimer = 0;
+      let demoSpawnTimer = 0;
+      let demoShardTimer = 0;
+      let demoSwitchCooldown = 0;
       let lastFrame = performance.now();
+
+      function initTitleDemo() {
+        hazards = [];
+        shards = [];
+        particles = [];
+        ripples = [];
+        switchArcs = [];
+        floatingTexts = [];
+        trail = [];
+        direction = 1;
+        ring = 1;
+        currentR = outerR;
+        shardStreak = 0;
+        breakTimer = 0;
+        demoSpawnTimer = 1.1;
+        demoShardTimer = 0.8;
+        demoSwitchCooldown = 0;
+        if (prefersReducedMotion) return;
+        // Seed a lively initial loop: spikes & diamonds spaced safely apart
+        hazards.push(
+          { type: 'spike', ring: 1, angle: normalizeAngle(angle + 1.15), speed: 0, pulsePhase: 0, nearMissed: false, smashed: false, passed: false, life: 12 },
+          { type: 'spike', ring: 0, angle: normalizeAngle(angle + 2.9), speed: 0, pulsePhase: 0, nearMissed: false, smashed: false, passed: false, life: 12 }
+        );
+        shards.push(
+          { angle: normalizeAngle(angle + 1.15), ring: 0, collected: false, pulse: 0 },
+          { angle: normalizeAngle(angle + 2.15), ring: 1, collected: false, pulse: 1.5 }
+        );
+      }
+
+      function forwardDelta(fromAngle, toAngle, dir) {
+        const raw = dir === 1 ? normalizeAngle(toAngle - fromAngle) : normalizeAngle(fromAngle - toAngle);
+        return raw;
+      }
+
+      function titleDemoSwitchRing() {
+        const oldR = currentR;
+        ring = ring === 0 ? 1 : 0;
+        demoSwitchCooldown = 0.22;
+        const targetR = getRingRadius(ring);
+        const pal = getActivePalette();
+        const ox = cx + Math.cos(angle) * oldR;
+        const oy = cy + Math.sin(angle) * oldR;
+        const tx = cx + Math.cos(angle) * targetR;
+        const ty = cy + Math.sin(angle) * targetR;
+        spawnRipple(ox, oy, pal.primary, 5, 28, 2);
+        switchArcs.push({ x1: ox, y1: oy, x2: tx, y2: ty, life: 0.22, maxLife: 0.22, color: pal.primary });
+        if (switchArcs.length > 8) switchArcs.shift();
+      }
+
+      function updateTitleDemo(dt) {
+        if (prefersReducedMotion) {
+          angle = normalizeAngle(angle + 0.7 * dt);
+          currentR += (outerR - currentR) * Math.min(1, dt * 12);
+          recordTrail();
+          return;
+        }
+
+        if (demoSwitchCooldown > 0) demoSwitchCooldown -= dt;
+        const demoSpeed = 1.22;
+        angle = normalizeAngle(angle + direction * demoSpeed * dt);
+        const targetR = getRingRadius(ring);
+        currentR += (targetR - currentR) * Math.min(1, dt * 24);
+        recordTrail();
+
+        const otherRing = ring === 0 ? 1 : 0;
+        const oppBlockedNow = hazards.some(h => h.ring === otherRing && !h.smashed && angleDiff(h.angle, angle) < 0.36);
+
+        // 1. Smart spike avoidance: jump cleanly out of spikes on current ring
+        if (demoSwitchCooldown <= 0) {
+          let dangerAhead = false;
+          let emergency = false;
+          for (const h of hazards) {
+            if (h.ring !== ring || h.smashed) continue;
+            const fwd = forwardDelta(angle, h.angle, direction);
+            if (fwd > 0.02 && fwd < 0.56) {
+              dangerAhead = true;
+              if (fwd < 0.22) emergency = true;
+              break;
+            }
+          }
+          if (dangerAhead && (emergency || !oppBlockedNow)) {
+            titleDemoSwitchRing();
+          } else if (!dangerAhead && !oppBlockedNow) {
+            // 2. Smart diamond chasing: hop to the opposite ring to grab points safely
+            const currentBlockedSoon = hazards.some(h => h.ring === ring && !h.smashed && forwardDelta(angle, h.angle, direction) < 0.75);
+            const targetShard = shards.find(s => {
+              if (s.ring !== otherRing) return false;
+              const fwd = forwardDelta(angle, s.angle, direction);
+              return fwd > 0.08 && fwd < 0.44;
+            });
+            if (targetShard && !currentBlockedSoon) {
+              const landingSafe = !hazards.some(h => h.ring === otherRing && !h.smashed && angleDiff(h.angle, targetShard.angle) < 0.5);
+              if (landingSafe) titleDemoSwitchRing();
+            }
+          }
+        }
+
+        // 3. Collect diamonds (purely visual — never alters real score, shards, or saves!)
+        const ox = cx + Math.cos(angle) * currentR;
+        const oy = cy + Math.sin(angle) * currentR;
+        for (let i = shards.length - 1; i >= 0; i--) {
+          const s = shards[i];
+          s.pulse += dt * 4.5;
+          const sr = getRingRadius(s.ring);
+          const sx = cx + Math.cos(s.angle) * sr;
+          const sy = cy + Math.sin(s.angle) * sr;
+          if (Math.hypot(ox - sx, oy - sy) < orbR + 14 || (s.ring === ring && angleDiff(angle, s.angle) < 0.14)) {
+            shardStreak = (shardStreak + 1) % 10;
+            spawnExplosion(sx, sy, activeSessionPalette.accent, 8);
+            spawnRipple(sx, sy, activeSessionPalette.accent, 5, 34, 2);
+            floatingTexts.push({
+              x: sx, y: sy - 10,
+              text: '+1 ◆',
+              color: '#23201E',
+              life: 0.7, maxLife: 0.7
+            });
+            shards.splice(i, 1);
+          }
+        }
+
+        // 4. Maintain gentle circulation of spikes & diamonds
+        for (let i = hazards.length - 1; i >= 0; i--) {
+          hazards[i].life -= dt;
+          if (hazards[i].life <= 0) hazards.splice(i, 1);
+        }
+
+        demoSpawnTimer -= dt;
+        if (demoSpawnTimer <= 0 && hazards.length < 4) {
+          const ahead = normalizeAngle(angle + (Math.PI * 0.95 + Math.random() * 0.65) * direction);
+          const hRing = Math.random() < 0.5 ? 0 : 1;
+          const tooClose = hazards.some(h => angleDiff(h.angle, ahead) < 1.05);
+          if (!tooClose) {
+            hazards.push({
+              type: 'spike',
+              ring: hRing,
+              angle: ahead,
+              speed: 0,
+              pulsePhase: 0,
+              nearMissed: false,
+              smashed: false,
+              passed: false,
+              life: 10
+            });
+          }
+          demoSpawnTimer = 1.45;
+        }
+
+        demoShardTimer -= dt;
+        if (demoShardTimer <= 0 && shards.length < 3) {
+          const ahead = normalizeAngle(angle + (Math.PI * 0.6 + Math.random() * 0.85) * direction);
+          const sRing = Math.random() < 0.5 ? 0 : 1;
+          const blocked = hazards.some(h => h.ring === sRing && angleDiff(h.angle, ahead) < 0.42);
+          if (!blocked) {
+            shards.push({
+              angle: ahead,
+              ring: sRing,
+              collected: false,
+              pulse: Math.random() * Math.PI * 2
+            });
+          }
+          demoShardTimer = 1.15;
+        }
+      }
 
       function normalizeAngle(a) {
         const twoPi = Math.PI * 2;
@@ -2031,6 +2256,7 @@
             gameOverOverlay.classList.remove('flex');
             titleOverlay.classList.remove('hidden');
             scoreContainer.classList.add('opacity-0');
+            initTitleDemo();
           }
           return;
         }
@@ -2437,9 +2663,7 @@
         }
 
         if (state === 'title') {
-          angle = normalizeAngle(angle + 0.95 * dt);
-          currentR += (outerR - currentR) * Math.min(1, dt * 12);
-          recordTrail();
+          updateTitleDemo(dt);
           updateCameraZoom(dt);
           return;
         }
@@ -2748,7 +2972,7 @@
 
         // Concentric Orbit Rings (crisp ink linework)
         [innerR, outerR].forEach((r, idx) => {
-          const isCurrent = (state === 'playing' || state === 'tutorial') && ring === idx;
+          const isCurrent = (state === 'playing' || state === 'tutorial' || state === 'title') && ring === idx;
           ctx.beginPath();
           ctx.arc(cx, cy, r, 0, Math.PI * 2);
           ctx.strokeStyle = isCurrent ? activeColor : pal.ring;
@@ -3150,10 +3374,77 @@
       // =========================================================================
       let fbState = null;
       let fbLoadPromise = null;
+      let fbAuthState = null;
+      let fbAuthPromise = null;
+      let authUser = null; // Holds ONLY { uid } — never displayName, email, or photoURL!
+      let authLockedTag = '';
+      let authBusy = false;
 
       let nameCheckBusy = false;
 
+      function getActivePlayerId() {
+        return (authUser && authLockedTag) ? authUser.uid : save.playerId;
+      }
+
+      function isValidGamertag(raw) {
+        return /^[A-Za-z0-9_]{3,16}$/.test(String(raw || '').trim());
+      }
+
+      function showAuthStatus(msg, isError = false) {
+        if (!authStatusMsg) return;
+        if (!msg) {
+          authStatusMsg.classList.add('hidden');
+          authStatusMsg.textContent = '';
+          return;
+        }
+        authStatusMsg.textContent = msg;
+        authStatusMsg.className = `mt-1 text-center text-[10px] font-bold ${isError ? 'text-rose-400' : 'text-[#23201E]'}`;
+        authStatusMsg.classList.remove('hidden');
+      }
+
+      function syncAuthUI() {
+        if (!authSignInBtn || !authLockedRow || !authSetupBox) return;
+        const hasUser = Boolean(authUser);
+        const hasTag = Boolean(hasUser && authLockedTag);
+
+        authSignInBtn.classList.toggle('hidden', hasUser);
+        authLockedRow.classList.toggle('hidden', !hasTag);
+        authSetupBox.classList.toggle('hidden', !(hasUser && !hasTag));
+
+        if (hasTag && authLockedBadge) {
+          authLockedBadge.textContent = `LOCKED: @${authLockedTag}`;
+        }
+        if (hasUser && !hasTag && authSetupNote) {
+          const guestBest = Number(save.highScore) || 0;
+          authSetupNote.textContent = guestBest > 0
+            ? `Will sync your guest best: ${guestBest}`
+            : 'Unique tag • no real name or email stored';
+          authSetupNote.className = 'mt-1 text-[10px] font-semibold text-[#5A534B] min-h-[14px]';
+        }
+        // Keep name inputs reflecting locked tag when signed in
+        if (hasTag) {
+          if (playerNameInput) {
+            playerNameInput.value = authLockedTag;
+            playerNameInput.readOnly = true;
+          }
+          if (goNameInput) {
+            goNameInput.value = authLockedTag;
+            goNameInput.readOnly = true;
+          }
+          if (saveNameBtn) saveNameBtn.classList.add('hidden');
+          if (goSaveScoreBtn) goSaveScoreBtn.classList.add('hidden');
+        } else {
+          if (playerNameInput) playerNameInput.readOnly = false;
+          if (goNameInput) goNameInput.readOnly = false;
+        }
+      }
+
       function updateNameSaveButtons() {
+        if (authUser && authLockedTag) {
+          if (saveNameBtn) saveNameBtn.classList.add('hidden');
+          if (goSaveScoreBtn) goSaveScoreBtn.classList.add('hidden');
+          return;
+        }
         const saved = sanitizeName(save.playerName);
         if (saveNameBtn && playerNameInput) {
           const typedTitle = sanitizeName(playerNameInput.value);
@@ -3169,10 +3460,12 @@
       }
 
       function syncPlayerInputs() {
-        if (playerNameInput) playerNameInput.value = save.playerName || '';
-        if (goNameInput) goNameInput.value = save.playerName || '';
-        if (lbMyName) lbMyName.textContent = save.playerName || 'Unnamed Player';
+        const displayName = (authUser && authLockedTag) ? authLockedTag : (save.playerName || '');
+        if (playerNameInput) playerNameInput.value = displayName;
+        if (goNameInput) goNameInput.value = displayName;
+        if (lbMyName) lbMyName.textContent = displayName || 'Unnamed Player';
         if (lbMyBest) lbMyBest.textContent = String(save.highScore || 0);
+        syncAuthUI();
         updateNameSaveButtons();
       }
 
@@ -3186,20 +3479,21 @@
 
       function upsertLocalLeaderboard(name, bestScore) {
         if (!name || bestScore <= 0) return;
+        const pid = getActivePlayerId();
         const key = normalizeUsernameKey(name);
         const list = Array.isArray(save.localLeaderboard) ? save.localLeaderboard : [];
         // Never overwrite another player's username locally
-        if (list.some(entry => entry && entry.id !== save.playerId && normalizeUsernameKey(entry.name) === key)) {
+        if (list.some(entry => entry && entry.id !== pid && entry.id !== save.playerId && normalizeUsernameKey(entry.name) === key)) {
           return;
         }
-        const existing = list.find(entry => entry.id === save.playerId);
+        const existing = list.find(entry => entry.id === pid);
         if (existing) {
           existing.name = name;
           if (bestScore > existing.score) existing.score = bestScore;
           existing.updatedAt = Date.now();
         } else {
           list.push({
-            id: save.playerId,
+            id: pid,
             name,
             score: bestScore,
             updatedAt: Date.now()
@@ -3242,6 +3536,252 @@
           });
         }
         return fbLoadPromise;
+      }
+
+      async function getAuthClient() {
+        if (!isFirebaseConfigured) return null;
+        if (fbAuthState) return fbAuthState;
+        if (!fbAuthPromise) {
+          fbAuthPromise = (async () => {
+            const [appMod, authMod] = await Promise.all([
+              import('https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js'),
+              import('https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js')
+            ]);
+            const app = appMod.getApps().length
+              ? appMod.getApps()[0]
+              : appMod.initializeApp(FIREBASE_CONFIG);
+            const auth = authMod.getAuth(app);
+            fbAuthState = {
+              auth,
+              GoogleAuthProvider: authMod.GoogleAuthProvider,
+              signInWithPopup: authMod.signInWithPopup,
+              signOut: authMod.signOut,
+              onAuthStateChanged: authMod.onAuthStateChanged
+            };
+            // Observe auth state changes (store ONLY user.uid — zero PII!)
+            authMod.onAuthStateChanged(auth, (fbUser) => {
+              if (fbUser && fbUser.uid) {
+                handleSignedInUid(fbUser.uid);
+              } else {
+                authUser = null;
+                authLockedTag = '';
+                if (save.authHint) {
+                  save.authHint = false;
+                  persistSave();
+                }
+                syncPlayerInputs();
+              }
+            });
+            return fbAuthState;
+          })().catch((err) => {
+            fbAuthPromise = null;
+            throw err;
+          });
+        }
+        return fbAuthPromise;
+      }
+
+      async function handleSignedInUid(uid) {
+        if (!uid) return;
+        authUser = { uid }; // Privacy guarantee: never keep displayName, email, or photoURL
+        save.authHint = true;
+        persistSave();
+        showAuthStatus('');
+        try {
+          const fb = await getFirestoreClient();
+          const userRef = fb.doc(fb.db, 'users', uid);
+          const snap = await fb.getDoc(userRef);
+          if (snap.exists()) {
+            const data = snap.data() || {};
+            const cloudTag = String(data.tag || '').trim();
+            const cloudBest = Number(data.bestScore) || 0;
+            if (isValidGamertag(cloudTag)) {
+              authLockedTag = cloudTag;
+              save.playerName = cloudTag;
+              const guestBest = Number(save.highScore) || 0;
+              const mergedBest = Math.max(guestBest, cloudBest);
+              save.highScore = mergedBest;
+              persistSave();
+              // If local guest score beat cloud best, sync it up cleanly
+              if (mergedBest > cloudBest && mergedBest > 0) {
+                await fb.setDoc(userRef, {
+                  tag: cloudTag,
+                  bestScore: Math.floor(mergedBest),
+                  updatedAt: fb.serverTimestamp()
+                });
+                await fb.setDoc(fb.doc(fb.db, 'leaderboard', uid), {
+                  name: cloudTag,
+                  score: Math.floor(mergedBest),
+                  updatedAt: fb.serverTimestamp()
+                });
+                showAuthStatus(`Synced guest best: ${mergedBest}`);
+              }
+              syncPlayerInputs();
+              syncHud();
+              if (!leaderboardModal.classList.contains('hidden')) {
+                loadAndRenderLeaderboard();
+              }
+              return;
+            }
+          }
+          // No gamertag yet — prompt user to pick one (NEVER pre-filled with real name!)
+          authLockedTag = '';
+          if (authTagInput) authTagInput.value = '';
+          syncPlayerInputs();
+        } catch (err) {
+          authLockedTag = '';
+          showAuthStatus('Signed in, but profile could not load. Try again.', true);
+          syncPlayerInputs();
+        }
+      }
+
+      async function handleGoogleSignIn() {
+        if (authBusy || !isFirebaseConfigured) return;
+        authBusy = true;
+        showAuthStatus('Opening sign-in...');
+        if (authSignInBtn) authSignInBtn.disabled = true;
+        try {
+          const authClient = await getAuthClient();
+          const provider = new authClient.GoogleAuthProvider();
+          // Request minimal profile; we still discard everything except uid!
+          provider.setCustomParameters({ prompt: 'select_account' });
+          const cred = await authClient.signInWithPopup(authClient.auth, provider);
+          const uid = cred && cred.user ? cred.user.uid : '';
+          if (uid) {
+            await handleSignedInUid(uid);
+          } else {
+            showAuthStatus('Sign-in did not complete.', true);
+          }
+        } catch (err) {
+          const code = err && err.code ? String(err.code) : '';
+          if (code === 'auth/popup-closed-by-user' || code === 'auth/cancelled-popup-request') {
+            showAuthStatus('');
+          } else if (code === 'auth/unauthorized-domain') {
+            showAuthStatus('Add 3xample.ca to Firebase Auth authorized domains.', true);
+          } else {
+            showAuthStatus('Could not sign in. Guest play still works!', true);
+          }
+        } finally {
+          authBusy = false;
+          if (authSignInBtn) authSignInBtn.disabled = false;
+        }
+      }
+
+      async function handleGoogleSignOut() {
+        if (authBusy) return;
+        authBusy = true;
+        try {
+          if (fbAuthState) {
+            await fbAuthState.signOut(fbAuthState.auth);
+          }
+        } catch (e) {}
+        authUser = null;
+        authLockedTag = '';
+        save.authHint = false;
+        persistSave();
+        showAuthStatus('Signed out — playing as guest.');
+        syncPlayerInputs();
+        if (!leaderboardModal.classList.contains('hidden')) {
+          loadAndRenderLeaderboard();
+        }
+        authBusy = false;
+      }
+
+      async function handleLockGamertag() {
+        if (authBusy || !authUser || !authUser.uid) return;
+        const raw = authTagInput ? authTagInput.value.trim() : '';
+        if (!isValidGamertag(raw)) {
+          if (authSetupNote) {
+            authSetupNote.textContent = 'Use 3–16 letters, numbers, or _ only.';
+            authSetupNote.className = 'mt-1 text-[10px] font-bold text-rose-400 min-h-[14px]';
+          }
+          if (authTagInput) authTagInput.focus();
+          return;
+        }
+
+        authBusy = true;
+        if (authLockTagBtn) authLockTagBtn.textContent = '...';
+        if (authSetupNote) {
+          authSetupNote.textContent = 'Checking tag availability...';
+          authSetupNote.className = 'mt-1 text-[10px] font-semibold text-[#23201E] min-h-[14px]';
+        }
+
+        try {
+          const fb = await getFirestoreClient();
+          const uid = authUser.uid;
+          const key = raw.toLowerCase();
+
+          // Check existing leaderboard docs to protect legacy names
+          const lbSnap = await fb.getDocs(fb.collection(fb.db, 'leaderboard'));
+          let takenByOther = false;
+          lbSnap.forEach((d) => {
+            if (d.id !== uid && d.id !== save.playerId && normalizeUsernameKey((d.data() || {}).name) === key) {
+              takenByOther = true;
+            }
+          });
+          if (takenByOther) {
+            if (authSetupNote) {
+              authSetupNote.textContent = 'Tag already taken — try another.';
+              authSetupNote.className = 'mt-1 text-[10px] font-bold text-rose-400 min-h-[14px]';
+            }
+            return;
+          }
+
+          // Check /usernames/{key} claim (allow same-device guest claim upgrade seamlessly)
+          const claimRef = fb.doc(fb.db, 'usernames', key);
+          const existingClaim = await fb.getDoc(claimRef).catch(() => null);
+          if (existingClaim && existingClaim.exists()) {
+            const owner = String((existingClaim.data() || {}).playerId || '');
+            if (owner !== uid && owner !== save.playerId) {
+              if (authSetupNote) {
+                authSetupNote.textContent = 'Tag already taken — try another.';
+                authSetupNote.className = 'mt-1 text-[10px] font-bold text-rose-400 min-h-[14px]';
+              }
+              return;
+            }
+          } else {
+            await fb.setDoc(claimRef, {
+              playerId: uid,
+              name: raw,
+              createdAt: fb.serverTimestamp()
+            });
+          }
+
+          // Merge local guest best score (if > 0) into users/{uid} & leaderboard/{uid}
+          const guestBest = Math.max(0, Math.floor(Number(save.highScore) || 0));
+          await fb.setDoc(fb.doc(fb.db, 'users', uid), {
+            tag: raw,
+            bestScore: guestBest,
+            updatedAt: fb.serverTimestamp()
+          });
+
+          if (guestBest > 0) {
+            await fb.setDoc(fb.doc(fb.db, 'leaderboard', uid), {
+              name: raw,
+              score: guestBest,
+              updatedAt: fb.serverTimestamp()
+            });
+          }
+
+          authLockedTag = raw;
+          save.playerName = raw;
+          save.submittedBest = Math.max(save.submittedBest || 0, guestBest);
+          persistSave();
+          showAuthStatus(guestBest > 0 ? `Locked @${raw} & merged best ${guestBest}!` : `Locked @${raw}!`);
+          syncPlayerInputs();
+          syncHud();
+          if (!leaderboardModal.classList.contains('hidden')) {
+            loadAndRenderLeaderboard();
+          }
+        } catch (err) {
+          if (authSetupNote) {
+            authSetupNote.textContent = 'Could not lock tag. Check rules & try again.';
+            authSetupNote.className = 'mt-1 text-[10px] font-bold text-rose-400 min-h-[14px]';
+          }
+        } finally {
+          authBusy = false;
+          if (authLockTagBtn) authLockTagBtn.textContent = 'Lock';
+        }
       }
 
       function normalizeUsernameKey(raw) {
@@ -3335,7 +3875,9 @@
       }
 
       async function submitScoreToLeaderboard(bestScore) {
-        const name = sanitizeName(save.playerName);
+        const pid = getActivePlayerId();
+        const isLocked = Boolean(authUser && authLockedTag);
+        const name = isLocked ? authLockedTag : sanitizeName(save.playerName);
         if (!name) return { ok: false, message: 'Add your name to save your score' };
         if (bestScore <= 0) return { ok: false, message: 'Score at least 1 point to rank' };
 
@@ -3350,18 +3892,20 @@
           const key = normalizeUsernameKey(name);
 
           // Safety check: NEVER overwrite another player's username
-          const lbSnap = await fb.getDocs(fb.collection(fb.db, 'leaderboard'));
-          let takenByOther = false;
-          lbSnap.forEach((d) => {
-            if (d.id !== save.playerId && normalizeUsernameKey((d.data() || {}).name) === key) {
-              takenByOther = true;
+          if (!isLocked) {
+            const lbSnap = await fb.getDocs(fb.collection(fb.db, 'leaderboard'));
+            let takenByOther = false;
+            lbSnap.forEach((d) => {
+              if (d.id !== pid && normalizeUsernameKey((d.data() || {}).name) === key) {
+                takenByOther = true;
+              }
+            });
+            if (takenByOther) {
+              return { ok: false, message: 'Username already exists' };
             }
-          });
-          if (takenByOther) {
-            return { ok: false, message: 'Username already exists' };
           }
 
-          const ref = fb.doc(fb.db, 'leaderboard', save.playerId);
+          const ref = fb.doc(fb.db, 'leaderboard', pid);
           const snap = await fb.getDoc(ref);
           const existingScore = snap.exists() ? (Number(snap.data().score) || 0) : 0;
           const existingName = snap.exists() ? String(snap.data().name || '') : '';
@@ -3376,6 +3920,21 @@
             score: nextScore,
             updatedAt: fb.serverTimestamp()
           });
+          // Sync bestScore to private users/{uid} doc if locked (strictly no PII)
+          if (isLocked) {
+            try {
+              const userRef = fb.doc(fb.db, 'users', pid);
+              const uSnap = await fb.getDoc(userRef);
+              const uBest = uSnap.exists() ? (Number(uSnap.data().bestScore) || 0) : 0;
+              if (nextScore > uBest) {
+                await fb.setDoc(userRef, {
+                  tag: authLockedTag,
+                  bestScore: nextScore,
+                  updatedAt: fb.serverTimestamp()
+                });
+              }
+            } catch (e) {}
+          }
           save.submittedBest = nextScore;
           persistSave();
           return {
@@ -3398,13 +3957,13 @@
         const list = Array.isArray(save.localDailyLeaderboard[dayKey])
           ? save.localDailyLeaderboard[dayKey]
           : [];
-        const existing = list.find(entry => entry && entry.id === save.playerId);
+        const existing = list.find(entry => entry && entry.id === getActivePlayerId());
         if (existing) {
           existing.name = name;
           if (bestScore > existing.score) existing.score = bestScore;
           existing.updatedAt = Date.now();
         } else {
-          list.push({ id: save.playerId, name, score: bestScore, updatedAt: Date.now() });
+          list.push({ id: getActivePlayerId(), name, score: bestScore, updatedAt: Date.now() });
         }
         list.sort((a, b) => b.score - a.score || (a.updatedAt || 0) - (b.updatedAt || 0));
         save.localDailyLeaderboard[dayKey] = list.slice(0, 50);
@@ -3412,7 +3971,8 @@
       }
 
       async function submitDailyScoreToLeaderboard(dayKey, bestScore) {
-        const name = sanitizeName(save.playerName);
+        const pid = getActivePlayerId();
+        const name = (authUser && authLockedTag) ? authLockedTag : sanitizeName(save.playerName);
         if (!name) return { ok: false, message: 'Add your name to save your score' };
         if (bestScore <= 0) return { ok: false, message: 'Score at least 1 point to rank' };
 
@@ -3424,7 +3984,7 @@
 
         try {
           const fb = await getFirestoreClient();
-          const ref = fb.doc(fb.db, 'daily_leaderboard', dayKey, 'scores', save.playerId);
+          const ref = fb.doc(fb.db, 'daily_leaderboard', dayKey, 'scores', pid);
           const snap = await fb.getDoc(ref);
           const existingScore = snap.exists() ? (Number(snap.data().score) || 0) : 0;
           const nextScore = Math.max(existingScore, Math.floor(bestScore));
@@ -3517,7 +4077,7 @@
         const rawList = isDaily
           ? (cachedDailyEntriesByDate[activeDayKey] || (save.localDailyLeaderboard && save.localDailyLeaderboard[activeDayKey]) || [])
           : (cachedGlobalEntries.length ? cachedGlobalEntries : (save.localLeaderboard || []));
-        const others = rawList.filter(e => e && e.id !== save.playerId && (Number(e.score) || 0) > 0);
+        const others = rawList.filter(e => e && e.id !== getActivePlayerId() && (Number(e.score) || 0) > 0);
         if (!others.length) {
           return isDaily
             ? `First on Daily #${getDailyNumber(activeDayKey)} — share to challenge friends`
@@ -3648,7 +4208,7 @@
           : (mode === 'global' ? 'Live scores across all players' : 'Scores saved on this device');
 
         const myBestVal = isDaily ? getCurrentDailyBest(activeDayKey) : (save.highScore || 0);
-        const myIdx = entries.findIndex(e => e.id === save.playerId);
+        const myIdx = entries.findIndex(e => e.id === getActivePlayerId());
         if (myIdx >= 0) {
           lbMyRank.textContent = `Rank #${myIdx + 1}`;
           lbMyBest.textContent = String(Math.max(myBestVal, entries[myIdx].score || 0));
@@ -3666,7 +4226,7 @@
         }
 
         entries.forEach((entry, idx) => {
-          const isMe = entry.id === save.playerId;
+          const isMe = entry.id === getActivePlayerId();
           const row = document.createElement('div');
           row.className = isMe
             ? 'flex items-center gap-3 rounded-xl bg-[var(--mac-green)] border-[2.5px] border-[#23201E] px-3 py-2.5 shadow-[3px_3px_0_#23201E]'
@@ -4021,6 +4581,7 @@
           state = 'title';
           titleOverlay.classList.remove('hidden');
           scoreContainer.classList.add('opacity-0');
+          initTitleDemo();
           syncPlayerInputs();
           syncHud();
           return;
@@ -4029,6 +4590,7 @@
         state = 'title';
         titleOverlay.classList.remove('hidden');
         scoreContainer.classList.add('opacity-0');
+        initTitleDemo();
         syncPlayerInputs();
         syncHud();
       }
@@ -4437,6 +4999,11 @@
       });
 
       async function handleSaveTitleName(autoStart = false) {
+        if (authUser && authLockedTag) {
+          clearNameRequiredError();
+          if (autoStart) startGame();
+          return true;
+        }
         if (nameCheckBusy) return false;
         const typed = sanitizeName(playerNameInput.value);
         if (!typed) {
@@ -4526,6 +5093,7 @@
         hideModal(gameOverOverlay);
         titleOverlay.classList.remove('hidden');
         scoreContainer.classList.add('opacity-0');
+        initTitleDemo();
         syncPlayerInputs();
         syncHud();
       };
@@ -4571,6 +5139,15 @@
           lbActiveTab = 'daily';
           loadAndRenderLeaderboard();
         };
+      }
+      if (authSignInBtn) authSignInBtn.onclick = handleGoogleSignIn;
+      if (authSignOutBtn) authSignOutBtn.onclick = handleGoogleSignOut;
+      if (authCancelBtn) authCancelBtn.onclick = handleGoogleSignOut;
+      if (authLockTagBtn) authLockTagBtn.onclick = handleLockGamertag;
+      if (authTagInput) {
+        authTagInput.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') handleLockGamertag();
+        });
       }
       openLeaderboardBtn.onclick = openLeaderboard;
       goLeaderboardBtn.onclick = openLeaderboard;
@@ -4667,10 +5244,16 @@
         // Pre-warm leaderboard caches so Game Over rank feedback is instant
         refreshBoardCache('global').catch(() => {});
         refreshBoardCache('daily').catch(() => {});
+        // Only load Firebase Auth automatically for returning signed-in players (zero cost/popups for guests!)
+        if (save.authHint && isFirebaseConfigured) {
+          getAuthClient().catch(() => {});
+        }
 
         // Launch interactive playable tutorial once for new players — unless arriving via a Challenge link!
         if (!save.seenTutorial && !activeChallenge) {
           startTutorial();
+        } else {
+          initTitleDemo();
         }
       };
     })();

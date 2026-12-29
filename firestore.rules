@@ -1,10 +1,39 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
+    match /users/{uid} {
+      // Private profile doc: strictly owner read/write, NEVER stores email/name/photo
+      allow read: if request.auth != null && request.auth.uid == uid;
+
+      allow create: if request.auth != null
+        && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['tag', 'bestScore', 'updatedAt'])
+        && request.resource.data.tag is string
+        && request.resource.data.tag.matches('^[A-Za-z0-9_]{3,16}$')
+        && request.resource.data.bestScore is int
+        && request.resource.data.bestScore >= 0
+        && request.resource.data.bestScore <= 99999
+        && request.resource.data.updatedAt == request.time;
+
+      allow update: if request.auth != null
+        && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['tag', 'bestScore', 'updatedAt'])
+        && request.resource.data.tag == resource.data.tag
+        && request.resource.data.bestScore is int
+        && request.resource.data.bestScore >= resource.data.bestScore
+        && request.resource.data.bestScore <= 99999
+        && request.resource.data.updatedAt == request.time;
+
+      allow delete: if false;
+    }
+
     match /leaderboard/{playerId} {
       allow read: if true;
 
-      allow create: if request.resource.data.keys().hasOnly(['name', 'score', 'updatedAt'])
+      // Guests can write unclaimed IDs; once a uid owns /users/{playerId}, only that auth user can update it
+      allow create: if (!exists(/databases/$(database)/documents/users/$(playerId))
+          || (request.auth != null && request.auth.uid == playerId))
+        && request.resource.data.keys().hasOnly(['name', 'score', 'updatedAt'])
         && request.resource.data.name is string
         && request.resource.data.name.size() >= 1
         && request.resource.data.name.size() <= 20
@@ -13,7 +42,9 @@ service cloud.firestore {
         && request.resource.data.score <= 99999
         && request.resource.data.updatedAt == request.time;
 
-      allow update: if request.resource.data.keys().hasOnly(['name', 'score', 'updatedAt'])
+      allow update: if (!exists(/databases/$(database)/documents/users/$(playerId))
+          || (request.auth != null && request.auth.uid == playerId))
+        && request.resource.data.keys().hasOnly(['name', 'score', 'updatedAt'])
         && request.resource.data.name is string
         && request.resource.data.name.size() >= 1
         && request.resource.data.name.size() <= 20
