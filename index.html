@@ -505,12 +505,136 @@
 
     /* ===== 3. STORY WINDOW (SYSTEM_LOG.DOC) ===== */
     .story-intro {
-      margin: 0 0 18px;
+      margin: 0 0 20px;
       font-family: var(--font-mono);
       font-size: 12px;
       font-weight: 700;
       color: var(--mac-muted);
     }
+    .story-orbit-stage {
+      position: relative;
+      display: grid;
+      grid-template-columns: 1fr;
+      justify-items: center;
+      gap: 20px;
+      margin-bottom: 24px;
+      padding: 8px 0;
+    }
+    .story-orbit-ring {
+      display: none;
+    }
+    .story-circle {
+      position: relative;
+      z-index: 1;
+      width: min(336px, 100%);
+      aspect-ratio: 1 / 1;
+      border-radius: 999px;
+      border: 3px solid var(--mac-ink);
+      background: var(--mac-cream-alt);
+      box-shadow: 6px 6px 0 var(--mac-ink);
+      padding: 28px 30px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      gap: 8px;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    .story-circle:hover {
+      transform: translate(-2px, -2px);
+      box-shadow: 8px 8px 0 var(--mac-ink);
+    }
+    .story-circle.is-break {
+      background: var(--mac-cream);
+      border-color: var(--mac-ink);
+      box-shadow: 6px 6px 0 var(--mac-accent), 6px 6px 0 3px var(--mac-ink);
+    }
+    .story-circle h3 {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 900;
+      line-height: 1.2;
+      letter-spacing: -0.015em;
+    }
+    .story-circle p {
+      margin: 0;
+      font-size: 11.8px;
+      line-height: 1.4;
+      color: #36312B;
+      max-width: 27ch;
+    }
+    .story-anim-badge {
+      width: 72px;
+      height: 72px;
+      border-radius: 999px;
+      border: 2.5px solid var(--mac-ink);
+      background: var(--mac-cream);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      margin-bottom: 2px;
+    }
+    .story-circle.is-break .story-anim-badge {
+      background: var(--mac-cream-alt);
+    }
+
+    /* Story card custom animations */
+    @keyframes storyOrbCircle {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    .anim-orb-orbit {
+      transform-origin: 36px 36px;
+      animation: storyOrbCircle 3.2s linear infinite;
+    }
+    @keyframes storyDiamondJumpA {
+      0%, 100% { transform: translate(0, 0) scale(1); }
+      45% { transform: translate(-2px, -11px) scale(1.18); }
+      70% { transform: translate(0, -2px) scale(0.95); }
+    }
+    @keyframes storyDiamondJumpB {
+      0%, 100% { transform: translate(0, 0) scale(0.95); }
+      50% { transform: translate(2px, -9px) scale(1.16); }
+    }
+    @keyframes storySparkle {
+      0%, 100% { opacity: 0.15; transform: scale(0.6); }
+      50% { opacity: 1; transform: scale(1.15); }
+    }
+    .anim-diamond-a {
+      transform-origin: 24px 36px;
+      animation: storyDiamondJumpA 1.5s ease-in-out infinite;
+    }
+    .anim-diamond-b {
+      transform-origin: 48px 34px;
+      animation: storyDiamondJumpB 1.75s ease-in-out 0.45s infinite;
+    }
+    .anim-sparkle-1 {
+      transform-origin: 18px 18px;
+      animation: storySparkle 1.3s ease-in-out infinite;
+    }
+    .anim-sparkle-2 {
+      transform-origin: 54px 16px;
+      animation: storySparkle 1.3s ease-in-out 0.6s infinite;
+    }
+    @keyframes storySpikesSpin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    @keyframes storyCorePulse {
+      0%, 100% { transform: scale(0.92); }
+      50% { transform: scale(1.12); }
+    }
+    .anim-spikes-spin {
+      transform-origin: 36px 36px;
+      animation: storySpikesSpin 5.2s linear infinite;
+    }
+    .anim-break-core {
+      transform-origin: 36px 36px;
+      animation: storyCorePulse 1.6s ease-in-out infinite;
+    }
+
     .story-grid {
       display: flex;
       flex-direction: column;
@@ -731,13 +855,47 @@
       .hero-grid { grid-template-columns: 1.45fr 1fr; gap: 28px; }
       .track-grid { grid-template-columns: 1fr 1fr; }
       .cheats-grid { grid-template-columns: 1fr 1fr; gap: 14px; }
+      .story-orbit-stage {
+        grid-template-columns: 1fr 1fr;
+        gap: 28px 40px;
+        padding: 12px 16px 18px;
+      }
+      .story-orbit-ring {
+        display: block;
+        position: absolute;
+        left: 50%;
+        top: 50%;
+        width: 490px;
+        height: 490px;
+        transform: translate(-50%, -50%);
+        border-radius: 999px;
+        border: 2.5px dashed rgba(35, 32, 30, 0.24);
+        pointer-events: none;
+        z-index: 0;
+      }
+      .story-circle.is-left { justify-self: end; width: 356px; }
+      .story-circle.is-right { justify-self: start; width: 356px; }
+      .story-circle.is-break {
+        grid-column: 1 / -1;
+        justify-self: center;
+        width: 384px;
+        margin-top: -12px;
+      }
+      .story-circle.is-break p { max-width: 30ch; }
     }
     @media (max-width: 520px) {
       .mac-badge { display: none; }
       .story-row { grid-template-columns: 1fr; }
     }
     @media (prefers-reduced-motion: reduce) {
-      .orb-spinner { animation: none; }
+      .orb-spinner,
+      .anim-orb-orbit,
+      .anim-diamond-a,
+      .anim-diamond-b,
+      .anim-sparkle-1,
+      .anim-sparkle-2,
+      .anim-spikes-spin,
+      .anim-break-core { animation: none; }
       html { scroll-behavior: auto; }
     }
   </style>
@@ -835,48 +993,76 @@
       <div class="mac-body">
         <p class="story-intro">// recovered memory dump — sector 1984.orbit</p>
 
+        <div class="story-orbit-stage">
+          <div class="story-orbit-ring" aria-hidden="true"></div>
+
+          <!-- Left Circle: Orb circling around -->
+          <article class="story-circle is-left">
+            <div class="story-anim-badge" aria-hidden="true">
+              <svg width="72" height="72" viewBox="0 0 72 72" fill="none">
+                <circle cx="36" cy="36" r="24" stroke="#23201E" stroke-opacity="0.28" stroke-width="2" stroke-dasharray="4 4"/>
+                <circle cx="36" cy="36" r="11" fill="var(--mac-cream-alt)" stroke="#23201E" stroke-width="2"/>
+                <g class="anim-orb-orbit">
+                  <path d="M36 12 A24 24 0 0 1 56 23" stroke="#23201E" stroke-width="3.5" stroke-linecap="round" stroke-dasharray="3.5 3.5"/>
+                  <circle cx="56" cy="23" r="6.8" fill="#23201E"/>
+                  <circle cx="53.8" cy="20.8" r="2.2" fill="#FAF5EB"/>
+                </g>
+              </svg>
+            </div>
+            <h3>What is the Orb?</h3>
+            <p>Inside an aging 1984 desktop monitor, a single rogue Pixel Orb refuses to sit still inside the screensaver. Its job was simple: loop quietly forever. Instead, it discovered Diamonds—raw fragments of compressed light leaking between two orbital tracks.</p>
+          </article>
+
+          <!-- Right Circle: Diamonds shining & jumping around -->
+          <article class="story-circle is-right">
+            <div class="story-anim-badge" aria-hidden="true">
+              <svg width="72" height="72" viewBox="0 0 72 72" fill="none">
+                <polygon points="30,52 36,36 42,52" fill="#23201E"/>
+                <g class="anim-diamond-a">
+                  <rect x="17" y="29" width="13" height="13" rx="1.5" transform="rotate(45 23.5 35.5)" fill="var(--mac-accent)" stroke="#23201E" stroke-width="2.4"/>
+                  <rect x="21.5" y="33.5" width="4" height="4" transform="rotate(45 23.5 35.5)" fill="#FAF5EB"/>
+                </g>
+                <g class="anim-diamond-b">
+                  <rect x="42" y="27" width="11" height="11" rx="1.5" transform="rotate(45 47.5 32.5)" fill="var(--mac-accent)" stroke="#23201E" stroke-width="2.2"/>
+                  <rect x="45.8" y="30.8" width="3.4" height="3.4" transform="rotate(45 47.5 32.5)" fill="#FAF5EB"/>
+                </g>
+                <g class="anim-sparkle-1">
+                  <path d="M18 12V22M13 17H23" stroke="#23201E" stroke-width="2" stroke-linecap="round"/>
+                </g>
+                <g class="anim-sparkle-2">
+                  <path d="M54 11V20M49.5 15.5H58.5" stroke="#23201E" stroke-width="2" stroke-linecap="round"/>
+                </g>
+              </svg>
+            </div>
+            <h3>Why jump Spikes for Diamonds?</h3>
+            <p>Every Spike is a corrupted system error guarding the ring. The Orb hops between tracks to dodge the bugs and swallow Diamonds, building pure kinetic charge in its core.</p>
+          </article>
+
+          <!-- Bottom-Center Circle: Spikes rotating around Break Mode core -->
+          <article class="story-circle is-break">
+            <div class="story-anim-badge" aria-hidden="true">
+              <svg width="72" height="72" viewBox="0 0 72 72" fill="none">
+                <g class="anim-spikes-spin">
+                  <circle cx="36" cy="36" r="22" stroke="#23201E" stroke-width="1.8" stroke-dasharray="3 4"/>
+                  <polygon points="36,4 31.5,14 40.5,14" fill="#23201E"/>
+                  <polygon points="63.7,20 53.5,21.5 58,29.3" fill="#23201E"/>
+                  <polygon points="63.7,52 58,42.7 53.5,50.5" fill="#23201E"/>
+                  <polygon points="36,68 40.5,58 31.5,58" fill="#23201E"/>
+                  <polygon points="8.3,52 18.5,50.5 14,42.7" fill="#23201E"/>
+                  <polygon points="8.3,20 14,29.3 18.5,21.5" fill="#23201E"/>
+                </g>
+                <g class="anim-break-core">
+                  <circle cx="36" cy="36" r="12" fill="var(--mac-accent)" stroke="#23201E" stroke-width="2.6"/>
+                  <circle cx="36" cy="36" r="4.5" fill="#FAF5EB" stroke="#23201E" stroke-width="1.8"/>
+                </g>
+              </svg>
+            </div>
+            <h3>Why Break Mode smashes Spikes</h3>
+            <p>Collect enough Diamonds and the center meter overloads, triggering Break Mode (5 seconds of magnet pull). Overcharged with light, the Orb stops dodging and becomes an unstoppable wrecking ball—turning every Spike it touches into harmless dust and +5 bonus points.</p>
+          </article>
+        </div>
+
         <div class="story-grid">
-          <article class="story-row">
-            <div class="story-icon" aria-hidden="true">
-              <svg width="36" height="36" viewBox="0 0 36 36" fill="none">
-                <circle cx="18" cy="18" r="13" stroke="#23201E" stroke-width="2" stroke-dasharray="3 3"/>
-                <circle cx="18" cy="18" r="7.5" fill="#23201E"/>
-                <circle cx="15.5" cy="15.5" r="2.2" fill="#FAF5EB"/>
-              </svg>
-            </div>
-            <div>
-              <h3>What is the Orb?</h3>
-              <p>Inside an aging 1984 desktop monitor, a single rogue Pixel Orb refuses to sit still inside the screensaver. Its job was simple: loop quietly forever. Instead, it discovered Diamonds—raw fragments of compressed light leaking between two orbital tracks.</p>
-            </div>
-          </article>
-
-          <article class="story-row">
-            <div class="story-icon" aria-hidden="true">
-              <svg width="36" height="36" viewBox="0 0 36 36" fill="none">
-                <polygon points="10,27 16,13 22,27" fill="#23201E"/>
-                <rect x="21" y="7" width="8" height="8" transform="rotate(45 25 11)" fill="var(--mac-accent)" stroke="#23201E" stroke-width="2"/>
-                <path d="M8 14 C12 7, 19 6, 23 9" stroke="#23201E" stroke-width="2" stroke-dasharray="2.5 2.5" stroke-linecap="round"/>
-              </svg>
-            </div>
-            <div>
-              <h3>Why jump Spikes for Diamonds?</h3>
-              <p>Every Spike is a corrupted system error guarding the ring. The Orb hops between tracks to dodge the bugs and swallow Diamonds, building pure kinetic charge in its core.</p>
-            </div>
-          </article>
-
-          <article class="story-row">
-            <div class="story-icon" aria-hidden="true">
-              <svg width="36" height="36" viewBox="0 0 36 36" fill="none">
-                <circle cx="18" cy="18" r="10" fill="var(--mac-accent)" stroke="#23201E" stroke-width="2.5"/>
-                <path d="M18 3V8M18 28V33M3 18H8M28 18H33M7.5 7.5L11 11M25 25L28.5 28.5M28.5 7.5L25 11M11 25L7.5 28.5" stroke="#23201E" stroke-width="2.2" stroke-linecap="round"/>
-              </svg>
-            </div>
-            <div>
-              <h3>Why Break Mode smashes Spikes</h3>
-              <p>Collect enough Diamonds and the center meter overloads, triggering Break Mode (5 seconds of magnet pull). Overcharged with light, the Orb stops dodging and becomes an unstoppable wrecking ball—turning every Spike it touches into harmless dust and +5 bonus points.</p>
-            </div>
-          </article>
-
           <article class="story-row">
             <div class="story-icon" aria-hidden="true">
               <svg width="36" height="36" viewBox="0 0 36 36" fill="none">
