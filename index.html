@@ -401,61 +401,191 @@
       gap: 12px;
       align-items: center;
     }
-    .spotlight-card {
-      background: var(--mac-cream-alt);
-      border: 2.5px solid var(--mac-ink);
-      border-radius: 14px;
-      padding: 18px;
-      box-shadow: 4px 4px 0 var(--mac-ink);
+    /* Live Mobile-Phone Playable Frame inside README.TXT */
+    .phone-wrap {
       display: flex;
       flex-direction: column;
       align-items: center;
-      text-align: center;
       gap: 10px;
     }
-    .spotlight-label {
-      font-family: var(--font-mono);
-      font-size: 10.5px;
-      font-weight: 800;
-      letter-spacing: 0.12em;
-      text-transform: uppercase;
-      color: var(--mac-muted);
+    .phone-frame {
+      position: relative;
+      width: 244px;
+      padding: 9px;
+      border-radius: 32px;
+      border: 3.5px solid var(--mac-ink);
+      background: var(--mac-ink);
+      box-shadow: 7px 7px 0 var(--mac-accent), 7px 7px 0 3px var(--mac-ink);
+      user-select: none;
+      -webkit-user-select: none;
     }
-    .spotlight-orbit {
-      width: 128px;
-      height: 128px;
+    .phone-screen {
+      position: relative;
+      width: 100%;
+      height: 332px;
+      border-radius: 23px;
+      overflow: hidden;
+      background: var(--mac-cream);
+      border: 2px solid var(--mac-ink);
+      cursor: pointer;
+      touch-action: manipulation;
     }
-    @keyframes hubSpin {
-      from { transform: rotate(0deg); }
-      to { transform: rotate(360deg); }
+    .phone-notch {
+      position: absolute;
+      top: 8px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 56px;
+      height: 11px;
+      border-radius: 999px;
+      background: var(--mac-ink);
+      z-index: 6;
+      pointer-events: none;
     }
-    .orb-spinner {
-      transform-origin: 64px 64px;
-      animation: hubSpin 5.5s linear infinite;
-    }
-    .spotlight-name {
-      font-size: 24px;
-      font-weight: 900;
-      letter-spacing: -0.03em;
-      line-height: 1;
-    }
-    .spotlight-meta {
+    .phone-hud {
+      position: absolute;
+      top: 24px;
+      left: 10px;
+      right: 10px;
       display: flex;
-      flex-wrap: wrap;
-      justify-content: center;
-      gap: 6px;
+      align-items: center;
+      justify-content: space-between;
+      z-index: 5;
+      pointer-events: none;
     }
-    .chip {
+    .phone-pill {
       font-family: var(--font-mono);
-      font-size: 10px;
+      font-size: 9px;
       font-weight: 800;
-      padding: 3px 8px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 2px 7px;
       border-radius: 999px;
       border: 1.5px solid var(--mac-ink);
       background: var(--mac-cream);
+      color: var(--mac-ink);
+    }
+    .phone-pill.is-live {
+      background: var(--mac-accent);
+    }
+    .phone-score {
+      font-family: var(--font-sans);
+      font-size: 20px;
+      font-weight: 900;
+      line-height: 1;
+      color: var(--mac-ink);
+      font-variant-numeric: tabular-nums;
+    }
+    #phoneCanvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+    .phone-hint {
+      position: absolute;
+      bottom: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 5;
+      pointer-events: none;
+      white-space: nowrap;
+      font-family: var(--font-mono);
+      font-size: 9.5px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
       text-transform: uppercase;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 2px solid var(--mac-ink);
+      background: var(--mac-accent);
+      color: var(--mac-ink);
+      box-shadow: 2px 2px 0 var(--mac-ink);
+    }
+    .phone-homebar {
+      position: absolute;
+      bottom: 6px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 68px;
+      height: 3.5px;
+      border-radius: 999px;
+      background: rgba(35, 32, 30, 0.35);
+      z-index: 6;
+      pointer-events: none;
+    }
+    .phone-overlay {
+      position: absolute;
+      inset: 0;
+      z-index: 8;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      padding: 18px;
+      text-align: center;
+      background: rgba(250, 245, 235, 0.9);
+      backdrop-filter: blur(2px);
+    }
+    .phone-overlay.open { display: flex; }
+    .phone-over-title {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      padding: 2px 8px;
+      border-radius: 999px;
+      border: 2px solid var(--mac-ink);
+      background: var(--mac-accent);
+    }
+    .phone-over-score {
+      font-size: 40px;
+      font-weight: 900;
+      line-height: 1;
+      letter-spacing: -0.03em;
+      font-variant-numeric: tabular-nums;
+    }
+    .phone-over-btn {
+      width: 100%;
+      max-width: 164px;
+      padding: 8px 12px;
+      border-radius: 10px;
+      border: 2px solid var(--mac-ink);
+      background: var(--mac-ink);
+      color: var(--mac-cream);
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      text-decoration: none;
+      cursor: pointer;
+      box-shadow: 2.5px 2.5px 0 var(--mac-accent), 2.5px 2.5px 0 2px var(--mac-ink);
+    }
+    .phone-over-btn:hover { background: var(--mac-accent); color: var(--mac-ink); }
+    .phone-over-btn.alt {
+      background: var(--mac-cream);
+      color: var(--mac-ink);
+      box-shadow: 2px 2px 0 var(--mac-ink);
+    }
+    .phone-over-btn.alt:hover { background: var(--mac-accent); }
+    .phone-caption {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 800;
+      color: var(--mac-muted);
       letter-spacing: 0.04em;
     }
+    .phone-caption a {
+      color: var(--mac-ink);
+      text-decoration: none;
+      border-bottom: 2px solid var(--mac-ink);
+    }
+    .phone-caption a:hover { background: var(--mac-accent); }
 
     /* Live Top 3 Strip inside README.TXT */
     .live-strip {
@@ -784,31 +914,30 @@
             </div>
           </div>
 
-          <div class="spotlight-card">
-            <div class="spotlight-label">Flagship Cartridge</div>
-            <svg class="spotlight-orbit" viewBox="0 0 128 128" fill="none" aria-hidden="true">
-              <circle cx="64" cy="64" r="50" stroke="#23201E" stroke-opacity="0.22" stroke-width="2" stroke-dasharray="4 6"/>
-              <circle cx="64" cy="64" r="39" stroke="#23201E" stroke-width="3"/>
-              <circle cx="64" cy="64" r="24" stroke="#23201E" stroke-width="3"/>
-              <circle cx="64" cy="64" r="10" fill="var(--mac-cream)" stroke="#23201E" stroke-width="2.5"/>
-              <path d="M64 54 A10 10 0 0 1 73 68" stroke="var(--mac-accent)" stroke-width="3.5" stroke-linecap="round"/>
-              <!-- Diamonds -->
-              <rect x="77" y="42" width="10" height="10" transform="rotate(45 82 47)" fill="var(--mac-accent)" stroke="#23201E" stroke-width="2.5"/>
-              <rect x="41" y="76" width="10" height="10" transform="rotate(45 46 81)" fill="var(--mac-accent)" stroke="#23201E" stroke-width="2.5"/>
-              <!-- Spike -->
-              <polygon points="88,64 100,58 100,70" fill="#23201E"/>
-              <!-- Orbiting Player Orb -->
-              <g class="orb-spinner">
-                <path d="M64 25 A39 39 0 0 1 97 44" stroke="#23201E" stroke-width="4" stroke-linecap="round" stroke-dasharray="5 5"/>
-                <circle cx="97" cy="44" r="8.5" fill="#23201E"/>
-                <circle cx="97" cy="44" r="3" fill="#FAF5EB"/>
-              </g>
-            </svg>
-            <div class="spotlight-name">RINGLO</div>
-            <div class="spotlight-meta">
-              <span class="chip">One-Tap</span>
-              <span class="chip">Break Mode</span>
-              <span class="chip">Global Ranks</span>
+          <div class="phone-wrap">
+            <div class="phone-frame" role="region" aria-label="Playable mobile view preview of RINGLO">
+              <div id="phoneScreen" class="phone-screen" tabindex="0" aria-label="Tap to play mini RINGLO demo">
+                <div class="phone-notch" aria-hidden="true"></div>
+                <div class="phone-hud">
+                  <span id="phoneModePill" class="phone-pill">AI Demo</span>
+                  <span id="phoneScore" class="phone-score">0</span>
+                  <span id="phoneComboPill" class="phone-pill">x1</span>
+                </div>
+                <canvas id="phoneCanvas"></canvas>
+                <div id="phoneHint" class="phone-hint">Tap to play</div>
+                <div id="phoneGameOver" class="phone-overlay" aria-hidden="true">
+                  <div class="phone-over-title">Mini Run Over</div>
+                  <div id="phoneOverScore" class="phone-over-score">0</div>
+                  <button id="phoneRetryBtn" type="button" class="phone-over-btn">Play Again</button>
+                  <a class="phone-over-btn alt" href="https://3xample.ca/ringlo/">Full Game →</a>
+                </div>
+                <div class="phone-homebar" aria-hidden="true"></div>
+              </div>
+            </div>
+            <div class="phone-caption">
+              <span>Live mobile view</span>
+              <span>•</span>
+              <a href="https://3xample.ca/ringlo/">Open full screen →</a>
             </div>
           </div>
         </div>
@@ -1047,6 +1176,456 @@
           }
         }
       });
+
+      // ===== Live Mobile-Phone Playable RINGLO Mini-Engine =====
+      var pCanvas = document.getElementById('phoneCanvas');
+      var pScreen = document.getElementById('phoneScreen');
+      var pModePill = document.getElementById('phoneModePill');
+      var pScoreEl = document.getElementById('phoneScore');
+      var pComboPill = document.getElementById('phoneComboPill');
+      var pHintEl = document.getElementById('phoneHint');
+      var pOverEl = document.getElementById('phoneGameOver');
+      var pOverScore = document.getElementById('phoneOverScore');
+      var pRetryBtn = document.getElementById('phoneRetryBtn');
+
+      if (pCanvas && pScreen && pCanvas.getContext) {
+        var ctx = pCanvas.getContext('2d');
+        var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        var W = 226, H = 332, cx = 113, cy = 172, innerR = 48, outerR = 79, orbR = 7;
+
+        function sizeCanvas() {
+          var rect = pScreen.getBoundingClientRect();
+          if (rect.width < 10 || rect.height < 10) return;
+          var dpr = Math.min(window.devicePixelRatio || 1, 2);
+          W = rect.width;
+          H = rect.height;
+          pCanvas.width = Math.round(W * dpr);
+          pCanvas.height = Math.round(H * dpr);
+          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+          cx = W / 2;
+          cy = H / 2 + 6;
+          outerR = Math.min(W * 0.36, H * 0.255);
+          innerR = outerR * 0.61;
+          orbR = Math.max(6, outerR * 0.088);
+        }
+        sizeCanvas();
+        window.addEventListener('resize', sizeCanvas);
+
+        function norm(a) { var t = Math.PI * 2; return ((a % t) + t) % t; }
+        function aDiff(a, b) { var d = Math.abs(norm(a) - norm(b)); return d > Math.PI ? Math.PI * 2 - d : d; }
+        function fwd(a, b) { return norm(b - a); }
+        function getAccent() {
+          return (getComputedStyle(document.documentElement).getPropertyValue('--mac-accent') || '#5CE667').trim() || '#5CE667';
+        }
+
+        var mode = 'demo'; // 'demo' | 'play' | 'over'
+        var angle = -Math.PI / 2;
+        var ring = 1;
+        var curR = outerR;
+        var score = 0;
+        var scoreTimer = 0;
+        var streak = 0;
+        var combo = 1;
+        var comboTimer = 0;
+        var breakTimer = 0;
+        var spawnT = 1.1;
+        var shardT = 0.8;
+        var switchCd = 0;
+        var hazards = [];
+        var shards = [];
+        var trail = [];
+        var particles = [];
+        var ripples = [];
+        var pops = [];
+        var lastT = performance.now();
+
+        function syncMiniHud() {
+          if (pScoreEl) pScoreEl.textContent = String(score);
+          if (pComboPill) pComboPill.textContent = breakTimer > 0 ? 'BREAK' : ('x' + combo);
+          if (pModePill) {
+            pModePill.textContent = mode === 'play' ? 'Live' : 'AI Demo';
+            pModePill.classList.toggle('is-live', mode === 'play');
+          }
+          if (pHintEl) pHintEl.style.display = mode === 'demo' ? 'block' : 'none';
+          if (pOverEl) {
+            pOverEl.classList.toggle('open', mode === 'over');
+            pOverEl.setAttribute('aria-hidden', String(mode !== 'over'));
+          }
+          if (pOverScore) pOverScore.textContent = String(score);
+        }
+
+        function seedEntities() {
+          hazards = [
+            { ring: 1, angle: norm(angle + 1.25), life: 12, near: false },
+            { ring: 0, angle: norm(angle + 3.05), life: 12, near: false }
+          ];
+          shards = [
+            { ring: 0, angle: norm(angle + 1.25), p: 0 },
+            { ring: 1, angle: norm(angle + 2.25), p: 1.4 }
+          ];
+          trail = [];
+          particles = [];
+          ripples = [];
+          pops = [];
+        }
+
+        function startMiniPlay() {
+          mode = 'play';
+          angle = -Math.PI / 2;
+          ring = 1;
+          curR = outerR;
+          score = 0;
+          scoreTimer = 0;
+          streak = 0;
+          combo = 1;
+          comboTimer = 0;
+          breakTimer = 0;
+          spawnT = 1.15;
+          shardT = 0.7;
+          switchCd = 0;
+          seedEntities();
+          syncMiniHud();
+        }
+
+        function spawnBurst(x, y, color, n) {
+          for (var i = 0; i < n; i++) {
+            var a = Math.random() * Math.PI * 2;
+            var sp = 35 + Math.random() * 110;
+            particles.push({ x: x, y: y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, life: 0.35 + Math.random() * 0.25, r: 1.8 + Math.random() * 2, c: color });
+          }
+        }
+
+        function flipRing() {
+          if (switchCd > 0) return;
+          switchCd = mode === 'demo' ? 0.24 : 0.05;
+          var oldRing = ring;
+          ring = ring === 0 ? 1 : 0;
+          var ox = cx + Math.cos(angle) * curR;
+          var oy = cy + Math.sin(angle) * curR;
+          ripples.push({ x: ox, y: oy, r: 4, endR: 28, life: 0.3, max: 0.3 });
+
+          if (mode === 'play') {
+            for (var i = 0; i < hazards.length; i++) {
+              var h = hazards[i];
+              if (h.ring !== oldRing || h.near) continue;
+              var d = aDiff(angle, h.angle);
+              if (d < 0.42 && d > 0.02) {
+                h.near = true;
+                combo = Math.min(8, combo + 1);
+                comboTimer = 4.2;
+                var bonus = 2 * combo;
+                score += bonus;
+                pops.push({ x: ox, y: oy - 12, text: 'BONUS +' + bonus, life: 0.75 });
+                spawnBurst(ox, oy, getAccent(), 7);
+                syncMiniHud();
+                break;
+              }
+            }
+          }
+        }
+
+        pScreen.addEventListener('pointerdown', function (e) {
+          if (e.target && e.target.closest && (e.target.closest('#phoneRetryBtn') || e.target.closest('a'))) return;
+          e.preventDefault();
+          if (mode === 'demo') {
+            startMiniPlay();
+          } else if (mode === 'play') {
+            flipRing();
+          }
+        });
+        pScreen.addEventListener('keydown', function (e) {
+          if (e.code === 'Space' || e.code === 'Enter') {
+            e.preventDefault();
+            if (mode === 'demo' || mode === 'over') startMiniPlay();
+            else flipRing();
+          }
+        });
+        if (pRetryBtn) {
+          pRetryBtn.addEventListener('click', function (e) {
+            e.stopPropagation();
+            startMiniPlay();
+          });
+        }
+
+        function step(dt) {
+          if (switchCd > 0) switchCd -= dt;
+          for (var i = particles.length - 1; i >= 0; i--) {
+            var p = particles[i];
+            p.x += p.vx * dt; p.y += p.vy * dt; p.vx *= 0.92; p.vy *= 0.92; p.life -= dt;
+            if (p.life <= 0) particles.splice(i, 1);
+          }
+          for (var j = ripples.length - 1; j >= 0; j--) {
+            var rp = ripples[j];
+            rp.life -= dt;
+            rp.r = 4 + (rp.endR - 4) * (1 - Math.max(0, rp.life / rp.max));
+            if (rp.life <= 0) ripples.splice(j, 1);
+          }
+          for (var k = pops.length - 1; k >= 0; k--) {
+            pops[k].y -= 28 * dt; pops[k].life -= dt;
+            if (pops[k].life <= 0) pops.splice(k, 1);
+          }
+
+          if (mode === 'over' || (reduced && mode === 'demo')) return;
+
+          var speed = mode === 'demo' ? 1.32 : (1.42 + Math.min(score * 0.012, 1.3)) * (breakTimer > 0 ? 1.15 : 1);
+          angle = norm(angle + speed * dt);
+          var targetR = ring === 0 ? innerR : outerR;
+          curR += (targetR - curR) * Math.min(1, dt * 24);
+          var px = cx + Math.cos(angle) * curR;
+          var py = cy + Math.sin(angle) * curR;
+          trail.push({ x: px, y: py });
+          if (trail.length > 16) trail.shift();
+
+          if (mode === 'demo') {
+            var other = ring === 0 ? 1 : 0;
+            var danger = hazards.some(function (h) { return h.ring === ring && fwd(angle, h.angle) > 0.02 && fwd(angle, h.angle) < 0.56; });
+            var oppSafe = !hazards.some(function (h) { return h.ring === other && aDiff(angle, h.angle) < 0.36; });
+            if (danger && oppSafe) {
+              flipRing();
+            } else if (!danger && oppSafe) {
+              var wantShard = shards.some(function (s) { return s.ring === other && fwd(angle, s.angle) > 0.08 && fwd(angle, s.angle) < 0.45; });
+              if (wantShard) flipRing();
+            }
+          } else {
+            scoreTimer += dt;
+            if (scoreTimer >= 0.9) { scoreTimer = 0; score += 1; syncMiniHud(); }
+            if (comboTimer > 0) { comboTimer -= dt; if (comboTimer <= 0) { combo = 1; syncMiniHud(); } }
+            if (breakTimer > 0) { breakTimer = Math.max(0, breakTimer - dt); if (breakTimer === 0) syncMiniHud(); }
+          }
+
+          spawnT -= dt;
+          if (spawnT <= 0 && hazards.length < 4) {
+            var ha = norm(angle + Math.PI * 0.95 + Math.random() * 0.65);
+            var hr = Math.random() < 0.5 ? 0 : 1;
+            if (!hazards.some(function (h) { return aDiff(h.angle, ha) < 1.02; })) {
+              hazards.push({ ring: hr, angle: ha, life: 10, near: false });
+            }
+            spawnT = mode === 'demo' ? 1.4 : Math.max(0.85, 1.65 - score * 0.01);
+          }
+          shardT -= dt;
+          if (shardT <= 0 && shards.length < 3) {
+            var sa = norm(angle + Math.PI * 0.6 + Math.random() * 0.8);
+            var sr = Math.random() < 0.5 ? 0 : 1;
+            if (!hazards.some(function (h) { return h.ring === sr && aDiff(h.angle, sa) < 0.38; })) {
+              shards.push({ ring: sr, angle: sa, p: Math.random() * 6.28 });
+            }
+            shardT = 1.1;
+          }
+
+          var accent = getAccent();
+          for (var si = shards.length - 1; si >= 0; si--) {
+            var s = shards[si];
+            s.p += dt * 4.5;
+            var sRad = s.ring === 0 ? innerR : outerR;
+            var sx = cx + Math.cos(s.angle) * sRad;
+            var sy = cy + Math.sin(s.angle) * sRad;
+            if (Math.hypot(px - sx, py - sy) < orbR + 10 || (s.ring === ring && aDiff(angle, s.angle) < 0.16)) {
+              streak++;
+              spawnBurst(sx, sy, accent, 6);
+              if (mode === 'play') {
+                score += 1;
+                pops.push({ x: sx, y: sy - 8, text: '+1', life: 0.55 });
+                if (streak >= 10 && breakTimer <= 0) {
+                  streak = 0;
+                  breakTimer = 5.0;
+                  pops.push({ x: cx, y: cy - 22, text: 'BREAK!', life: 1.0 });
+                }
+                syncMiniHud();
+              } else {
+                streak = streak % 10;
+              }
+              shards.splice(si, 1);
+            }
+          }
+
+          for (var hi = hazards.length - 1; hi >= 0; hi--) {
+            var hz = hazards[hi];
+            hz.life -= dt;
+            if (hz.life <= 0) { hazards.splice(hi, 1); continue; }
+            if (mode === 'play') {
+              var hRad = hz.ring === 0 ? innerR : outerR;
+              var hx = cx + Math.cos(hz.angle) * hRad;
+              var hy = cy + Math.sin(hz.angle) * hRad;
+              if (Math.hypot(px - hx, py - hy) < orbR + 4.5) {
+                if (breakTimer > 0) {
+                  score += 5;
+                  pops.push({ x: hx, y: hy - 8, text: '+5', life: 0.65 });
+                  spawnBurst(hx, hy, accent, 10);
+                  hazards.splice(hi, 1);
+                  syncMiniHud();
+                } else {
+                  spawnBurst(px, py, '#23201E', 14);
+                  mode = 'over';
+                  syncMiniHud();
+                  return;
+                }
+              }
+            }
+          }
+        }
+
+        function render() {
+          var accent = getAccent();
+          var isBreak = breakTimer > 0;
+          ctx.fillStyle = isBreak ? '#F1EBD9' : '#FAF5EB';
+          ctx.fillRect(0, 0, W, H);
+
+          // subtle stipple dots
+          ctx.fillStyle = 'rgba(35,32,30,0.08)';
+          for (var gx = 10; gx < W; gx += 18) {
+            for (var gy = 10; gy < H; gy += 18) {
+              ctx.fillRect(gx, gy, 1.5, 1.5);
+            }
+          }
+
+          // dashed outer halo
+          ctx.beginPath();
+          ctx.arc(cx, cy, outerR * 1.2, 0, Math.PI * 2);
+          ctx.strokeStyle = 'rgba(35,32,30,0.16)';
+          ctx.lineWidth = 1.2;
+          ctx.setLineDash([3, 6]);
+          ctx.stroke();
+          ctx.setLineDash([]);
+
+          // center meter
+          var mr = innerR * 0.48;
+          ctx.beginPath();
+          ctx.arc(cx, cy, mr, 0, Math.PI * 2);
+          ctx.fillStyle = isBreak ? accent : '#F1EBD9';
+          ctx.fill();
+          ctx.strokeStyle = '#23201E';
+          ctx.lineWidth = 2;
+          ctx.stroke();
+          var prog = isBreak ? breakTimer / 5.0 : streak / 10;
+          if (prog > 0) {
+            ctx.beginPath();
+            ctx.arc(cx, cy, mr - 4, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * prog);
+            ctx.strokeStyle = isBreak ? '#23201E' : accent;
+            ctx.lineWidth = 3.5;
+            ctx.lineCap = 'round';
+            ctx.stroke();
+          }
+          ctx.fillStyle = '#23201E';
+          ctx.font = '900 8px Inter, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(isBreak ? 'BREAK' : (streak + '/10'), cx, cy);
+
+          // rings
+          [innerR, outerR].forEach(function (r, idx) {
+            ctx.beginPath();
+            ctx.arc(cx, cy, r, 0, Math.PI * 2);
+            ctx.strokeStyle = ring === idx ? '#23201E' : 'rgba(35,32,30,0.28)';
+            ctx.lineWidth = ring === idx ? 2.8 : 1.8;
+            ctx.stroke();
+          });
+
+          // ripples
+          ripples.forEach(function (rp) {
+            ctx.save();
+            ctx.globalAlpha = Math.max(0, rp.life / rp.max) * 0.7;
+            ctx.strokeStyle = '#23201E';
+            ctx.lineWidth = 1.6;
+            ctx.beginPath();
+            ctx.arc(rp.x, rp.y, rp.r, 0, Math.PI * 2);
+            ctx.stroke();
+            ctx.restore();
+          });
+
+          // diamonds
+          shards.forEach(function (s) {
+            var r = s.ring === 0 ? innerR : outerR;
+            var x = cx + Math.cos(s.angle) * r;
+            var y = cy + Math.sin(s.angle) * r;
+            var sc = 1 + Math.sin(s.p) * 0.12;
+            ctx.save();
+            ctx.translate(x, y);
+            ctx.scale(sc, sc);
+            ctx.rotate(Math.PI / 4);
+            ctx.fillStyle = accent;
+            ctx.strokeStyle = '#23201E';
+            ctx.lineWidth = 2;
+            ctx.fillRect(-4.5, -4.5, 9, 9);
+            ctx.strokeRect(-4.5, -4.5, 9, 9);
+            ctx.restore();
+          });
+
+          // spikes
+          hazards.forEach(function (h) {
+            var r = h.ring === 0 ? innerR : outerR;
+            ctx.save();
+            ctx.translate(cx, cy);
+            ctx.rotate(h.angle);
+            ctx.translate(r, 0);
+            ctx.fillStyle = isBreak ? accent : '#23201E';
+            ctx.strokeStyle = '#23201E';
+            ctx.lineWidth = 1.6;
+            ctx.beginPath();
+            ctx.moveTo(0, -5);
+            ctx.lineTo(10, 0);
+            ctx.lineTo(0, 5);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+            ctx.restore();
+          });
+
+          // trail
+          for (var ti = 0; ti < trail.length; ti++) {
+            var a = (ti + 1) / trail.length;
+            ctx.fillStyle = 'rgba(35,32,30,' + (a * 0.32).toFixed(2) + ')';
+            ctx.beginPath();
+            ctx.arc(trail[ti].x, trail[ti].y, orbR * (0.28 + a * 0.6), 0, Math.PI * 2);
+            ctx.fill();
+          }
+
+          // orb
+          var ox = cx + Math.cos(angle) * curR;
+          var oy = cy + Math.sin(angle) * curR;
+          ctx.beginPath();
+          ctx.arc(ox, oy, orbR, 0, Math.PI * 2);
+          ctx.fillStyle = isBreak ? accent : '#23201E';
+          ctx.fill();
+          if (isBreak) { ctx.strokeStyle = '#23201E'; ctx.lineWidth = 2.2; ctx.stroke(); }
+          ctx.beginPath();
+          ctx.arc(ox, oy, orbR * 0.38, 0, Math.PI * 2);
+          ctx.fillStyle = '#FAF5EB';
+          ctx.fill();
+
+          // particles
+          particles.forEach(function (p) {
+            ctx.save();
+            ctx.globalAlpha = Math.max(0, p.life * 2);
+            ctx.fillStyle = p.c;
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+          });
+
+          // floating pops
+          ctx.font = '900 10px Inter, sans-serif';
+          ctx.textAlign = 'center';
+          pops.forEach(function (fp) {
+            ctx.save();
+            ctx.globalAlpha = Math.max(0, fp.life * 1.4);
+            ctx.fillStyle = '#23201E';
+            ctx.fillText(fp.text, fp.x, fp.y);
+            ctx.restore();
+          });
+        }
+
+        seedEntities();
+        syncMiniHud();
+        function frame(now) {
+          var dt = Math.min(0.033, Math.max(0.001, (now - lastT) / 1000));
+          lastT = now;
+          step(dt);
+          render();
+          requestAnimationFrame(frame);
+        }
+        requestAnimationFrame(frame);
+      }
     })();
   </script>
 </body>
