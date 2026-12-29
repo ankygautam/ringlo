@@ -182,6 +182,32 @@
       stroke: var(--mac-ink) !important;
     }
 
+    /* Crisp Game Over button hover states */
+    #goShareBtn {
+      background-color: var(--mac-green) !important;
+      color: var(--mac-ink) !important;
+    }
+    #goShareBtn:hover {
+      background-color: var(--mac-ink) !important;
+      color: var(--mac-cream) !important;
+      box-shadow: 3px 3px 0 var(--mac-green), 3px 3px 0 2px var(--mac-ink) !important;
+    }
+    #goShareBtn:hover svg path:first-child {
+      fill: var(--mac-green) !important;
+      stroke: var(--mac-cream) !important;
+    }
+    #goShareBtn:hover svg path:last-child {
+      stroke: var(--mac-ink) !important;
+    }
+    #goHomeBtn:hover,
+    #goLeaderboardBtn:hover {
+      background-color: var(--mac-green) !important;
+      color: var(--mac-ink) !important;
+      border-color: var(--mac-ink) !important;
+      box-shadow: 3px 3px 0 var(--mac-ink) !important;
+      transform: translate(-1px, -1px);
+    }
+
     /* Crisp flat typography (no neon blurs) */
     .glow-text, .glow-gold {
       text-shadow: none !important;
@@ -641,7 +667,7 @@
       </button>
 
       <!-- Full-Width Share Challenge Button -->
-      <button id="goShareBtn" type="button" style="background: var(--mac-green);" class="btn-press mt-3.5 w-full flex items-center justify-center gap-2 rounded-xl border-[2.5px] border-[#23201E] py-2.5 text-[11px] font-black uppercase tracking-[0.16em] text-[#23201E] shadow-[3px_3px_0_#23201E]">
+      <button id="goShareBtn" type="button" class="btn-press mt-3.5 w-full flex items-center justify-center gap-2 rounded-xl border-[2.5px] border-[#23201E] py-2.5 text-[11px] font-black uppercase tracking-[0.16em] text-[#23201E] shadow-[3px_3px_0_#23201E]">
         <svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" aria-hidden="true">
           <path d="M21 3L3.5 10.2c-.8.3-.7 1.5.1 1.7l6.6 2 2 6.6c.2.8 1.4.9 1.7.1L21 3z" fill="#FAF5EB" stroke="#23201E" stroke-width="2" stroke-linejoin="round"/>
           <path d="M10.2 13.9L21 3" stroke="#23201E" stroke-width="2" stroke-linecap="round"/>
