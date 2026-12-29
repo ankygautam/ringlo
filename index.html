@@ -108,7 +108,14 @@
       --mac-cream: #FAF5EB;
       --mac-cream-alt: #F1EBD9;
       --mac-ink: #23201E;
-      --mac-muted: #6E675E;
+      --mac-muted: #5C554C;
+      --font-sans: 'Inter', 'Helvetica Neue', Arial, sans-serif;
+      --font-mono: 'SF Mono', Menlo, Consolas, 'Liberation Mono', 'Courier New', monospace;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      scroll-padding-top: 64px;
     }
 
     html, body {
@@ -116,1096 +123,931 @@
       padding: 0;
       min-height: 100%;
       background-color: var(--mac-accent);
-      background-image: radial-gradient(rgba(35, 32, 30, 0.14) 1px, transparent 1px);
-      background-size: 16px 16px;
+      background-image: radial-gradient(rgba(35, 32, 30, 0.16) 1px, transparent 1px);
+      background-size: 14px 14px;
       color: var(--mac-ink);
-      font-family: 'Inter', 'Helvetica Neue', Arial, sans-serif;
+      font-family: var(--font-sans);
       -webkit-font-smoothing: antialiased;
       transition: background-color 0.22s ease;
     }
 
-    body {
-      min-height: 100dvh;
-      display: flex;
-      flex-direction: column;
-    }
+    a { color: inherit; }
 
-    /* Classic Macintosh Top Menu Bar */
-    .menubar {
+    /* ===== 1. STICKY TOP MENU BAR (System 1.0) ===== */
+    .mac-menubar {
       position: sticky;
       top: 0;
-      z-index: 20;
+      z-index: 50;
+      background: var(--mac-cream);
+      border-bottom: 3px solid var(--mac-ink);
+      box-shadow: 0 3px 0 rgba(35, 32, 30, 0.12);
+    }
+    .mac-menubar-inner {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 8px 14px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      height: 36px;
-      padding: 0 16px;
-      background: var(--mac-cream);
-      border-bottom: 2.5px solid var(--mac-ink);
+      gap: 10px;
+    }
+    .menu-brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-family: var(--font-mono);
       font-size: 13px;
       font-weight: 800;
-    }
-
-    .menubar-brand {
-      display: inline-flex;
-      align-items: center;
-      gap: 7px;
-      font-weight: 900;
       letter-spacing: -0.02em;
       text-decoration: none;
-      color: var(--mac-ink);
+      padding: 4px 8px;
+      border-radius: 7px;
+      border: 2px solid transparent;
+      flex-shrink: 0;
     }
-
-    .menubar-right {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-
-    .palette-chip {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 3px 9px;
-      border: 2px solid var(--mac-ink);
-      border-radius: 999px;
-      background: var(--mac-cream);
-      color: var(--mac-ink);
-      font: inherit;
-      font-size: 11px;
-      font-weight: 800;
-      cursor: pointer;
-      box-shadow: 2px 2px 0 var(--mac-ink);
-      transition: transform 0.08s ease, box-shadow 0.08s ease;
-    }
-
-    .palette-chip:active {
-      transform: translate(1px, 1px);
-      box-shadow: 1px 1px 0 var(--mac-ink);
-    }
-
-    .palette-swatch {
-      width: 11px;
-      height: 11px;
-      border-radius: 3px;
+    .menu-brand:hover {
       background: var(--mac-accent);
-      border: 1.8px solid var(--mac-ink);
-      display: inline-block;
+      border-color: var(--mac-ink);
     }
-
-    .menubar-clock {
-      font-variant-numeric: tabular-nums;
-      font-weight: 800;
-      font-size: 12px;
-    }
-
-    /* Centered Desktop Canvas */
-    .desktop {
-      flex: 1;
-      display: flex;
+    .menu-mark {
+      width: 22px;
+      height: 22px;
+      border-radius: 6px;
+      border: 2px solid var(--mac-ink);
+      background: var(--mac-accent);
+      display: inline-flex;
       align-items: center;
       justify-content: center;
-      padding: 24px 18px 30px;
-    }
-
-    /* Retro Mac OS 1.0 App Window */
-    .mac-window {
-      width: 100%;
-      max-width: 820px;
-      background: var(--mac-cream);
-      border: 3px solid var(--mac-ink);
-      border-radius: 14px;
-      box-shadow: 9px 9px 0 var(--mac-ink);
-      overflow: hidden;
-      display: flex;
-      flex-direction: column;
-    }
-
-    .titlebar {
-      display: grid;
-      grid-template-columns: 72px 1fr 72px;
-      align-items: center;
-      padding: 10px 14px;
-      background: var(--mac-cream);
-      border-bottom: 2.5px solid var(--mac-ink);
-    }
-
-    .win-dots {
-      display: flex;
-      align-items: center;
-      gap: 7px;
-    }
-
-    .win-dot {
-      width: 13px;
-      height: 13px;
-      border-radius: 50%;
-      border: 2.2px solid var(--mac-ink);
-      background: var(--mac-cream);
-    }
-
-    .win-dot.filled {
-      background: var(--mac-accent);
-    }
-
-    .win-title {
-      text-align: center;
-      font-size: 15px;
-      font-weight: 900;
-      letter-spacing: -0.01em;
-    }
-
-    /* Channel Header Bar */
-    .channel-bar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      padding: 9px 16px;
-      background: var(--mac-cream);
-      border-bottom: 2.5px solid var(--mac-ink);
-    }
-
-    .channel-heading {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      font-size: 15px;
-      font-weight: 900;
-      letter-spacing: -0.01em;
-    }
-
-    .channel-topic {
-      font-size: 12px;
-      font-weight: 600;
-      color: var(--mac-muted);
-    }
-
-    .status-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      padding: 3px 9px;
-      border: 2px solid var(--mac-ink);
-      border-radius: 999px;
-      background: var(--mac-accent);
+      font-family: var(--font-sans);
       font-size: 10px;
       font-weight: 900;
-      text-transform: uppercase;
-      letter-spacing: 0.08em;
-      white-space: nowrap;
-    }
-
-    /* Mobile Channel Tabs (hidden on desktop where sidebar shows) */
-    .mobile-tabs {
-      display: none;
-      gap: 6px;
-      padding: 9px 12px;
-      background: var(--mac-cream-alt);
-      border-bottom: 2.5px solid var(--mac-ink);
-      overflow-x: auto;
-    }
-
-    .mobile-tab {
-      border: 2px solid var(--mac-ink);
-      border-radius: 999px;
-      background: var(--mac-cream);
+      letter-spacing: -0.06em;
       color: var(--mac-ink);
-      padding: 5px 12px;
-      font: inherit;
-      font-size: 12px;
-      font-weight: 800;
-      cursor: pointer;
-      white-space: nowrap;
     }
-
-    .mobile-tab.active {
+    .menu-nav {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+    }
+    .menu-nav::-webkit-scrollbar { display: none; }
+    .menu-link {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-weight: 700;
+      text-decoration: none;
+      padding: 5px 9px;
+      border-radius: 7px;
+      border: 2px solid transparent;
+      white-space: nowrap;
+      transition: background-color 0.12s ease, border-color 0.12s ease;
+    }
+    .menu-link:hover {
+      background: var(--mac-ink);
+      color: var(--mac-cream);
+      border-color: var(--mac-ink);
+    }
+    .menu-link.is-play {
+      background: var(--mac-accent);
+      border-color: var(--mac-ink);
+    }
+    .menu-link.is-play:hover {
       background: var(--mac-ink);
       color: var(--mac-cream);
     }
-
-    /* Window Body: Sidebar + Stipple Scrollbar + Chat Feed */
-    .win-body {
-      display: grid;
-      grid-template-columns: 196px 14px 1fr;
-      min-height: 410px;
-      max-height: 62vh;
+    .palette-btn {
+      flex-shrink: 0;
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      border: 2px solid var(--mac-ink);
+      background: var(--mac-cream-alt);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      padding: 0;
+      box-shadow: 2px 2px 0 var(--mac-ink);
+      transition: transform 0.1s ease, box-shadow 0.1s ease;
+    }
+    .palette-btn:hover { background: var(--mac-accent); }
+    .palette-btn:active { transform: translate(1px, 1px); box-shadow: 1px 1px 0 var(--mac-ink); }
+    .palette-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 999px;
+      background: var(--mac-accent);
+      border: 2px solid var(--mac-ink);
     }
 
-    .sidebar {
-      padding: 14px 12px;
-      border-right: 2.5px solid var(--mac-ink);
-      background: var(--mac-cream);
+    /* ===== PAGE SHELL ===== */
+    .page-shell {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 22px 14px 40px;
       display: flex;
       flex-direction: column;
-      gap: 14px;
+      gap: 24px;
     }
 
-    .brand-box {
+    /* ===== CLASSIC SYSTEM 1.0 WINDOW ===== */
+    .mac-window {
+      background: var(--mac-cream);
+      border: 3px solid var(--mac-ink);
+      border-radius: 16px;
+      box-shadow: 7px 7px 0 var(--mac-ink);
+      overflow: hidden;
+    }
+    .mac-titlebar {
+      position: relative;
+      height: 38px;
+      padding: 0 12px;
+      background: var(--mac-cream-alt);
+      border-bottom: 2.5px solid var(--mac-ink);
       display: flex;
       align-items: center;
-      gap: 8px;
-      padding: 8px 10px;
-      border: 2.5px solid var(--mac-ink);
-      border-radius: 8px;
+      justify-content: center;
+      gap: 10px;
+      background-image: repeating-linear-gradient(
+        to bottom,
+        transparent 0px,
+        transparent 3px,
+        rgba(35, 32, 30, 0.16) 3px,
+        rgba(35, 32, 30, 0.16) 4px
+      );
+      background-size: 100% 22px;
+      background-position: center;
+      background-repeat: no-repeat;
+    }
+    .mac-closebox {
+      position: absolute;
+      left: 12px;
+      width: 15px;
+      height: 15px;
+      border: 2px solid var(--mac-ink);
+      background: var(--mac-cream);
+      border-radius: 2px;
+    }
+    .mac-title {
       background: var(--mac-cream-alt);
-      box-shadow: 2.5px 2.5px 0 var(--mac-ink);
+      padding: 0 10px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--mac-ink);
+      line-height: 22px;
+    }
+    .mac-badge {
+      position: absolute;
+      right: 12px;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 999px;
+      border: 2px solid var(--mac-ink);
+      background: var(--mac-accent);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+    .mac-body {
+      padding: 22px;
     }
 
-    .brand-wordmark {
-      font-size: 15px;
+    /* ===== BUTTONS ===== */
+    .mac-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 12px 22px;
+      border-radius: 12px;
+      border: 2.5px solid var(--mac-ink);
+      background: var(--mac-ink);
+      color: var(--mac-cream);
+      font-family: var(--font-mono);
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      text-decoration: none;
+      cursor: pointer;
+      box-shadow: 4px 4px 0 var(--mac-accent), 4px 4px 0 2.5px var(--mac-ink);
+      transition: transform 0.1s ease, box-shadow 0.1s ease, background-color 0.12s ease, color 0.12s ease;
+    }
+    .mac-btn:hover {
+      background: var(--mac-accent);
+      color: var(--mac-ink);
+      box-shadow: 4px 4px 0 var(--mac-ink);
+    }
+    .mac-btn:active {
+      transform: translate(2px, 2px);
+      box-shadow: 2px 2px 0 var(--mac-ink);
+    }
+    .mac-btn.secondary {
+      background: var(--mac-cream);
+      color: var(--mac-ink);
+      box-shadow: 3px 3px 0 var(--mac-ink);
+    }
+    .mac-btn.secondary:hover {
+      background: var(--mac-accent);
+      color: var(--mac-ink);
+    }
+
+    /* ===== 2. HERO (README.TXT) ===== */
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 20px;
+      align-items: center;
+    }
+    .hero-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      border: 2px solid var(--mac-ink);
+      background: var(--mac-accent);
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      margin-bottom: 12px;
+    }
+    .hero-title {
+      margin: 0 0 10px;
+      font-size: clamp(28px, 5vw, 44px);
+      font-weight: 900;
+      line-height: 1.05;
+      letter-spacing: -0.03em;
+    }
+    .hero-hook {
+      margin: 0 0 18px;
+      font-size: 15.5px;
+      font-weight: 600;
+      line-height: 1.5;
+      color: #3B3630;
+      max-width: 52ch;
+    }
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+    }
+    .spotlight-card {
+      background: var(--mac-cream-alt);
+      border: 2.5px solid var(--mac-ink);
+      border-radius: 14px;
+      padding: 18px;
+      box-shadow: 4px 4px 0 var(--mac-ink);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 10px;
+    }
+    .spotlight-label {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 800;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--mac-muted);
+    }
+    .spotlight-orbit {
+      width: 128px;
+      height: 128px;
+    }
+    @keyframes hubSpin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    .orb-spinner {
+      transform-origin: 64px 64px;
+      animation: hubSpin 5.5s linear infinite;
+    }
+    .spotlight-name {
+      font-size: 24px;
       font-weight: 900;
       letter-spacing: -0.03em;
       line-height: 1;
     }
-
-    .brand-sub {
+    .spotlight-meta {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 6px;
+    }
+    .chip {
+      font-family: var(--font-mono);
       font-size: 10px;
-      font-weight: 700;
-      color: var(--mac-muted);
-      margin-top: 2px;
-    }
-
-    .tree-header {
-      font-size: 11px;
-      font-weight: 900;
+      font-weight: 800;
+      padding: 3px 8px;
+      border-radius: 999px;
+      border: 1.5px solid var(--mac-ink);
+      background: var(--mac-cream);
       text-transform: uppercase;
-      letter-spacing: 0.12em;
-      color: var(--mac-muted);
-      padding: 0 4px 6px;
+      letter-spacing: 0.04em;
     }
 
-    .channel-list {
+    /* Live Top 3 Strip inside README.TXT */
+    .live-strip {
+      margin-top: 20px;
+      padding-top: 16px;
+      border-top: 2px dashed rgba(35, 32, 30, 0.25);
       display: flex;
-      flex-direction: column;
-      gap: 5px;
-    }
-
-    .channel-btn {
-      width: 100%;
-      display: flex;
+      flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      padding: 7px 9px;
-      border: 2px solid transparent;
-      border-radius: 8px;
-      background: transparent;
-      color: var(--mac-ink);
-      font: inherit;
-      font-size: 13px;
-      font-weight: 700;
-      text-align: left;
-      cursor: pointer;
-      transition: background-color 0.1s ease, border-color 0.1s ease;
+      gap: 10px;
     }
-
-    .channel-btn:hover {
-      background: var(--mac-cream-alt);
-      border-color: var(--mac-ink);
-    }
-
-    .channel-btn.active {
-      background: var(--mac-ink);
-      color: var(--mac-cream);
-      border-color: var(--mac-ink);
-    }
-
-    .channel-badge {
-      min-width: 20px;
-      height: 18px;
-      padding: 0 5px;
-      border-radius: 999px;
-      background: var(--mac-accent);
-      color: var(--mac-ink);
-      border: 1.5px solid var(--mac-ink);
-      font-size: 10px;
-      font-weight: 900;
+    .live-strip-label {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
       display: inline-flex;
       align-items: center;
-      justify-content: center;
-      font-variant-numeric: tabular-nums;
+      gap: 6px;
+    }
+    .live-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      background: var(--mac-accent);
+      border: 1.5px solid var(--mac-ink);
+    }
+    .top3-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .top3-pill {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 8px;
+      border: 2px solid var(--mac-ink);
+      background: var(--mac-cream-alt);
+    }
+    .top3-pill strong {
+      margin-left: 4px;
     }
 
-    .sidebar-foot {
-      margin-top: auto;
-      padding-top: 10px;
-      border-top: 2px dashed rgba(35, 32, 30, 0.25);
-      font-size: 11px;
+    /* ===== 3. STORY WINDOW (SYSTEM_LOG.DOC) ===== */
+    .story-intro {
+      margin: 0 0 18px;
+      font-family: var(--font-mono);
+      font-size: 12px;
       font-weight: 700;
       color: var(--mac-muted);
-      line-height: 1.4;
     }
-
-    /* Classic Mac Stipple Scrollbar */
-    .mac-scrollbar {
-      border-right: 2.5px solid var(--mac-ink);
-      background-color: var(--mac-cream);
-      background-image:
-        linear-gradient(45deg, var(--mac-ink) 25%, transparent 25%),
-        linear-gradient(-45deg, var(--mac-ink) 25%, transparent 25%),
-        linear-gradient(45deg, transparent 75%, var(--mac-ink) 75%),
-        linear-gradient(-45deg, transparent 75%, var(--mac-ink) 75%);
-      background-size: 4px 4px;
-      background-position: 0 0, 0 2px, 2px -2px, -2px 0;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-    }
-
-    .sb-arrow {
-      height: 15px;
-      background: var(--mac-cream);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 8px;
-      color: var(--mac-ink);
-    }
-
-    .sb-arrow:first-child { border-bottom: 2px solid var(--mac-ink); }
-    .sb-arrow:last-child  { border-top: 2px solid var(--mac-ink); }
-
-    /* Retro Chat Feed Pane */
-    .feed-pane {
-      padding: 16px 18px 14px;
-      overflow-y: auto;
+    .story-grid {
       display: flex;
       flex-direction: column;
       gap: 14px;
-      background: var(--mac-cream);
     }
-
-    .msg {
+    .story-row {
       display: grid;
-      grid-template-columns: 36px 1fr;
-      gap: 11px;
+      grid-template-columns: 58px 1fr;
+      gap: 14px;
       align-items: start;
-      animation: msgIn 0.16s ease;
+      padding: 16px;
+      border-radius: 12px;
+      border: 2.5px solid var(--mac-ink);
+      background: var(--mac-cream-alt);
     }
-
-    @keyframes msgIn {
-      from { opacity: 0; transform: translateY(4px); }
-      to   { opacity: 1; transform: translateY(0); }
-    }
-
-    .msg-avatar {
-      width: 36px;
-      height: 36px;
-      border-radius: 8px;
-      border: 2.2px solid var(--mac-ink);
-      background: var(--mac-accent);
-      box-shadow: 2px 2px 0 var(--mac-ink);
+    .story-icon {
+      width: 58px;
+      height: 58px;
+      border-radius: 12px;
+      border: 2px solid var(--mac-ink);
+      background: var(--mac-cream);
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 13px;
-      font-weight: 900;
       flex-shrink: 0;
     }
+    .story-row h3 {
+      margin: 0 0 6px;
+      font-size: 16px;
+      font-weight: 900;
+      letter-spacing: -0.01em;
+    }
+    .story-row p {
+      margin: 0;
+      font-size: 14px;
+      line-height: 1.55;
+      color: #36312B;
+    }
+    .track-grid {
+      margin-top: 12px;
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+    .track-card {
+      background: var(--mac-cream);
+      border: 2px solid var(--mac-ink);
+      border-radius: 10px;
+      padding: 12px 14px;
+    }
+    .track-card.is-outer {
+      background: var(--mac-accent);
+    }
+    .track-card-title {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin-bottom: 4px;
+    }
+    .track-card p {
+      font-size: 13px;
+      line-height: 1.48;
+      margin: 0;
+    }
 
-    .msg-avatar.dark {
+    /* ===== 4. DECLASSIFIED CHEAT CODES (CHEAT_CODES.TXT) ===== */
+    .cheats-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+    .cheats-note {
+      margin: 0;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--mac-muted);
+    }
+    .egg-hint {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 800;
+      padding: 3px 9px;
+      border-radius: 6px;
+      border: 1.5px dashed var(--mac-ink);
+      background: var(--mac-cream-alt);
+    }
+    .cheats-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+    .cheat-card {
       background: var(--mac-ink);
       color: var(--mac-cream);
-    }
-
-    .msg-avatar.cream {
-      background: var(--mac-cream-alt);
-    }
-
-    .msg-body { min-width: 0; }
-
-    .msg-meta {
-      display: flex;
-      align-items: baseline;
-      gap: 8px;
-      margin-bottom: 3px;
-      flex-wrap: wrap;
-    }
-
-    .msg-author {
-      font-size: 13px;
-      font-weight: 900;
-    }
-
-    .msg-tag {
-      font-size: 9px;
-      font-weight: 900;
-      text-transform: uppercase;
-      letter-spacing: 0.08em;
-      padding: 1px 5px;
-      border: 1.5px solid var(--mac-ink);
-      border-radius: 4px;
-      background: var(--mac-cream-alt);
-    }
-
-    .msg-time {
-      font-size: 11px;
-      font-weight: 600;
-      color: var(--mac-muted);
-      font-variant-numeric: tabular-nums;
-    }
-
-    .msg-text {
-      margin: 0;
-      font-size: 13.5px;
-      line-height: 1.5;
-      font-weight: 600;
-      color: var(--mac-ink);
-    }
-
-    /* Embedded Game Card inside Chat Feed */
-    .game-card {
-      margin-top: 8px;
-      padding: 14px;
       border: 2.5px solid var(--mac-ink);
       border-radius: 12px;
-      background: var(--mac-cream);
-      box-shadow: 4px 4px 0 var(--mac-ink);
+      padding: 16px;
+      box-shadow: 4px 4px 0 var(--mac-accent), 4px 4px 0 2px var(--mac-ink);
       display: flex;
-      align-items: center;
-      gap: 14px;
+      flex-direction: column;
+      gap: 7px;
+    }
+    .cheat-code {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--mac-accent);
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+    }
+    .cheat-card p {
+      margin: 0;
+      font-size: 13.5px;
+      line-height: 1.55;
+      color: #F4EFE6;
     }
 
-    .game-card-icon {
-      width: 68px;
-      height: 68px;
+    /* ===== 5. FOOTER ===== */
+    .mac-footer {
+      background: var(--mac-cream);
+      border: 3px solid var(--mac-ink);
+      border-radius: 14px;
+      box-shadow: 5px 5px 0 var(--mac-ink);
+      padding: 14px 18px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .footer-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+    }
+    .footer-links a {
+      text-decoration: none;
+      border-bottom: 2px solid var(--mac-ink);
+      padding-bottom: 1px;
+    }
+    .footer-links a:hover {
+      background: var(--mac-accent);
+    }
+
+    /* ===== EASTER EGG SYSTEM 1.0 ALERT DIALOG ===== */
+    .alert-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      background: rgba(35, 32, 30, 0.45);
+      backdrop-filter: blur(2px);
+    }
+    .alert-backdrop.open { display: flex; }
+    .alert-box {
+      width: 100%;
+      max-width: 400px;
+      background: var(--mac-cream);
+      border: 3.5px solid var(--mac-ink);
+      border-radius: 14px;
+      box-shadow: 8px 8px 0 var(--mac-ink);
+      padding: 20px;
+      text-align: center;
+    }
+    .alert-icon {
+      width: 44px;
+      height: 44px;
+      margin: 0 auto 10px;
       border-radius: 10px;
       border: 2.5px solid var(--mac-ink);
-      background: var(--mac-cream-alt);
+      background: var(--mac-accent);
       display: flex;
       align-items: center;
       justify-content: center;
-      flex-shrink: 0;
-    }
-
-    .game-card-info {
-      flex: 1;
-      min-width: 0;
-    }
-
-    .game-card-title {
-      font-size: 20px;
+      font-family: var(--font-mono);
+      font-size: 22px;
       font-weight: 900;
-      letter-spacing: -0.02em;
-      line-height: 1.1;
     }
-
-    .game-card-desc {
-      margin: 4px 0 9px;
-      font-size: 12.5px;
-      line-height: 1.42;
-      font-weight: 600;
-      color: var(--mac-muted);
-    }
-
-    .game-card-actions {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-
-    .chip {
-      font-size: 10px;
+    .alert-title {
+      font-family: var(--font-mono);
+      font-size: 12px;
       font-weight: 800;
       text-transform: uppercase;
-      letter-spacing: 0.08em;
-      padding: 3px 7px;
-      border: 1.8px solid var(--mac-ink);
-      border-radius: 999px;
-      background: var(--mac-cream-alt);
+      letter-spacing: 0.1em;
+      color: var(--mac-muted);
+      margin-bottom: 6px;
     }
-
-    .mac-btn {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 8px 16px;
-      border: 2.5px solid var(--mac-ink);
-      border-radius: 8px;
-      background: var(--mac-accent);
-      color: var(--mac-ink);
-      font: inherit;
-      font-size: 13px;
-      font-weight: 900;
-      text-decoration: none;
-      box-shadow: 3px 3px 0 var(--mac-ink);
-      cursor: pointer;
-      transition: transform 0.08s ease, box-shadow 0.08s ease, filter 0.12s ease;
-    }
-
-    .mac-btn:hover { filter: brightness(1.04); }
-    .mac-btn:active {
-      transform: translate(2px, 2px);
-      box-shadow: 1px 1px 0 var(--mac-ink);
-    }
-
-    .mac-btn.secondary {
-      background: var(--mac-cream);
-      padding: 6px 12px;
-      font-size: 12px;
-      box-shadow: 2px 2px 0 var(--mac-ink);
-    }
-
-    /* Live Leaderboard Embedded Card */
-    .lb-card {
-      margin-top: 8px;
-      border: 2.5px solid var(--mac-ink);
-      border-radius: 10px;
-      overflow: hidden;
-      background: var(--mac-cream);
-      box-shadow: 3px 3px 0 var(--mac-ink);
-    }
-
-    .lb-row {
-      display: grid;
-      grid-template-columns: 38px 1fr auto;
-      align-items: center;
-      gap: 8px;
-      padding: 7px 12px;
-      font-size: 13px;
+    .alert-msg {
+      margin: 0 0 18px;
+      font-family: var(--font-mono);
+      font-size: 14px;
       font-weight: 800;
-      border-bottom: 1.8px solid rgba(35, 32, 30, 0.14);
+      line-height: 1.45;
+      color: var(--mac-ink);
     }
-
-    .lb-row:last-child { border-bottom: none; }
-    .lb-row.top1 { background: var(--mac-accent); }
-    .lb-rank { font-variant-numeric: tabular-nums; font-weight: 900; }
-    .lb-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .lb-score { font-variant-numeric: tabular-nums; font-weight: 900; }
-
-    /* Quick Interactive Prompt Chips */
-    .quick-row {
+    .alert-actions {
       display: flex;
-      gap: 6px;
+      justify-content: center;
+      gap: 10px;
       flex-wrap: wrap;
-      padding: 7px 14px;
-      background: var(--mac-cream-alt);
-      border-top: 2px solid rgba(35, 32, 30, 0.18);
     }
 
-    .quick-chip {
-      border: 1.8px solid var(--mac-ink);
-      border-radius: 999px;
-      background: var(--mac-cream);
-      color: var(--mac-ink);
-      padding: 3px 10px;
-      font: inherit;
-      font-size: 11px;
-      font-weight: 800;
-      cursor: pointer;
+    @media (min-width: 720px) {
+      .page-shell { padding: 28px 20px 48px; gap: 28px; }
+      .mac-body { padding: 28px; }
+      .hero-grid { grid-template-columns: 1.45fr 1fr; gap: 28px; }
+      .track-grid { grid-template-columns: 1fr 1fr; }
+      .cheats-grid { grid-template-columns: 1fr 1fr; gap: 14px; }
     }
-
-    .quick-chip:hover {
-      background: var(--mac-accent);
+    @media (max-width: 520px) {
+      .mac-badge { display: none; }
+      .story-row { grid-template-columns: 1fr; }
     }
-
-    /* Bottom Composer (Matches Reference Slack Input Bar) */
-    .composer {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      padding: 10px 14px;
-      background: var(--mac-cream);
-      border-top: 2.5px solid var(--mac-ink);
-    }
-
-    .composer-input {
-      flex: 1;
-      min-width: 0;
-      padding: 9px 12px;
-      border: 2.2px solid var(--mac-ink);
-      border-radius: 8px;
-      background: #FFFFFF;
-      color: var(--mac-ink);
-      font: inherit;
-      font-size: 13px;
-      font-weight: 600;
-      outline: none;
-    }
-
-    .composer-input::placeholder { color: #9A9287; }
-
-    .send-btn {
-      padding: 9px 16px;
-      border: 2.2px solid var(--mac-ink);
-      border-radius: 8px;
-      background: var(--mac-cream);
-      color: var(--mac-ink);
-      font: inherit;
-      font-size: 13px;
-      font-weight: 900;
-      box-shadow: 2.5px 2.5px 0 var(--mac-ink);
-      cursor: pointer;
-    }
-
-    .send-btn:hover { background: var(--mac-accent); }
-    .send-btn:active {
-      transform: translate(1.5px, 1.5px);
-      box-shadow: 1px 1px 0 var(--mac-ink);
-    }
-
-    @media (max-width: 660px) {
-      .desktop { padding: 12px 10px 18px; align-items: stretch; }
-      .mac-window { box-shadow: 5px 5px 0 var(--mac-ink); border-radius: 12px; }
-      .titlebar { grid-template-columns: 56px 1fr 56px; padding: 8px 12px; }
-      .channel-topic { display: none; }
-      .mobile-tabs { display: flex; }
-      .win-body {
-        grid-template-columns: 1fr 12px;
-        min-height: 360px;
-        max-height: none;
-        flex: 1;
-      }
-      .sidebar { display: none; }
-      .feed-pane { grid-column: 1; grid-row: 1; padding: 14px 12px; }
-      .mac-scrollbar {
-        grid-column: 2;
-        grid-row: 1;
-        border-right: none;
-        border-left: 2.5px solid var(--mac-ink);
-      }
-      .game-card { flex-direction: column; align-items: flex-start; gap: 10px; }
-      .game-card-icon { width: 58px; height: 58px; }
-      .palette-name { display: none; }
-    }
-
     @media (prefers-reduced-motion: reduce) {
-      .msg { animation: none; }
-      html, body, .mac-btn, .palette-chip { transition: none; }
+      .orb-spinner { animation: none; }
+      html { scroll-behavior: auto; }
     }
   </style>
 </head>
 <body>
-  <!-- Classic Macintosh Menu Bar -->
-  <header class="menubar">
-    <a class="menubar-brand" href="./">
-      <svg width="18" height="18" viewBox="0 0 128 128" aria-hidden="true">
-        <rect x="6" y="6" width="116" height="116" rx="26" fill="var(--mac-accent)" stroke="#23201E" stroke-width="12"/>
-        <text x="64" y="84" text-anchor="middle" font-family="Inter, Helvetica Neue, Arial, sans-serif" font-size="60" font-weight="900" letter-spacing="-4" fill="#23201E">3x</text>
-      </svg>
-      3xample.ca
-    </a>
-    <div class="menubar-right">
-      <button id="paletteBtn" type="button" class="palette-chip" title="Switch color theme">
-        <span class="palette-swatch" aria-hidden="true"></span>
-        <span id="paletteName" class="palette-name">Theme</span>
+
+  <!-- 1. STICKY TOP MENU BAR -->
+  <header class="mac-menubar">
+    <div class="mac-menubar-inner">
+      <a class="menu-brand" href="./">
+        <span class="menu-mark" aria-hidden="true">3x</span>
+        <span>3xample.ca</span>
+      </a>
+      <nav class="menu-nav" aria-label="Primary">
+        <a class="menu-link is-play" href="https://3xample.ca/ringlo/">Play RINGLO</a>
+        <a class="menu-link" href="#story">Story</a>
+        <a class="menu-link" href="#cheats">Cheat Codes</a>
+        <a class="menu-link" href="/privacy/">Privacy</a>
+      </nav>
+      <button id="paletteBtn" class="palette-btn" type="button" title="Switch color palette" aria-label="Switch color palette">
+        <span class="palette-dot" aria-hidden="true"></span>
       </button>
-      <div id="macClock" class="menubar-clock">12:00</div>
     </div>
   </header>
 
-  <div class="desktop">
-    <main class="mac-window">
-      <!-- Window Title Bar -->
-      <div class="titlebar">
-        <div class="win-dots" aria-hidden="true">
-          <span class="win-dot filled"></span>
-          <span class="win-dot"></span>
-          <span class="win-dot"></span>
-        </div>
-        <div class="win-title">3xample Arcade</div>
-        <div></div>
+  <main class="page-shell">
+
+    <!-- 2. HERO WINDOW (README.TXT) -->
+    <section class="mac-window" aria-label="Hero">
+      <div class="mac-titlebar">
+        <span class="mac-closebox" aria-hidden="true"></span>
+        <span class="mac-title">README.TXT</span>
+        <span class="mac-badge">v1.0 • Live</span>
       </div>
-
-      <!-- Active Channel Header -->
-      <div class="channel-bar">
-        <div class="channel-heading">
-          <span id="channelTitle"># ringlo</span>
-          <span id="channelTopic" class="channel-topic">One tap • Two rings • Zero downloads</span>
-        </div>
-        <span id="livePill" class="status-pill">Live</span>
-      </div>
-
-      <!-- Mobile Channel Switcher -->
-      <div class="mobile-tabs" role="tablist" aria-label="Channels">
-        <button type="button" class="mobile-tab active" data-channel="ringlo"># ringlo</button>
-        <button type="button" class="mobile-tab" data-channel="leaderboard"># leaderboard</button>
-        <button type="button" class="mobile-tab" data-channel="about"># about</button>
-      </div>
-
-      <!-- Window Body -->
-      <div class="win-body">
-        <aside class="sidebar" aria-label="Channels">
-          <div class="brand-box">
-            <svg width="28" height="28" viewBox="0 0 64 64" fill="none" aria-hidden="true">
-              <rect x="4" y="4" width="56" height="56" rx="10" fill="#FAF5EB" stroke="#23201E" stroke-width="5"/>
-              <text x="31" y="41" text-anchor="middle" font-family="Inter, Helvetica Neue, Arial, sans-serif" font-size="28" font-weight="900" letter-spacing="-2" fill="#23201E">3x</text>
-              <rect x="42" y="10" width="8" height="8" transform="rotate(45 46 14)" fill="var(--mac-accent)" stroke="#23201E" stroke-width="2.5"/>
-            </svg>
-            <div>
-              <div class="brand-wordmark">3xample.ca</div>
-              <div class="brand-sub">OS 1.0 Arcade</div>
-            </div>
-          </div>
-
+      <div class="mac-body">
+        <div class="hero-grid">
           <div>
-            <div class="tree-header">Channels</div>
-            <div id="channelList" class="channel-list"></div>
-          </div>
-
-          <div class="sidebar-foot">
-            Try typing <strong>play</strong>, <strong>top</strong>, or <strong>color</strong> below.
-          </div>
-        </aside>
-
-        <div class="mac-scrollbar" aria-hidden="true">
-          <div class="sb-arrow">▲</div>
-          <div class="sb-arrow">▼</div>
-        </div>
-
-        <section id="feedPane" class="feed-pane" aria-live="polite"></section>
-      </div>
-
-      <!-- Interactive Quick Actions -->
-      <div class="quick-row">
-        <button type="button" class="quick-chip" data-cmd="play">▶ play</button>
-        <button type="button" class="quick-chip" data-cmd="top">🏆 top scores</button>
-        <button type="button" class="quick-chip" data-cmd="color">🎨 switch color</button>
-        <button type="button" class="quick-chip" data-cmd="how">? how to play</button>
-      </div>
-
-      <!-- Classic Message Composer -->
-      <form id="composerForm" class="composer">
-        <input id="composerInput" class="composer-input" type="text" placeholder="Type play, top, color, or say hi..." autocomplete="off" maxlength="120" />
-        <button type="submit" class="send-btn">Send</button>
-      </form>
-    </main>
-  </div>
-
-  <script>
-    // =========================================================================
-    // GAMES REGISTRY (Add future games here — 1 object per game)
-    // =========================================================================
-    const GAMES = [
-      {
-        id: 'ringlo',
-        name: 'RINGLO',
-        tagline: 'One tap, two rings, zero downloads — claim a unique username and knock #1 off the board.',
-        chips: ['One-Tap', 'Global Ranks', 'Free'],
-        href: './ringlo/',
-        iconSvg: `
-          <svg width="46" height="46" viewBox="0 0 72 72" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-            <circle cx="36" cy="36" r="26" stroke="#23201E" stroke-opacity="0.35" stroke-width="3.5" />
-            <circle cx="36" cy="36" r="15.5" stroke="#23201E" stroke-width="3.5" />
-            <path d="M 36 10 A 26 26 0 0 1 60.5 27.5" stroke="#23201E" stroke-width="5" stroke-linecap="round" />
-            <circle cx="60.5" cy="27.5" r="6.2" fill="#23201E" />
-            <circle cx="60.5" cy="27.5" r="2.2" fill="#FAF5EB" />
-            <g transform="translate(25.2 47.2) rotate(45)">
-              <rect x="-5.5" y="-5.5" width="11" height="11" fill="var(--mac-accent)" stroke="#23201E" stroke-width="2.8" />
-            </g>
-            <circle cx="36" cy="36" r="3" fill="#23201E" />
-          </svg>
-        `
-      }
-    ];
-
-    const CHANNELS = [
-      { id: 'ringlo',      label: '# ringlo',      topic: 'One tap • Two rings • Zero downloads', badge: String(GAMES.length) },
-      { id: 'leaderboard', label: '# leaderboard', topic: 'Live RINGLO global top scores',         badge: '' },
-      { id: 'about',       label: '# about',       topic: 'What 3xample.ca is all about',          badge: '' }
-    ];
-
-    const FIRESTORE_LB_URL = 'https://firestore.googleapis.com/v1/projects/orbitdash-55f5a/databases/(default)/documents/leaderboard?pageSize=100';
-
-    let activeChannel = 'ringlo';
-    let topScores = [];
-    let lbStatus = 'loading'; // 'loading' | 'ready' | 'error'
-    const userMessages = { ringlo: [], leaderboard: [], about: [] };
-
-    const channelListEl = document.getElementById('channelList');
-    const feedPane = document.getElementById('feedPane');
-    const channelTitle = document.getElementById('channelTitle');
-    const channelTopic = document.getElementById('channelTopic');
-    const livePill = document.getElementById('livePill');
-    const paletteBtn = document.getElementById('paletteBtn');
-    const paletteName = document.getElementById('paletteName');
-    const composerForm = document.getElementById('composerForm');
-    const composerInput = document.getElementById('composerInput');
-
-    // Theme Palette Switcher (cycles through the same 10 palettes)
-    const palettes = window.__MAC_PALETTES || [{ name: 'Mint Green', hex: '#5CE667' }];
-    let paletteIdx = typeof window.__MAC_PALETTE_IDX === 'number' ? window.__MAC_PALETTE_IDX : 4;
-
-    function syncPaletteLabel() {
-      const p = palettes[paletteIdx] || palettes[0];
-      document.documentElement.style.setProperty('--mac-accent', p.hex);
-      const meta = document.querySelector('meta[name="theme-color"]');
-      if (meta) meta.setAttribute('content', p.hex);
-      paletteName.textContent = p.name;
-    }
-
-    function nextPalette() {
-      paletteIdx = (paletteIdx + 1) % palettes.length;
-      try { localStorage.setItem('3xample_hub_palette_idx', String(paletteIdx)); } catch (e) {}
-      syncPaletteLabel();
-      return palettes[paletteIdx];
-    }
-
-    paletteBtn.addEventListener('click', () => {
-      const p = nextPalette();
-      pushBotNote(`Theme switched to ${p.name}. Every refresh picks a new color too.`);
-    });
-
-    function nowLabel() {
-      return new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-    }
-
-    function escapeHtml(str) {
-      return String(str).replace(/[&<>"']/g, (ch) => ({
-        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
-      }[ch]));
-    }
-
-    function renderMsgHtml({ avatar, avatarCls = '', author, tag = '', time = nowLabel(), text = '', extraHtml = '' }) {
-      return `
-        <article class="msg">
-          <div class="msg-avatar ${avatarCls}" aria-hidden="true">${avatar}</div>
-          <div class="msg-body">
-            <div class="msg-meta">
-              <span class="msg-author">${escapeHtml(author)}</span>
-              ${tag ? `<span class="msg-tag">${escapeHtml(tag)}</span>` : ''}
-              <span class="msg-time">${escapeHtml(time)}</span>
+            <div class="hero-eyebrow">System 1.0 • Browser Arcade</div>
+            <h1 class="hero-title">3xample.ca — Minimal Retro Browser Arcade</h1>
+            <p class="hero-hook">One tap, two rings, zero downloads—claim a name and try to knock #1 off the RINGLO board.</p>
+            <div class="hero-actions">
+              <a class="mac-btn" href="https://3xample.ca/ringlo/">PLAY RINGLO →</a>
+              <a class="mac-btn secondary" href="#story">Read Story ↓</a>
             </div>
-            ${text ? `<p class="msg-text">${text}</p>` : ''}
-            ${extraHtml}
           </div>
-        </article>
-      `;
-    }
 
-    function renderLeaderboardCard(limit) {
-      if (lbStatus === 'loading') {
-        return `<div class="lb-card"><div class="lb-row"><span class="lb-rank">…</span><span class="lb-name">Loading live scores</span><span class="lb-score"></span></div></div>`;
-      }
-      if (lbStatus === 'error' || topScores.length === 0) {
-        return `<div class="lb-card"><div class="lb-row"><span class="lb-rank">#</span><span class="lb-name">Open RINGLO to view the live board</span><span class="lb-score"></span></div></div>`;
-      }
-      const rows = topScores.slice(0, limit).map((row, idx) => `
-        <div class="lb-row ${idx === 0 ? 'top1' : ''}">
-          <span class="lb-rank">#${idx + 1}</span>
-          <span class="lb-name">${escapeHtml(row.name)}</span>
-          <span class="lb-score">${row.score}</span>
+          <div class="spotlight-card">
+            <div class="spotlight-label">Flagship Cartridge</div>
+            <svg class="spotlight-orbit" viewBox="0 0 128 128" fill="none" aria-hidden="true">
+              <circle cx="64" cy="64" r="50" stroke="#23201E" stroke-opacity="0.22" stroke-width="2" stroke-dasharray="4 6"/>
+              <circle cx="64" cy="64" r="39" stroke="#23201E" stroke-width="3"/>
+              <circle cx="64" cy="64" r="24" stroke="#23201E" stroke-width="3"/>
+              <circle cx="64" cy="64" r="10" fill="var(--mac-cream)" stroke="#23201E" stroke-width="2.5"/>
+              <path d="M64 54 A10 10 0 0 1 73 68" stroke="var(--mac-accent)" stroke-width="3.5" stroke-linecap="round"/>
+              <!-- Diamonds -->
+              <rect x="77" y="42" width="10" height="10" transform="rotate(45 82 47)" fill="var(--mac-accent)" stroke="#23201E" stroke-width="2.5"/>
+              <rect x="41" y="76" width="10" height="10" transform="rotate(45 46 81)" fill="var(--mac-accent)" stroke="#23201E" stroke-width="2.5"/>
+              <!-- Spike -->
+              <polygon points="88,64 100,58 100,70" fill="#23201E"/>
+              <!-- Orbiting Player Orb -->
+              <g class="orb-spinner">
+                <path d="M64 25 A39 39 0 0 1 97 44" stroke="#23201E" stroke-width="4" stroke-linecap="round" stroke-dasharray="5 5"/>
+                <circle cx="97" cy="44" r="8.5" fill="#23201E"/>
+                <circle cx="97" cy="44" r="3" fill="#FAF5EB"/>
+              </g>
+            </svg>
+            <div class="spotlight-name">RINGLO</div>
+            <div class="spotlight-meta">
+              <span class="chip">One-Tap</span>
+              <span class="chip">Break Mode</span>
+              <span class="chip">Global Ranks</span>
+            </div>
+          </div>
         </div>
-      `).join('');
-      return `<div class="lb-card">${rows}</div>`;
-    }
 
-    function renderSidebar() {
-      channelListEl.innerHTML = '';
-      CHANNELS.forEach((ch) => {
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.className = `channel-btn ${ch.id === activeChannel ? 'active' : ''}`;
-        btn.innerHTML = `<span>${escapeHtml(ch.label)}</span>${ch.badge ? `<span class="channel-badge">${escapeHtml(ch.badge)}</span>` : ''}`;
-        btn.addEventListener('click', () => switchChannel(ch.id));
-        channelListEl.appendChild(btn);
-      });
-      document.querySelectorAll('.mobile-tab').forEach((t) => {
-        t.classList.toggle('active', t.dataset.channel === activeChannel);
-      });
-    }
+        <div class="live-strip">
+          <div class="live-strip-label">
+            <span class="live-dot" aria-hidden="true"></span>
+            Live Top 3
+          </div>
+          <div id="top3List" class="top3-list">
+            <span class="top3-pill">Loading leaderboard…</span>
+          </div>
+        </div>
+      </div>
+    </section>
 
-    function renderFeed() {
-      const ch = CHANNELS.find((c) => c.id === activeChannel) || CHANNELS[0];
-      channelTitle.textContent = ch.label;
-      channelTopic.textContent = ch.topic;
-      livePill.textContent = activeChannel === 'leaderboard' && lbStatus === 'ready'
-        ? `${topScores.length} ranked`
-        : 'Live';
+    <!-- 3. STORY WINDOW (SYSTEM_LOG.DOC) -->
+    <section id="story" class="mac-window" aria-labelledby="storyHeading">
+      <div class="mac-titlebar">
+        <span class="mac-closebox" aria-hidden="true"></span>
+        <span id="storyHeading" class="mac-title">SYSTEM_LOG.DOC</span>
+        <span class="mac-badge">Lore</span>
+      </div>
+      <div class="mac-body">
+        <p class="story-intro">// recovered memory dump — sector 1984.orbit</p>
 
-      const parts = [];
+        <div class="story-grid">
+          <article class="story-row">
+            <div class="story-icon" aria-hidden="true">
+              <svg width="36" height="36" viewBox="0 0 36 36" fill="none">
+                <circle cx="18" cy="18" r="13" stroke="#23201E" stroke-width="2" stroke-dasharray="3 3"/>
+                <circle cx="18" cy="18" r="7.5" fill="#23201E"/>
+                <circle cx="15.5" cy="15.5" r="2.2" fill="#FAF5EB"/>
+              </svg>
+            </div>
+            <div>
+              <h3>What is the Orb?</h3>
+              <p>Inside an aging 1984 desktop monitor, a single rogue Pixel Orb refuses to sit still inside the screensaver. Its job was simple: loop quietly forever. Instead, it discovered Diamonds—raw fragments of compressed light leaking between two orbital tracks.</p>
+            </div>
+          </article>
 
-      if (activeChannel === 'ringlo') {
-        const game = GAMES[0];
-        parts.push(renderMsgHtml({
-          avatar: '3x',
-          avatarCls: 'dark',
-          author: '3xample.ca',
-          tag: 'arcade',
-          time: 'today',
-          text: 'Welcome in. No downloads, no popups — just pick a game, claim a unique name, and climb the board.'
-        }));
+          <article class="story-row">
+            <div class="story-icon" aria-hidden="true">
+              <svg width="36" height="36" viewBox="0 0 36 36" fill="none">
+                <polygon points="10,27 16,13 22,27" fill="#23201E"/>
+                <rect x="21" y="7" width="8" height="8" transform="rotate(45 25 11)" fill="var(--mac-accent)" stroke="#23201E" stroke-width="2"/>
+                <path d="M8 14 C12 7, 19 6, 23 9" stroke="#23201E" stroke-width="2" stroke-dasharray="2.5 2.5" stroke-linecap="round"/>
+              </svg>
+            </div>
+            <div>
+              <h3>Why jump Spikes for Diamonds?</h3>
+              <p>Every Spike is a corrupted system error guarding the ring. The Orb hops between tracks to dodge the bugs and swallow Diamonds, building pure kinetic charge in its core.</p>
+            </div>
+          </article>
 
-        const chipsHtml = game.chips.map((c) => `<span class="chip">${escapeHtml(c)}</span>`).join('');
-        parts.push(renderMsgHtml({
-          avatar: 'R',
-          author: 'ringlo.bot',
-          tag: 'game',
-          time: 'featured',
-          text: escapeHtml(game.tagline),
-          extraHtml: `
-            <div class="game-card">
-              <div class="game-card-icon">${game.iconSvg}</div>
-              <div class="game-card-info">
-                <div class="game-card-title">${escapeHtml(game.name)}</div>
-                <p class="game-card-desc">Switch orbits to grab Diamonds, smash spikes in Break Mode, and trigger near-miss combos up to x8.</p>
-                <div class="game-card-actions">
-                  <a class="mac-btn" href="${escapeHtml(game.href)}">Play RINGLO →</a>
-                  ${chipsHtml}
+          <article class="story-row">
+            <div class="story-icon" aria-hidden="true">
+              <svg width="36" height="36" viewBox="0 0 36 36" fill="none">
+                <circle cx="18" cy="18" r="10" fill="var(--mac-accent)" stroke="#23201E" stroke-width="2.5"/>
+                <path d="M18 3V8M18 28V33M3 18H8M28 18H33M7.5 7.5L11 11M25 25L28.5 28.5M28.5 7.5L25 11M11 25L7.5 28.5" stroke="#23201E" stroke-width="2.2" stroke-linecap="round"/>
+              </svg>
+            </div>
+            <div>
+              <h3>Why Break Mode smashes Spikes</h3>
+              <p>Collect enough Diamonds and the center meter overloads, triggering Break Mode (5 seconds of magnet pull). Overcharged with light, the Orb stops dodging and becomes an unstoppable wrecking ball—turning every Spike it touches into harmless dust and +5 bonus points.</p>
+            </div>
+          </article>
+
+          <article class="story-row">
+            <div class="story-icon" aria-hidden="true">
+              <svg width="36" height="36" viewBox="0 0 36 36" fill="none">
+                <circle cx="18" cy="18" r="13" stroke="#23201E" stroke-width="2.5"/>
+                <circle cx="18" cy="18" r="7.5" stroke="#23201E" stroke-width="2" stroke-dasharray="3 2"/>
+                <circle cx="31" cy="18" r="3" fill="#23201E"/>
+                <circle cx="18" cy="10.5" r="2.5" fill="var(--mac-accent)" stroke="#23201E" stroke-width="1.5"/>
+              </svg>
+            </div>
+            <div>
+              <h3>Inner vs. Outer Ring Physics</h3>
+              <div class="track-grid">
+                <div class="track-card">
+                  <div class="track-card-title">Inner Track • Cruise / Safe Mode</div>
+                  <p>Tighter loop, shorter path, lower angular stress. Your steady lane for lining up Diamonds and catching your breath.</p>
+                </div>
+                <div class="track-card is-outer">
+                  <div class="track-card-title">Outer Track • Overdrive / High Speed</div>
+                  <p>Wider perimeter means the Orb pushes faster to keep pace with the system clock. Faster reactions—and where the biggest Near-Miss x8 combos happen.</p>
                 </div>
               </div>
             </div>
-          `
-        }));
+          </article>
+        </div>
+      </div>
+    </section>
 
-        const topNote = topScores.length > 0
-          ? `Score to beat right now: <strong>#${1} ${escapeHtml(topScores[0].name)} (${topScores[0].score})</strong>.`
-          : 'Think you can take #1? Jump in and post your score.';
-        parts.push(renderMsgHtml({
-          avatar: '#',
-          avatarCls: 'cream',
-          author: 'board.bot',
-          tag: 'live',
-          time: 'now',
-          text: topNote,
-          extraHtml: `${renderLeaderboardCard(3)}<div style="margin-top:8px;"><button type="button" class="mac-btn secondary" data-jump="leaderboard">See full top 10 →</button></div>`
-        }));
-      } else if (activeChannel === 'leaderboard') {
-        parts.push(renderMsgHtml({
-          avatar: '#',
-          avatarCls: 'dark',
-          author: 'board.bot',
-          tag: 'live',
-          time: 'now',
-          text: 'Global RINGLO leaderboard pulled live. Claim your own unique username inside the game — no overwrites allowed.',
-          extraHtml: `${renderLeaderboardCard(10)}<div style="margin-top:10px;"><a class="mac-btn" href="./ringlo/">Beat #1 in RINGLO →</a></div>`
-        }));
-      } else {
-        parts.push(renderMsgHtml({
-          avatar: '3x',
-          avatarCls: 'dark',
-          author: '3xample.ca',
-          tag: 'about',
-          time: 'v1.0',
-          text: '3xample.ca is a retro Macintosh-inspired browser arcade built for fast, distraction-free one-tap games.'
-        }));
-        parts.push(renderMsgHtml({
-          avatar: 'R',
-          author: 'how.to.play',
-          tag: 'guide',
-          time: '3 steps',
-          text: '<strong>1.</strong> Tap anywhere or hit <strong>Space</strong> to jump between inner and outer rings.<br><strong>2.</strong> Collect <strong>10 Diamonds</strong> to trigger <strong>Break Mode</strong> and smash hazards for +5.<br><strong>3.</strong> Switch at the last second for <strong>Near-Miss</strong> combos up to x8.'
-        }));
-        parts.push(renderMsgHtml({
-          avatar: '+',
-          avatarCls: 'cream',
-          author: 'roadmap',
-          tag: 'next',
-          time: 'soon',
-          text: 'More lightweight games are on the way. Hit the palette button at the top anytime to flip through all 10 Mac OS 1.0 colors.',
-          extraHtml: `<div style="margin-top:9px;"><a class="mac-btn" href="./ringlo/">Launch RINGLO →</a></div>`
-        }));
+    <!-- 4. DECLASSIFIED CHEAT CODES WINDOW (CHEAT_CODES.TXT) -->
+    <section id="cheats" class="mac-window" aria-labelledby="cheatsHeading">
+      <div class="mac-titlebar">
+        <span class="mac-closebox" aria-hidden="true"></span>
+        <span id="cheatsHeading" class="mac-title">CHEAT_CODES.TXT</span>
+        <span class="mac-badge">Declassified</span>
+      </div>
+      <div class="mac-body">
+        <div class="cheats-head">
+          <p class="cheats-note">// high-skill tactics disguised as retro cheat codes</p>
+          <span class="egg-hint">psst… try typing BREAK</span>
+        </div>
+
+        <div class="cheats-grid">
+          <article class="cheat-card">
+            <div class="cheat-code">CODE 01 // THE OUTER SWEEP (BREAK MODE EXPLOIT)</div>
+            <p>When Break Mode triggers, your magnet pull widens. Snap to the Outer Ring first to sweep up stray outer Diamonds and smash high-speed hazards for +5 each—then snap back to the Inner Ring during the final 1.5 seconds so you land safely back in the slower lane before the shield drops.</p>
+          </article>
+
+          <article class="cheat-card">
+            <div class="cheat-code">CODE 02 // GRAZE FARMING (x8 MULTIPLIER)</div>
+            <p>Switching tracks early is safe, but switching at the last possible frame triggers a Near-Miss. Chain them to stack up to an x8 multiplier—the fastest legal way to overtake #1 on the board.</p>
+          </article>
+
+          <article class="cheat-card">
+            <div class="cheat-code">CODE 03 // FLIPPER RESET</div>
+            <p>Hit a Flipper by accident? Don't panic-tap. Stay on your current ring for half a beat until your brain flips direction, then resume switching.</p>
+          </article>
+
+          <article class="cheat-card">
+            <div class="cheat-code">CODE 04 // GATE GUARANTEE</div>
+            <p>The engine is hardcoded never to lock both rings with a Moving Gate at the exact same moment. If one lane looks sealed, the other lane is always open.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. FOOTER -->
+    <footer class="mac-footer">
+      <div>© 2026 3xample.ca</div>
+      <div class="footer-links">
+        <a href="/privacy/">Privacy Policy</a>
+        <a href="/ringlo/">Play RINGLO</a>
+      </div>
+    </footer>
+
+  </main>
+
+  <!-- Keyboard Easter Egg System 1.0 Alert Dialog -->
+  <div id="eggBackdrop" class="alert-backdrop" role="dialog" aria-modal="true" aria-labelledby="eggTitle" aria-describedby="eggMsg">
+    <div class="alert-box">
+      <div class="alert-icon" aria-hidden="true">!</div>
+      <div id="eggTitle" class="alert-title">System 1.0 Alert</div>
+      <p id="eggMsg" class="alert-msg">CODE ACCEPTED: +0 POINTS (NICE TRY — GO PLAY RINGLO).</p>
+      <div class="alert-actions">
+        <button id="eggOkBtn" type="button" class="mac-btn secondary">OK</button>
+        <a class="mac-btn" href="https://3xample.ca/ringlo/">PLAY RINGLO →</a>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      // Live 10-palette switcher (matches RINGLO)
+      var paletteBtn = document.getElementById('paletteBtn');
+      if (paletteBtn && Array.isArray(window.__MAC_PALETTES)) {
+        paletteBtn.addEventListener('click', function () {
+          var list = window.__MAC_PALETTES;
+          var next = ((window.__MAC_PALETTE_IDX || 0) + 1) % list.length;
+          window.__MAC_PALETTE_IDX = next;
+          var hex = list[next].hex;
+          document.documentElement.style.setProperty('--mac-accent', hex);
+          var meta = document.querySelector('meta[name="theme-color"]');
+          if (meta) meta.setAttribute('content', hex);
+          try { localStorage.setItem('3xample_hub_palette_idx', String(next)); } catch (e) {}
+        });
       }
 
-      // Append any interactive user/bot chat lines from this session
-      userMessages[activeChannel].forEach((m) => parts.push(renderMsgHtml(m)));
-
-      feedPane.innerHTML = parts.join('');
-      feedPane.querySelectorAll('[data-jump]').forEach((btn) => {
-        btn.addEventListener('click', () => switchChannel(btn.dataset.jump));
-      });
-    }
-
-    function switchChannel(id) {
-      activeChannel = id;
-      renderSidebar();
-      renderFeed();
-      feedPane.scrollTop = 0;
-    }
-
-    function pushBotNote(text, extraHtml = '') {
-      userMessages[activeChannel].push({
-        avatar: '3x',
-        avatarCls: 'dark',
-        author: 'arcade.bot',
-        tag: 'reply',
-        text,
-        extraHtml
-      });
-      renderFeed();
-      feedPane.scrollTop = feedPane.scrollHeight;
-    }
-
-    function runCommand(raw) {
-      const text = raw.trim();
-      if (!text) return;
-      const lower = text.toLowerCase();
-
-      userMessages[activeChannel].push({
-        avatar: 'U',
-        avatarCls: 'cream',
-        author: 'you',
-        text: escapeHtml(text)
-      });
-
-      if (lower === 'play' || lower === '/play' || lower.includes('ringlo')) {
-        pushBotNote('Ready to jump in? Zero downloads.', '<div style="margin-top:8px;"><a class="mac-btn" href="./ringlo/">Launch RINGLO →</a></div>');
-      } else if (lower === 'top' || lower === '/top' || lower.includes('leader') || lower.includes('score')) {
-        switchChannel('leaderboard');
-        return;
-      } else if (lower === 'color' || lower === '/color' || lower.includes('theme') || lower.includes('palette')) {
-        const p = nextPalette();
-        pushBotNote(`Flipped the desktop to <strong>${escapeHtml(p.name)}</strong> (${p.hex}).`);
-      } else if (lower === 'how' || lower === 'help' || lower === '?' || lower.includes('about')) {
-        switchChannel('about');
-        return;
-      } else {
-        pushBotNote('Try <strong>play</strong> to launch RINGLO, <strong>top</strong> for live scores, <strong>color</strong> to switch themes, or <strong>how</strong> for rules.');
+      // Live Top 3 Leaderboard strip (non-blocking REST read)
+      var top3El = document.getElementById('top3List');
+      function escapeHtml(s) {
+        return String(s || '').replace(/[&<>"']/g, function (c) {
+          return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+        });
       }
-    }
-
-    composerForm.addEventListener('submit', (e) => {
-      e.preventDefault();
-      const val = composerInput.value;
-      composerInput.value = '';
-      runCommand(val);
-    });
-
-    document.querySelectorAll('.quick-chip').forEach((chip) => {
-      chip.addEventListener('click', () => runCommand(chip.dataset.cmd));
-    });
-
-    document.querySelectorAll('.mobile-tab').forEach((tab) => {
-      tab.addEventListener('click', () => switchChannel(tab.dataset.channel));
-    });
-
-    // Fetch live RINGLO leaderboard via public Firestore REST API
-    async function loadLiveLeaderboard() {
-      try {
-        const res = await fetch(FIRESTORE_LB_URL, { cache: 'no-store' });
-        if (!res.ok) throw new Error('HTTP ' + res.status);
-        const data = await res.json();
-        const docs = Array.isArray(data.documents) ? data.documents : [];
-        topScores = docs
-          .map((d) => {
-            const f = d.fields || {};
-            const name = f.name && f.name.stringValue ? String(f.name.stringValue).trim() : '';
-            const score = f.score && f.score.integerValue ? parseInt(f.score.integerValue, 10) : 0;
-            return { name, score };
+      if (top3El && window.fetch) {
+        fetch('https://firestore.googleapis.com/v1/projects/orbitdash-55f5a/databases/(default)/documents/leaderboard?pageSize=100')
+          .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+          .then(function (data) {
+            var docs = Array.isArray(data.documents) ? data.documents : [];
+            var rows = docs.map(function (d) {
+              var f = d.fields || {};
+              return {
+                name: (f.name && f.name.stringValue) ? f.name.stringValue : 'Player',
+                score: (f.score && f.score.integerValue) ? parseInt(f.score.integerValue, 10) : 0
+              };
+            }).filter(function (x) { return x.score > 0; })
+              .sort(function (a, b) { return b.score - a.score; })
+              .slice(0, 3);
+            if (!rows.length) {
+              top3El.innerHTML = '<span class="top3-pill">No scores yet — claim #1!</span>';
+              return;
+            }
+            top3El.innerHTML = rows.map(function (r, i) {
+              return '<span class="top3-pill">#' + (i + 1) + ' ' + escapeHtml(r.name) + '<strong>' + r.score + '</strong></span>';
+            }).join('');
           })
-          .filter((r) => r.name && r.score > 0)
-          .sort((a, b) => b.score - a.score);
-        lbStatus = 'ready';
-      } catch (e) {
-        lbStatus = 'error';
+          .catch(function () {
+            top3El.innerHTML = '<span class="top3-pill">Play RINGLO to view live ranks</span>';
+          });
       }
-      renderFeed();
-    }
 
-    // Classic menu bar clock
-    function updateClock() {
-      const el = document.getElementById('macClock');
-      if (!el) return;
-      el.textContent = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-    }
-
-    syncPaletteLabel();
-    updateClock();
-    setInterval(updateClock, 30000);
-    renderSidebar();
-    renderFeed();
-    loadLiveLeaderboard();
+      // Keyboard Easter Egg: type "BREAK" anywhere on the page
+      var eggBackdrop = document.getElementById('eggBackdrop');
+      var eggOkBtn = document.getElementById('eggOkBtn');
+      var buffer = '';
+      function openEgg() {
+        if (!eggBackdrop) return;
+        eggBackdrop.classList.add('open');
+        if (eggOkBtn) eggOkBtn.focus();
+      }
+      function closeEgg() {
+        if (!eggBackdrop) return;
+        eggBackdrop.classList.remove('open');
+      }
+      if (eggOkBtn) eggOkBtn.addEventListener('click', closeEgg);
+      if (eggBackdrop) {
+        eggBackdrop.addEventListener('click', function (e) {
+          if (e.target === eggBackdrop) closeEgg();
+        });
+      }
+      window.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape') { closeEgg(); return; }
+        var tag = document.activeElement && document.activeElement.tagName;
+        if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+        if (e.key && e.key.length === 1 && /^[a-zA-Z]$/.test(e.key)) {
+          buffer = (buffer + e.key.toUpperCase()).slice(-5);
+          if (buffer === 'BREAK') {
+            buffer = '';
+            openEgg();
+          }
+        }
+      });
+    })();
   </script>
 </body>
 </html>

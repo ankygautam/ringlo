@@ -3,155 +3,394 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Privacy Policy — RINGLO | 3xample.ca</title>
-  <meta name="description" content="Privacy Policy for RINGLO on 3xample.ca — minimal data, optional Google Sign-In, zero real names or emails stored." />
+  <title>Privacy Policy — 3xample.ca &amp; RINGLO</title>
+  <meta name="description" content="Plain-English Privacy Policy for 3xample.ca and RINGLO. Zero forced logins, no passwords, and no personal info displayed publicly." />
+  <meta name="robots" content="index, follow" />
   <link rel="canonical" href="https://3xample.ca/privacy/" />
+  <meta property="og:site_name" content="3xample.ca" />
+  <meta property="og:url" content="https://3xample.ca/privacy/" />
+  <meta property="og:title" content="Privacy Policy — 3xample.ca &amp; RINGLO" />
+  <meta property="og:description" content="Plain-English Privacy Policy for 3xample.ca and RINGLO." />
+  <meta property="og:type" content="website" />
+  <meta property="og:image" content="https://3xample.ca/og-image.png" />
+  <meta name="theme-color" content="#5CE667" />
+  <meta name="color-scheme" content="light only" />
   <link rel="icon" type="image/svg+xml" href="../favicon.svg" />
+  <link rel="apple-touch-icon" href="../favicon.svg" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800;900&display=swap" rel="stylesheet" />
+  <!-- Google tag (gtag.js) -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-GS4L0NB752"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', 'G-GS4L0NB752');
+  </script>
+  <script>
+    window.__MAC_PALETTES = [
+      { name: 'Coral',         hex: '#FF7A7A' },
+      { name: 'Peach',         hex: '#FFB38A' },
+      { name: 'Lemon',         hex: '#FFD84D' },
+      { name: 'Electric Lime', hex: '#B5F04A' },
+      { name: 'Mint Green',    hex: '#5CE667' },
+      { name: 'Aqua Mint',     hex: '#4CE6B8' },
+      { name: 'Mac Sky',       hex: '#56CCF2' },
+      { name: 'Periwinkle',    hex: '#8BA7FF' },
+      { name: 'Lavender',      hex: '#B794F4' },
+      { name: 'Bubblegum',     hex: '#FF85C0' }
+    ];
+    (function () {
+      var list = window.__MAC_PALETTES;
+      var idx = 4; // Mint Green default
+      try {
+        var stored = parseInt(localStorage.getItem('3xample_hub_palette_idx'), 10);
+        if (!isNaN(stored) && stored >= 0 && stored < list.length) idx = stored;
+      } catch (e) {}
+      window.__MAC_PALETTE_IDX = idx;
+      var color = list[idx].hex;
+      document.documentElement.style.setProperty('--mac-accent', color);
+      var meta = document.querySelector('meta[name="theme-color"]');
+      if (meta) meta.setAttribute('content', color);
+    })();
+  </script>
   <style>
     *, *::before, *::after { box-sizing: border-box; }
     :root {
+      color-scheme: light only;
       --mac-accent: #5CE667;
       --mac-cream: #FAF5EB;
       --mac-cream-alt: #F1EBD9;
       --mac-ink: #23201E;
-      --mac-muted: #5F584F;
+      --mac-muted: #5C554C;
+      --font-sans: 'Inter', 'Helvetica Neue', Arial, sans-serif;
+      --font-mono: 'SF Mono', Menlo, Consolas, 'Liberation Mono', 'Courier New', monospace;
     }
     html, body {
       margin: 0;
       padding: 0;
       min-height: 100%;
       background-color: var(--mac-accent);
-      background-image: radial-gradient(rgba(35, 32, 30, 0.14) 1px, transparent 1px);
-      background-size: 16px 16px;
-      font-family: 'Inter', 'Helvetica Neue', Arial, sans-serif;
+      background-image: radial-gradient(rgba(35, 32, 30, 0.16) 1px, transparent 1px);
+      background-size: 14px 14px;
       color: var(--mac-ink);
+      font-family: var(--font-sans);
+      -webkit-font-smoothing: antialiased;
     }
-    main {
-      max-width: 680px;
-      margin: 32px auto;
-      padding: 0 16px 40px;
-    }
-    .window {
+    a { color: inherit; }
+
+    .mac-menubar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
       background: var(--mac-cream);
-      border: 3px solid var(--mac-ink);
-      border-radius: 18px;
-      box-shadow: 8px 8px 0 var(--mac-ink);
-      overflow: hidden;
+      border-bottom: 3px solid var(--mac-ink);
+      box-shadow: 0 3px 0 rgba(35, 32, 30, 0.12);
     }
-    .titlebar {
+    .mac-menubar-inner {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 8px 14px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 12px 18px;
+      gap: 10px;
+    }
+    .menu-brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-family: var(--font-mono);
+      font-size: 13px;
+      font-weight: 800;
+      text-decoration: none;
+      padding: 4px 8px;
+      border-radius: 7px;
+      border: 2px solid transparent;
+      flex-shrink: 0;
+    }
+    .menu-brand:hover { background: var(--mac-accent); border-color: var(--mac-ink); }
+    .menu-mark {
+      width: 22px;
+      height: 22px;
+      border-radius: 6px;
+      border: 2px solid var(--mac-ink);
+      background: var(--mac-accent);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-sans);
+      font-size: 10px;
+      font-weight: 900;
+      letter-spacing: -0.06em;
+    }
+    .menu-nav {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .menu-nav::-webkit-scrollbar { display: none; }
+    .menu-link {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-weight: 700;
+      text-decoration: none;
+      padding: 5px 9px;
+      border-radius: 7px;
+      border: 2px solid transparent;
+      white-space: nowrap;
+    }
+    .menu-link:hover { background: var(--mac-ink); color: var(--mac-cream); border-color: var(--mac-ink); }
+    .menu-link.is-play { background: var(--mac-accent); border-color: var(--mac-ink); }
+    .menu-link.is-active { background: var(--mac-cream-alt); border-color: var(--mac-ink); }
+    .palette-btn {
+      flex-shrink: 0;
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      border: 2px solid var(--mac-ink);
+      background: var(--mac-cream-alt);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      padding: 0;
+      box-shadow: 2px 2px 0 var(--mac-ink);
+    }
+    .palette-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 999px;
+      background: var(--mac-accent);
+      border: 2px solid var(--mac-ink);
+    }
+
+    .page-shell {
+      max-width: 760px;
+      margin: 0 auto;
+      padding: 24px 14px 44px;
+      display: flex;
+      flex-direction: column;
+      gap: 22px;
+    }
+    .mac-window {
+      background: var(--mac-cream);
+      border: 3px solid var(--mac-ink);
+      border-radius: 16px;
+      box-shadow: 7px 7px 0 var(--mac-ink);
+      overflow: hidden;
+    }
+    .mac-titlebar {
+      position: relative;
+      height: 38px;
+      padding: 0 12px;
       background: var(--mac-cream-alt);
       border-bottom: 2.5px solid var(--mac-ink);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background-image: repeating-linear-gradient(
+        to bottom,
+        transparent 0px,
+        transparent 3px,
+        rgba(35, 32, 30, 0.16) 3px,
+        rgba(35, 32, 30, 0.16) 4px
+      );
+      background-size: 100% 22px;
+      background-position: center;
+      background-repeat: no-repeat;
+    }
+    .mac-closebox {
+      position: absolute;
+      left: 12px;
+      width: 15px;
+      height: 15px;
+      border: 2px solid var(--mac-ink);
+      background: var(--mac-cream);
+      border-radius: 2px;
+    }
+    .mac-title {
+      background: var(--mac-cream-alt);
+      padding: 0 10px;
+      font-family: var(--font-mono);
       font-size: 12px;
       font-weight: 800;
       letter-spacing: 0.08em;
       text-transform: uppercase;
     }
-    .dots { display: flex; gap: 7px; }
-    .dot {
-      width: 11px;
-      height: 11px;
-      border-radius: 999px;
-      border: 2px solid var(--mac-ink);
-      background: var(--mac-cream);
+    .mac-body {
+      padding: 24px;
+      line-height: 1.65;
     }
-    .dot.filled { background: var(--mac-ink); }
-    .content { padding: 26px 26px 30px; line-height: 1.65; }
     h1 {
-      margin: 0 0 6px;
-      font-size: 28px;
+      margin: 0 0 4px;
+      font-size: clamp(24px, 4vw, 32px);
       font-weight: 900;
-      letter-spacing: -0.02em;
+      letter-spacing: -0.025em;
     }
     .updated {
-      font-size: 12px;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
       font-weight: 700;
       color: var(--mac-muted);
-      margin-bottom: 22px;
+      margin-bottom: 20px;
     }
-    h2 {
-      margin: 22px 0 8px;
-      font-size: 15px;
-      font-weight: 900;
+    .policy-block {
+      background: var(--mac-cream-alt);
+      border: 2px solid var(--mac-ink);
+      border-radius: 12px;
+      padding: 15px 17px;
+      margin-bottom: 12px;
+    }
+    .policy-block h2 {
+      margin: 0 0 6px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 800;
       text-transform: uppercase;
       letter-spacing: 0.06em;
     }
-    p, li { font-size: 14px; margin: 0 0 10px; }
-    ul { margin: 0 0 12px; padding-left: 20px; }
-    .pill {
+    .policy-block p {
+      margin: 0;
+      font-size: 14px;
+      color: #36312B;
+    }
+    code {
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      font-weight: 700;
+      background: var(--mac-cream);
+      border: 1.5px solid rgba(35, 32, 30, 0.25);
+      border-radius: 5px;
+      padding: 1px 5px;
+    }
+    .mac-btn {
       display: inline-flex;
       align-items: center;
-      gap: 6px;
-      margin-top: 18px;
-      padding: 10px 16px;
+      gap: 7px;
+      margin-top: 10px;
+      padding: 11px 18px;
       border-radius: 12px;
       border: 2.5px solid var(--mac-ink);
       background: var(--mac-accent);
       color: var(--mac-ink);
+      font-family: var(--font-mono);
       font-size: 12px;
-      font-weight: 900;
-      text-decoration: none;
+      font-weight: 800;
+      letter-spacing: 0.06em;
       text-transform: uppercase;
-      letter-spacing: 0.08em;
+      text-decoration: none;
       box-shadow: 3px 3px 0 var(--mac-ink);
+      transition: transform 0.1s ease, box-shadow 0.1s ease, background-color 0.12s ease, color 0.12s ease;
     }
-    .pill:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--mac-ink); }
-    code {
-      background: var(--mac-cream-alt);
-      border: 1.5px solid rgba(35,32,30,0.2);
-      border-radius: 6px;
-      padding: 1px 6px;
-      font-size: 12.5px;
+    .mac-btn:hover { background: var(--mac-ink); color: var(--mac-cream); }
+    .mac-btn:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--mac-ink); }
+    .mac-footer {
+      background: var(--mac-cream);
+      border: 3px solid var(--mac-ink);
+      border-radius: 14px;
+      box-shadow: 5px 5px 0 var(--mac-ink);
+      padding: 14px 18px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-family: var(--font-mono);
+      font-size: 12px;
       font-weight: 700;
+    }
+    .footer-links { display: flex; gap: 14px; }
+    .footer-links a { text-decoration: none; border-bottom: 2px solid var(--mac-ink); padding-bottom: 1px; }
+    .footer-links a:hover { background: var(--mac-accent); }
+    @media (min-width: 720px) {
+      .page-shell { padding: 30px 20px 52px; }
+      .mac-body { padding: 28px; }
     }
   </style>
 </head>
 <body>
-  <main>
-    <div class="window">
-      <div class="titlebar">
-        <div class="dots" aria-hidden="true">
-          <span class="dot filled"></span>
-          <span class="dot"></span>
-          <span class="dot"></span>
-        </div>
-        <span>3xample.ca • Privacy</span>
-        <span style="width:47px;" aria-hidden="true"></span>
-      </div>
-      <div class="content">
-        <h1>Privacy Policy</h1>
-        <div class="updated">RINGLO &amp; 3xample.ca • Last updated December 30, 2026</div>
 
-        <p>RINGLO is a minimalist browser game designed to collect as little data as possible. You can play and submit leaderboard scores as a guest without signing in.</p>
-
-        <h2>1. Optional Google Sign-In</h2>
-        <p>If you choose to click <strong>Sign in to lock tag</strong> inside the Leaderboard, Firebase Authentication verifies your account solely to generate an anonymous account ID (<code>uid</code>) that protects your chosen gamertag across devices.</p>
-        <ul>
-          <li>We <strong>do not</strong> read, store, display, or share your real name, email address, or Google profile photo.</li>
-          <li>Only your custom gamertag (<code>tag</code>), highest score (<code>bestScore</code>), and update timestamp (<code>updatedAt</code>) are saved in Firestore.</li>
-        </ul>
-
-        <h2>2. Leaderboard &amp; Local Storage</h2>
-        <ul>
-          <li>Public leaderboards display only your chosen gamertag/nickname and score.</li>
-          <li>Game preferences, diamonds, skins, and guest high scores are stored locally in your browser's <code>localStorage</code>.</li>
-        </ul>
-
-        <h2>3. Analytics</h2>
-        <p>We use Google Analytics 4 (GA4) to measure aggregate site traffic and anonymous gameplay events (such as game starts, game overs, and share clicks). No gamertags or personal information are sent to GA4.</p>
-
-        <h2>4. Data Deletion</h2>
-        <p>You may sign out at any time inside the Leaderboard. To request deletion of a locked gamertag or leaderboard score, contact the site administrator at <strong>ankyroamer@gmail.com</strong>.</p>
-
-        <a href="https://3xample.ca/ringlo/" class="pill">&larr; Back to RINGLO</a>
-      </div>
+  <header class="mac-menubar">
+    <div class="mac-menubar-inner">
+      <a class="menu-brand" href="/">
+        <span class="menu-mark" aria-hidden="true">3x</span>
+        <span>3xample.ca</span>
+      </a>
+      <nav class="menu-nav" aria-label="Primary">
+        <a class="menu-link is-play" href="https://3xample.ca/ringlo/">Play RINGLO</a>
+        <a class="menu-link" href="/#story">Story</a>
+        <a class="menu-link" href="/#cheats">Cheat Codes</a>
+        <a class="menu-link is-active" href="/privacy/">Privacy</a>
+      </nav>
+      <button id="paletteBtn" class="palette-btn" type="button" title="Switch color palette" aria-label="Switch color palette">
+        <span class="palette-dot" aria-hidden="true"></span>
+      </button>
     </div>
+  </header>
+
+  <main class="page-shell">
+    <section class="mac-window" aria-label="Privacy Policy">
+      <div class="mac-titlebar">
+        <span class="mac-closebox" aria-hidden="true"></span>
+        <span class="mac-title">PRIVACY.TXT</span>
+      </div>
+      <div class="mac-body">
+        <h1>Privacy Policy</h1>
+        <div class="updated">3xample.ca &amp; RINGLO • Plain-English Edition • Updated December 30, 2026</div>
+
+        <div class="policy-block">
+          <h2>What we collect</h2>
+          <p>Anonymous traffic analytics via Google Analytics (pages visited, device type, country) and public leaderboard data via Firebase Firestore (only your chosen gamertag and high score).</p>
+        </div>
+
+        <div class="policy-block">
+          <h2>What we do NOT collect</h2>
+          <p>No forced logins, no passwords, no selling data. If optional Sign in with Google is used to lock a gamertag, we never display or store your real name, email address, or profile photo on the public site.</p>
+        </div>
+
+        <div class="policy-block">
+          <h2>Local storage</h2>
+          <p>Saves your audio mute preference and last-used gamertag in your browser so you don't have to re-type it.</p>
+        </div>
+
+        <div class="policy-block">
+          <h2>Removal / Contact</h2>
+          <p>Players can request gamertag or leaderboard score removal anytime by emailing <a href="mailto:hello@3xample.ca"><strong>hello@3xample.ca</strong></a>.</p>
+        </div>
+
+        <a class="mac-btn" href="/">← Back to 3xample.ca</a>
+      </div>
+    </section>
+
+    <footer class="mac-footer">
+      <div>© 2026 3xample.ca</div>
+      <div class="footer-links">
+        <a href="/privacy/">Privacy Policy</a>
+        <a href="/ringlo/">Play RINGLO</a>
+      </div>
+    </footer>
   </main>
+
+  <script>
+    (function () {
+      var paletteBtn = document.getElementById('paletteBtn');
+      if (paletteBtn && Array.isArray(window.__MAC_PALETTES)) {
+        paletteBtn.addEventListener('click', function () {
+          var list = window.__MAC_PALETTES;
+          var next = ((window.__MAC_PALETTE_IDX || 0) + 1) % list.length;
+          window.__MAC_PALETTE_IDX = next;
+          var hex = list[next].hex;
+          document.documentElement.style.setProperty('--mac-accent', hex);
+          var meta = document.querySelector('meta[name="theme-color"]');
+          if (meta) meta.setAttribute('content', hex);
+          try { localStorage.setItem('3xample_hub_palette_idx', String(next)); } catch (e) {}
+        });
+      }
+    })();
+  </script>
 </body>
 </html>
