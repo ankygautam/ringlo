@@ -704,7 +704,7 @@
   <!-- Leaderboard Modal -->
   <div id="leaderboardModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-[#060913]/80 backdrop-blur-md p-4">
     <div class="glass-modal modal-enter flex max-h-[85vh] w-full max-w-sm flex-col rounded-3xl p-5">
-      <div class="flex items-center justify-between mb-3">
+      <div class="shrink-0 flex items-center justify-between mb-3">
         <div>
           <div class="flex items-center gap-2">
             <h2 class="text-xl font-black text-white tracking-tight">Leaderboard</h2>
@@ -723,7 +723,7 @@
       </div>
 
       <!-- Leaderboard Tabs: All-Time vs Daily Seed -->
-      <div class="mb-3 grid grid-cols-2 gap-1.5 rounded-2xl border-2 border-[#23201E] bg-[#F1EBD9] p-1">
+      <div class="mb-3 shrink-0 grid grid-cols-2 gap-1.5 rounded-2xl border-2 border-[#23201E] bg-[#F1EBD9] p-1">
         <button id="lbTabGlobalBtn" type="button" class="btn-press rounded-xl border-2 border-[#23201E] py-1.5 text-[10px] font-black uppercase tracking-[0.12em] text-[#23201E]" style="background: var(--mac-green);">
           All-Time
         </button>
@@ -733,7 +733,7 @@
       </div>
 
       <!-- Current Player Summary -->
-      <div class="mb-2 flex items-center justify-between rounded-2xl bg-slate-900/80 border border-cyan-500/30 px-3.5 py-2.5">
+      <div class="mb-2 shrink-0 flex items-center justify-between rounded-2xl bg-slate-900/80 border border-cyan-500/30 px-3.5 py-2.5">
         <div class="min-w-0">
           <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Your Profile</div>
           <div id="lbMyName" class="truncate text-sm font-extrabold text-white">Unnamed</div>
@@ -745,9 +745,9 @@
       </div>
 
       <!-- Optional Google Tag-Lock / Cross-Device Sync (No PII stored, zero login wall) -->
-      <div id="lbAuthBox" class="mb-3">
+      <div id="lbAuthBox" class="mb-3 shrink-0">
         <!-- State A: Signed Out -->
-        <button id="authSignInBtn" type="button" class="btn-press w-full flex items-center justify-center gap-2 rounded-xl border-2 border-[#23201E] bg-[#FAF5EB] px-3 py-1.5 text-[10px] font-black uppercase tracking-[0.12em] text-[#23201E] shadow-[2.5px_2.5px_0_#23201E]">
+        <button id="authSignInBtn" type="button" class="btn-press w-full flex items-center justify-center gap-2 rounded-xl border-2 border-[#23201E] bg-[#FAF5EB] px-3 py-2 text-[10px] font-black uppercase tracking-[0.12em] text-[#23201E] shadow-[2.5px_2.5px_0_#23201E]">
           <svg class="h-3.5 w-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="#23201E" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <rect x="4" y="11" width="16" height="10" rx="2.5"/>
             <path d="M8 11V7a4 4 0 018 0v4"/>
@@ -791,9 +791,9 @@
         <div id="authStatusMsg" class="hidden mt-1 text-center text-[10px] font-bold text-[#23201E]"></div>
       </div>
 
-      <div id="leaderboardStatus" class="hidden mb-2 rounded-xl bg-slate-900/70 border border-slate-700/60 px-3 py-2 text-[11px] text-slate-300"></div>
+      <div id="leaderboardStatus" class="hidden shrink-0 mb-2 rounded-xl bg-slate-900/70 border border-slate-700/60 px-3 py-2 text-[11px] text-slate-300"></div>
 
-      <div id="leaderboardList" class="overflow-y-auto no-scrollbar flex flex-col gap-2 pr-0.5 min-h-[140px]"></div>
+      <div id="leaderboardList" class="overflow-y-auto no-scrollbar flex-1 min-h-[120px] flex flex-col gap-2 pr-0.5"></div>
     </div>
   </div>
 
