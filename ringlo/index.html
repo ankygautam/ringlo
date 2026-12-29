@@ -472,8 +472,8 @@
 
   <!-- In-Game HUD -->
   <div id="hud" class="pointer-events-none fixed inset-x-0 top-0 z-40 flex items-start justify-between hud-pad">
-    <!-- Left: Back to 3xample.ca & Mute -->
-    <div class="pointer-events-auto flex items-center gap-2">
+    <!-- Left: Back to 3xample.ca, Mute & Practice icon -->
+    <div class="pointer-events-auto flex items-center gap-2 min-w-[136px] shrink-0">
       <a href="https://3xample.ca/" class="btn-press glass flex h-10 w-10 items-center justify-center rounded-xl text-[#23201E]" aria-label="Back to 3xample.ca" title="Back to 3xample.ca">
         <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/>
@@ -487,6 +487,12 @@
         <svg id="soundOffIcon" class="hidden h-5 w-5 text-slate-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5z"/>
           <path stroke-linecap="round" stroke-linejoin="round" d="M23 9l-6 6M17 9l6 6"/>
+        </svg>
+      </button>
+      <button id="menuHowToBtn" type="button" class="btn-press glass flex h-10 w-10 items-center justify-center rounded-xl text-[#23201E]" aria-label="Practice" title="Practice">
+        <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"/>
+          <circle cx="12" cy="12" r="9"/>
         </svg>
       </button>
     </div>
@@ -513,13 +519,12 @@
       </div>
     </div>
 
-    <!-- Right: Leaderboard button (hidden smoothly during active run to keep score centered) -->
-    <div id="hudRightSlot" class="pointer-events-auto flex items-center justify-end min-w-[88px] shrink-0">
-      <button id="openLeaderboardBtn" type="button" class="btn-press glass flex h-10 items-center justify-center gap-1.5 rounded-xl px-3 text-[#23201E]" aria-label="Leaderboard" title="Leaderboard">
-        <svg class="h-4 w-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
+    <!-- Right: Leaderboard cup icon only (hidden smoothly during active run to keep score centered) -->
+    <div id="hudRightSlot" class="pointer-events-auto flex items-center justify-end min-w-[136px] shrink-0">
+      <button id="openLeaderboardBtn" type="button" class="btn-press glass flex h-10 w-10 items-center justify-center rounded-xl text-[#23201E]" aria-label="Leaderboard" title="Leaderboard">
+        <svg class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" d="M8 21h8m-4-4v4m-5-9a5 5 0 0010 0V5H7v7zm10-4h2a2 2 0 01-2 2M7 8H5a2 2 0 002 2"/>
         </svg>
-        <span class="hidden sm:inline text-[11px] font-black uppercase tracking-[0.12em]">Leaderboard</span>
         <span id="titleBestScore" class="hidden">0</span>
       </button>
     </div>
@@ -573,15 +578,6 @@
           <path d="M8 5v14l11-7z"/>
         </svg>
         Play
-      </button>
-
-      <!-- Small compact Practice / Tutorial pill -->
-      <button id="menuHowToBtn" type="button" class="btn-press mt-1.5 inline-flex items-center gap-1.5 rounded-full border-2 border-[#23201E] bg-[#FAF5EB] px-4 py-1 text-[10px] font-black uppercase tracking-[0.16em] text-[#23201E] shadow-[2px_2px_0_#23201E]">
-        <svg class="h-3 w-3 shrink-0" fill="none" stroke="currentColor" stroke-width="2.6" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"/>
-          <circle cx="12" cy="12" r="9"/>
-        </svg>
-        Practice
       </button>
     </div>
   </div>
@@ -2072,6 +2068,11 @@
           const hideLb = state === 'playing';
           openLeaderboardBtn.classList.toggle('opacity-0', hideLb);
           openLeaderboardBtn.classList.toggle('pointer-events-none', hideLb);
+        }
+        if (menuHowToBtn) {
+          const hidePrac = state === 'playing';
+          menuHowToBtn.classList.toggle('opacity-0', hidePrac);
+          menuHowToBtn.classList.toggle('pointer-events-none', hidePrac);
         }
         if (titleBestStat) titleBestStat.textContent = save.highScore;
         if (titleDiamondsStat) titleDiamondsStat.textContent = save.shards;
