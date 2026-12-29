@@ -63,7 +63,6 @@ A minimalist, 1980s Macintosh (System 1.0)-inspired browser arcade hub featuring
 | `og-image.png` | `1200×630` social share card (`170.6 KB`) |
 | `ringlo/` | Live RINGLO game (`index.html`, `favicon.svg`, `manifest.webmanifest`) |
 | `orbitdash/index.html` | Legacy redirect stub to `../ringlo/` |
-| `pinhop/` | Unlisted one-tap vertical zigzag game (not linked on `3xample.ca`, `noindex, nofollow`) |
 | `firestore.rules` | Security rules for `/leaderboard` and `/usernames` |
 | `robots.txt`, `sitemap.xml` | Search engine crawl directives |
 | `.github/workflows/pages.yml` | Automatic GitHub Pages deployment on push to `main` |
