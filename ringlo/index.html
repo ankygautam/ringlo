@@ -654,27 +654,20 @@
 
       <!-- Prominent Replay Button -->
       <button id="retryBtn" type="button" class="btn-press btn-primary mt-3 w-full rounded-2xl py-3.5 text-base font-black uppercase tracking-[0.2em] text-slate-950 flex items-center justify-center gap-2">
-        <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2.8" viewBox="0 0 24 24">
+        <svg class="h-4 w-4" style="fill:none !important;" fill="none" stroke="currentColor" stroke-width="2.6" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
         </svg>
         Replay
       </button>
 
-      <!-- Share Challenge & PNG Card Actions -->
-      <div class="mt-2 grid grid-cols-2 gap-2">
-        <button id="goShareBtn" type="button" class="btn-press flex items-center justify-center gap-1.5 rounded-xl border-2 border-[#23201E] bg-[var(--mac-green)] py-2.5 text-[11px] font-black uppercase tracking-[0.12em] text-[#23201E] shadow-[3px_3px_0_#23201E]">
-          <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="2.6" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M8.684 13.342C8.886 12.938 9 12.482 9 12s-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z"/>
-          </svg>
-          Share
-        </button>
-        <button id="goCardBtn" type="button" class="btn-press flex items-center justify-center gap-1.5 rounded-xl border-2 border-[#23201E] bg-[#FAF5EB] py-2.5 text-[11px] font-black uppercase tracking-[0.12em] text-[#23201E] shadow-[3px_3px_0_#23201E]">
-          <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="2.6" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/>
-          </svg>
-          Card PNG
-        </button>
-      </div>
+      <!-- Full-Width Share Challenge Button -->
+      <button id="goShareBtn" type="button" style="background: var(--mac-green);" class="btn-press mt-3.5 w-full flex items-center justify-center gap-2 rounded-xl border-[2.5px] border-[#23201E] py-2.5 text-[11px] font-black uppercase tracking-[0.16em] text-[#23201E] shadow-[3px_3px_0_#23201E]">
+        <svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M21 3L3.5 10.2c-.8.3-.7 1.5.1 1.7l6.6 2 2 6.6c.2.8 1.4.9 1.7.1L21 3z" fill="#FAF5EB" stroke="#23201E" stroke-width="2" stroke-linejoin="round"/>
+          <path d="M10.2 13.9L21 3" stroke="#23201E" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+        Share Challenge
+      </button>
 
       <div class="mt-2 grid grid-cols-2 gap-2">
         <button id="goHomeBtn" type="button" class="btn-press rounded-xl bg-slate-800/80 border border-slate-700/60 py-2 text-[11px] font-bold uppercase tracking-wider text-slate-200 hover:border-slate-500">
@@ -684,35 +677,6 @@
           Ranks
         </button>
       </div>
-    </div>
-  </div>
-
-  <!-- Share Card PNG Preview Modal -->
-  <div id="shareCardModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-[#060913]/82 backdrop-blur-md p-4">
-    <div class="glass-modal modal-enter w-full max-w-xs rounded-3xl p-4 text-center">
-      <div class="flex items-center justify-between mb-3">
-        <div class="text-left">
-          <h2 class="text-base font-black text-[#23201E] tracking-tight leading-none">Share Card</h2>
-          <p class="text-[11px] font-semibold text-[#6E675E] mt-0.5">1080×1080 PNG • ready to post</p>
-        </div>
-        <button id="closeShareCardBtn" type="button" class="btn-press flex h-8 w-8 items-center justify-center rounded-xl border-2 border-[#23201E] bg-[#FAF5EB] text-[#23201E]" aria-label="Close Share Card">
-          <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
-        </button>
-      </div>
-      <div class="overflow-hidden rounded-2xl border-[2.5px] border-[#23201E] shadow-[4px_4px_0_#23201E] bg-[#F1EBD9]">
-        <img id="shareCardPreviewImg" alt="RINGLO share card" class="block w-full h-auto" />
-      </div>
-      <div class="mt-3 grid grid-cols-2 gap-2">
-        <button id="shareCardNativeBtn" type="button" class="btn-press btn-primary rounded-xl py-2.5 text-[11px] font-black uppercase tracking-[0.12em]">
-          Share Image
-        </button>
-        <button id="downloadShareCardBtn" type="button" class="btn-press rounded-xl border-2 border-[#23201E] bg-[#FAF5EB] py-2.5 text-[11px] font-black uppercase tracking-[0.12em] text-[#23201E] shadow-[3px_3px_0_#23201E]">
-          Download PNG
-        </button>
-      </div>
-      <button id="copyShareTextBtn" type="button" class="btn-press mt-2 w-full rounded-xl border-2 border-[#23201E] bg-[#F1EBD9] py-2 text-[10px] font-black uppercase tracking-[0.14em] text-[#23201E]">
-        Copy Challenge Link
-      </button>
     </div>
   </div>
 
@@ -1468,13 +1432,6 @@
       const goBreaks = document.getElementById('goBreaks');
       const goShards = document.getElementById('goShards');
       const goShareBtn = document.getElementById('goShareBtn');
-      const goCardBtn = document.getElementById('goCardBtn');
-      const shareCardModal = document.getElementById('shareCardModal');
-      const closeShareCardBtn = document.getElementById('closeShareCardBtn');
-      const shareCardPreviewImg = document.getElementById('shareCardPreviewImg');
-      const shareCardNativeBtn = document.getElementById('shareCardNativeBtn');
-      const downloadShareCardBtn = document.getElementById('downloadShareCardBtn');
-      const copyShareTextBtn = document.getElementById('copyShareTextBtn');
       const goNameInput = document.getElementById('goNameInput');
       const goSaveScoreBtn = document.getElementById('goSaveScoreBtn');
       const goSubmitStatus = document.getElementById('goSubmitStatus');
@@ -1721,8 +1678,6 @@
       let runMaxCombo = 1;
       let runBreaks = 0;
       let lastRunRankText = '';
-      let lastShareCardBlob = null;
-      let lastShareCardDataUrl = '';
       let lbActiveTab = 'global'; // 'global' | 'daily'
       let cachedGlobalEntries = [];
       let cachedDailyEntriesByDate = {};
@@ -2098,8 +2053,6 @@
         runBreaks = 0;
         challengeBeaten = false;
         lastRunRankText = '';
-        lastShareCardBlob = null;
-        lastShareCardDataUrl = '';
         shardStreak = 0;
         diamondComboStreak = 0;
         combo = 1;
@@ -3667,269 +3620,7 @@
           }
         }
         const ok = await copyTextWithFallback(text);
-        showToast(ok ? 'Challenge link copied!' : 'Copy failed — try Card PNG', ok ? 'gold' : 'ink');
-      }
-
-      function drawRoundRect(c, x, y, w, h, r) {
-        c.beginPath();
-        c.moveTo(x + r, y);
-        c.arcTo(x + w, y, x + w, y + h, r);
-        c.arcTo(x + w, y + h, x, y + h, r);
-        c.arcTo(x, y + h, x, y, r);
-        c.arcTo(x, y, x + w, y, r);
-        c.closePath();
-      }
-
-      function renderShareCardCanvas() {
-        const W = 1080;
-        const H = 1080;
-        const off = document.createElement('canvas');
-        off.width = W;
-        off.height = H;
-        const c = off.getContext('2d');
-        const accent = activeSessionPalette.accent;
-        const isDaily = playMode === 'daily';
-        const dayNum = getDailyNumber(activeDayKey);
-        const ink = '#23201E';
-        const cream = '#FAF5EB';
-        const creamAlt = '#F1EBD9';
-
-        // 1. Vibrant session-accent dotted backdrop
-        c.fillStyle = accent;
-        c.fillRect(0, 0, W, H);
-        c.fillStyle = 'rgba(35, 32, 30, 0.14)';
-        for (let y = 16; y < H; y += 28) {
-          for (let x = 16; x < W; x += 28) {
-            c.beginPath();
-            c.arc(x, y, 2.6, 0, Math.PI * 2);
-            c.fill();
-          }
-        }
-
-        // 2. Retro Mac Window Card + hard shadow
-        const cxCard = 68;
-        const cyCard = 68;
-        const cw = W - 150;
-        const ch = H - 150;
-        c.fillStyle = ink;
-        drawRoundRect(c, cxCard + 18, cyCard + 18, cw, ch, 34);
-        c.fill();
-
-        c.fillStyle = cream;
-        drawRoundRect(c, cxCard, cyCard, cw, ch, 34);
-        c.fill();
-
-        // Top window title bar strip
-        c.save();
-        drawRoundRect(c, cxCard, cyCard, cw, ch, 34);
-        c.clip();
-        c.fillStyle = creamAlt;
-        c.fillRect(cxCard, cyCard, cw, 78);
-        c.restore();
-
-        c.strokeStyle = ink;
-        c.lineWidth = 8;
-        c.beginPath();
-        c.moveTo(cxCard, cyCard + 78);
-        c.lineTo(cxCard + cw, cyCard + 78);
-        c.stroke();
-
-        drawRoundRect(c, cxCard, cyCard, cw, ch, 34);
-        c.stroke();
-
-        // Mac control dots
-        [cxCard + 48, cxCard + 86, cxCard + 124].forEach((dx, i) => {
-          c.beginPath();
-          c.arc(dx, cyCard + 39, 12, 0, Math.PI * 2);
-          c.fillStyle = i === 0 ? ink : cream;
-          c.fill();
-          c.strokeStyle = ink;
-          c.lineWidth = 5;
-          c.stroke();
-        });
-
-        // Window bar title
-        c.fillStyle = ink;
-        c.font = '800 28px Menlo, "Courier New", monospace';
-        c.textAlign = 'center';
-        c.textBaseline = 'middle';
-        c.fillText(isDaily ? `RINGLO • Daily #${dayNum}` : 'RINGLO • Arcade', cxCard + cw / 2, cyCard + 41);
-
-        // 3. Mini Orbit Emblem at top-center
-        const ox = W / 2 - 7;
-        const oy = cyCard + 215;
-        c.beginPath();
-        c.arc(ox, oy, 84, 0, Math.PI * 2);
-        c.strokeStyle = ink;
-        c.lineWidth = 6.5;
-        c.stroke();
-        c.beginPath();
-        c.arc(ox, oy, 50, 0, Math.PI * 2);
-        c.stroke();
-        c.beginPath();
-        c.arc(ox, oy, 22, 0, Math.PI * 2);
-        c.lineWidth = 6;
-        c.stroke();
-        c.beginPath();
-        c.arc(ox, oy, 22, -Math.PI / 2, Math.PI * 0.9);
-        c.strokeStyle = accent;
-        c.lineWidth = 9;
-        c.lineCap = 'round';
-        c.stroke();
-
-        // Diamond on emblem
-        c.save();
-        c.translate(ox + 36, oy - 36);
-        c.rotate(Math.PI / 4);
-        c.fillStyle = accent;
-        c.strokeStyle = ink;
-        c.lineWidth = 5;
-        c.fillRect(-13, -13, 26, 26);
-        c.strokeRect(-13, -13, 26, 26);
-        c.restore();
-
-        // Spike on emblem
-        c.save();
-        c.translate(ox, oy);
-        c.rotate(0.65);
-        c.translate(50, 0);
-        c.fillStyle = ink;
-        c.beginPath();
-        c.moveTo(0, -13);
-        c.lineTo(26, 0);
-        c.lineTo(0, 13);
-        c.closePath();
-        c.fill();
-        c.restore();
-
-        // Player orb on emblem
-        c.beginPath();
-        c.arc(ox - 59, oy - 59, 21, 0, Math.PI * 2);
-        c.fillStyle = ink;
-        c.fill();
-        c.beginPath();
-        c.arc(ox - 65, oy - 65, 6.5, 0, Math.PI * 2);
-        c.fillStyle = cream;
-        c.fill();
-
-        // 4. Score Hero
-        c.fillStyle = ink;
-        c.textAlign = 'center';
-        c.textBaseline = 'middle';
-        c.font = '900 198px "Avenir Next", Inter, "Helvetica Neue", Arial, sans-serif';
-        c.fillText(String(score), ox, cyCard + 410);
-
-        const me = sanitizeName(save.playerName);
-        c.font = '800 32px "Avenir Next", Inter, Arial, sans-serif';
-        c.fillStyle = '#5F584F';
-        c.fillText(me ? `BY @${me.toUpperCase()}` : 'FINAL SCORE', ox, cyCard + 506);
-
-        // 5. Three Stat Tiles
-        const tiles = [
-          { label: 'MAX COMBO', val: `x${runMaxCombo}` },
-          { label: 'BREAKS', val: `${runBreaks}×` },
-          { label: isDaily ? 'DAILY BEST' : 'BEST', val: String(isDaily ? getCurrentDailyBest(activeDayKey) : save.highScore) }
-        ];
-        const tileW = 246;
-        const tileH = 128;
-        const gap = 24;
-        const startX = ox - (tileW * 3 + gap * 2) / 2;
-        const tileY = cyCard + 558;
-        tiles.forEach((t, i) => {
-          const tx = startX + i * (tileW + gap);
-          c.fillStyle = creamAlt;
-          drawRoundRect(c, tx, tileY, tileW, tileH, 22);
-          c.fill();
-          c.strokeStyle = ink;
-          c.lineWidth = 6;
-          c.stroke();
-
-          c.fillStyle = '#5F584F';
-          c.font = '800 20px "Avenir Next", Inter, Arial, sans-serif';
-          c.fillText(t.label, tx + tileW / 2, tileY + 40);
-
-          c.fillStyle = ink;
-          c.font = '900 50px "Avenir Next", Inter, Arial, sans-serif';
-          c.fillText(t.val, tx + tileW / 2, tileY + 86);
-        });
-
-        // 6. Rank feedback strip
-        if (lastRunRankText) {
-          c.fillStyle = ink;
-          c.font = '800 27px "Avenir Next", Inter, Arial, sans-serif';
-          c.fillText(lastRunRankText, ox, cyCard + 738);
-        }
-
-        // 7. Big CTA Pill
-        const pillW = 620;
-        const pillH = 88;
-        const pillX = ox - pillW / 2;
-        const pillY = cyCard + 784;
-        c.fillStyle = ink;
-        drawRoundRect(c, pillX + 8, pillY + 8, pillW, pillH, 22);
-        c.fill();
-        c.fillStyle = accent;
-        drawRoundRect(c, pillX, pillY, pillW, pillH, 22);
-        c.fill();
-        c.strokeStyle = ink;
-        c.lineWidth = 6;
-        c.stroke();
-
-        c.fillStyle = ink;
-        c.font = '900 32px "Avenir Next", Inter, Arial, sans-serif';
-        c.fillText(`CAN YOU BEAT ${score}?  →  3xample.ca/ringlo`, ox, pillY + pillH / 2 + 2);
-
-        return off;
-      }
-
-      function openShareCardModal() {
-        const cardCanvas = renderShareCardCanvas();
-        lastShareCardDataUrl = cardCanvas.toDataURL('image/png');
-        if (shareCardPreviewImg) {
-          shareCardPreviewImg.src = lastShareCardDataUrl;
-        }
-        cardCanvas.toBlob((blob) => {
-          lastShareCardBlob = blob;
-        }, 'image/png');
-        trackEvent('open_share_card', { game: 'ringlo', mode: playMode, score });
-        showModal(shareCardModal);
-      }
-
-      function downloadShareCardPng() {
-        if (!lastShareCardDataUrl) {
-          lastShareCardDataUrl = renderShareCardCanvas().toDataURL('image/png');
-        }
-        const a = document.createElement('a');
-        a.href = lastShareCardDataUrl;
-        a.download = playMode === 'daily'
-          ? `ringlo-daily-${getDailyNumber(activeDayKey)}-${score}.png`
-          : `ringlo-${score}.png`;
-        document.body.appendChild(a);
-        a.click();
-        document.body.removeChild(a);
-        showToast('PNG saved!', 'gold');
-      }
-
-      async function shareCardImageNative() {
-        const text = buildShareFlexText(score);
-        const url = buildChallengeShareUrl(score);
-        const filename = playMode === 'daily'
-          ? `ringlo-daily-${getDailyNumber(activeDayKey)}-${score}.png`
-          : `ringlo-${score}.png`;
-        try {
-          if (lastShareCardBlob && navigator.canShare) {
-            const file = new File([lastShareCardBlob], filename, { type: 'image/png' });
-            if (navigator.canShare({ files: [file] })) {
-              await navigator.share({ files: [file], title: 'RINGLO', text, url });
-              return;
-            }
-          }
-        } catch (err) {
-          if (err && err.name === 'AbortError') return;
-        }
-        downloadShareCardPng();
-        await copyTextWithFallback(text);
-        showToast('PNG saved + link copied!', 'gold');
+        showToast(ok ? 'Challenge link copied!' : 'Copy failed', ok ? 'gold' : 'ink');
       }
 
       function setLbTabUI() {
@@ -4685,7 +4376,7 @@
         el.classList.remove('flex');
       }
       function closeAllModals() {
-        [shopModal, missionsModal, leaderboardModal, settingsModal, infoModal, shareCardModal].forEach(hideModal);
+        [shopModal, missionsModal, leaderboardModal, settingsModal, infoModal].forEach(hideModal);
       }
 
       function openHowToPlay(isFirstLaunch = false) {
@@ -4704,7 +4395,7 @@
       }
 
       // Click outside modal card closes it
-      [shopModal, missionsModal, leaderboardModal, settingsModal, shareCardModal].forEach((backdrop) => {
+      [shopModal, missionsModal, leaderboardModal, settingsModal].forEach((backdrop) => {
         backdrop.addEventListener('click', (e) => {
           if (e.target === backdrop) hideModal(backdrop);
         });
@@ -4733,7 +4424,7 @@
           return;
         }
         // Don't start game via Space if a modal is open
-        const anyModalOpen = [shopModal, missionsModal, leaderboardModal, settingsModal, infoModal, shareCardModal]
+        const anyModalOpen = [shopModal, missionsModal, leaderboardModal, settingsModal, infoModal]
           .some((m) => !m.classList.contains('hidden'));
         if (anyModalOpen) return;
 
@@ -4829,16 +4520,6 @@
       if (modeClassicBtn) modeClassicBtn.onclick = () => setPlayMode('classic');
       if (modeDailyBtn) modeDailyBtn.onclick = () => setPlayMode('daily');
       if (goShareBtn) goShareBtn.onclick = handleShareChallenge;
-      if (goCardBtn) goCardBtn.onclick = openShareCardModal;
-      if (closeShareCardBtn) closeShareCardBtn.onclick = () => hideModal(shareCardModal);
-      if (shareCardNativeBtn) shareCardNativeBtn.onclick = shareCardImageNative;
-      if (downloadShareCardBtn) downloadShareCardBtn.onclick = downloadShareCardPng;
-      if (copyShareTextBtn) {
-        copyShareTextBtn.onclick = async () => {
-          const ok = await copyTextWithFallback(buildShareFlexText(score));
-          showToast(ok ? 'Challenge link copied!' : 'Copy failed', ok ? 'gold' : 'ink');
-        };
-      }
       retryBtn.onclick = () => { if (!gameOverLock) startGame(); };
       goHomeBtn.onclick = () => {
         state = 'title';
