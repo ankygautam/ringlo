@@ -77,6 +77,7 @@
       color-scheme: light only;
       --mac-green: #5CE667;
       --mac-green-soft: #DCFCE0;
+      --mac-overlay: rgba(92, 230, 103, 0.68);
       --mac-cream: #FAF5EB;
       --mac-cream-alt: #F1EBD9;
       --mac-ink: #23201E;
@@ -217,9 +218,9 @@
       background-color: #DCD4C2 !important;
     }
     [class*="bg-[#060913]"] {
-      background-color: rgba(92, 230, 103, 0.88) !important;
-      backdrop-filter: none !important;
-      -webkit-backdrop-filter: none !important;
+      background-color: var(--mac-overlay) !important;
+      backdrop-filter: blur(3px) !important;
+      -webkit-backdrop-filter: blur(3px) !important;
     }
     [class*="bg-cyan-500/1"], [class*="bg-cyan-500/2"], [class*="bg-cyan-400"], [class*="bg-emerald-500/1"], [class*="bg-emerald-500/2"], [class*="bg-amber-400/2"], [class*="bg-rose-500/1"] {
       background-color: var(--mac-green) !important;
@@ -1379,6 +1380,13 @@
         const rootStyle = document.documentElement.style;
         rootStyle.setProperty('--mac-green', activeSessionPalette.accent);
         rootStyle.setProperty('--mac-green-soft', activeSessionPalette.soft);
+        const hex = activeSessionPalette.accent.replace('#', '');
+        if (hex.length === 6) {
+          const r = parseInt(hex.slice(0, 2), 16);
+          const g = parseInt(hex.slice(2, 4), 16);
+          const b = parseInt(hex.slice(4, 6), 16);
+          rootStyle.setProperty('--mac-overlay', `rgba(${r}, ${g}, ${b}, 0.68)`);
+        }
         const themeMeta = document.querySelector('meta[name="theme-color"]');
         if (themeMeta) themeMeta.setAttribute('content', activeSessionPalette.accent);
       }
@@ -4117,8 +4125,7 @@
         return qs ? `${base}?${qs}` : base;
       }
 
-      function buildShareFlexText(runScore = score) {
-        const url = buildChallengeShareUrl(runScore);
+      function buildShareFlexText(runScore = score, includeUrl = true) {
         const modePrefix = playMode === 'daily'
           ? `RINGLO Daily #${getDailyNumber(activeDayKey)}`
           : 'RINGLO';
@@ -4127,7 +4134,10 @@
           `x${runMaxCombo} max`,
           `${runBreaks}× BREAK`
         ].join(' | ');
-        return `${modePrefix} • ${stats} — try to beat me: ${url}`;
+        const headline = `${modePrefix} • ${stats} — try to beat me`;
+        if (!includeUrl) return headline;
+        const url = buildChallengeShareUrl(runScore);
+        return `${headline}: ${url}`;
       }
 
       async function copyTextWithFallback(text) {
@@ -4153,14 +4163,15 @@
       }
 
       async function handleShareChallenge() {
-        const text = buildShareFlexText(score);
+        const textOnly = buildShareFlexText(score, false);
+        const fullText = buildShareFlexText(score, true);
         const url = buildChallengeShareUrl(score);
         trackEvent('share_challenge', { game: 'ringlo', mode: playMode, score });
         if (navigator.share) {
           try {
             await navigator.share({
               title: playMode === 'daily' ? `RINGLO Daily #${getDailyNumber(activeDayKey)}` : 'RINGLO Challenge',
-              text,
+              text: textOnly,
               url
             });
             return;
@@ -4168,7 +4179,7 @@
             if (err && err.name === 'AbortError') return;
           }
         }
-        const ok = await copyTextWithFallback(text);
+        const ok = await copyTextWithFallback(fullText);
         showToast(ok ? 'Challenge link copied!' : 'Copy failed', ok ? 'gold' : 'ink');
       }
 

@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Privacy Policy — RINGLO | 3xample.ca</title>
+  <meta name="description" content="Privacy Policy for RINGLO on 3xample.ca — minimal data, optional Google Sign-In, zero real names or emails stored." />
+  <link rel="canonical" href="https://3xample.ca/privacy/" />
+  <link rel="icon" type="image/svg+xml" href="../favicon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    :root {
+      --mac-accent: #5CE667;
+      --mac-cream: #FAF5EB;
+      --mac-cream-alt: #F1EBD9;
+      --mac-ink: #23201E;
+      --mac-muted: #5F584F;
+    }
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      background-color: var(--mac-accent);
+      background-image: radial-gradient(rgba(35, 32, 30, 0.14) 1px, transparent 1px);
+      background-size: 16px 16px;
+      font-family: 'Inter', 'Helvetica Neue', Arial, sans-serif;
+      color: var(--mac-ink);
+    }
+    main {
+      max-width: 680px;
+      margin: 32px auto;
+      padding: 0 16px 40px;
+    }
+    .window {
+      background: var(--mac-cream);
+      border: 3px solid var(--mac-ink);
+      border-radius: 18px;
+      box-shadow: 8px 8px 0 var(--mac-ink);
+      overflow: hidden;
+    }
+    .titlebar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 18px;
+      background: var(--mac-cream-alt);
+      border-bottom: 2.5px solid var(--mac-ink);
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+    .dots { display: flex; gap: 7px; }
+    .dot {
+      width: 11px;
+      height: 11px;
+      border-radius: 999px;
+      border: 2px solid var(--mac-ink);
+      background: var(--mac-cream);
+    }
+    .dot.filled { background: var(--mac-ink); }
+    .content { padding: 26px 26px 30px; line-height: 1.65; }
+    h1 {
+      margin: 0 0 6px;
+      font-size: 28px;
+      font-weight: 900;
+      letter-spacing: -0.02em;
+    }
+    .updated {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--mac-muted);
+      margin-bottom: 22px;
+    }
+    h2 {
+      margin: 22px 0 8px;
+      font-size: 15px;
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+    p, li { font-size: 14px; margin: 0 0 10px; }
+    ul { margin: 0 0 12px; padding-left: 20px; }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 18px;
+      padding: 10px 16px;
+      border-radius: 12px;
+      border: 2.5px solid var(--mac-ink);
+      background: var(--mac-accent);
+      color: var(--mac-ink);
+      font-size: 12px;
+      font-weight: 900;
+      text-decoration: none;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      box-shadow: 3px 3px 0 var(--mac-ink);
+    }
+    .pill:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--mac-ink); }
+    code {
+      background: var(--mac-cream-alt);
+      border: 1.5px solid rgba(35,32,30,0.2);
+      border-radius: 6px;
+      padding: 1px 6px;
+      font-size: 12.5px;
+      font-weight: 700;
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <div class="window">
+      <div class="titlebar">
+        <div class="dots" aria-hidden="true">
+          <span class="dot filled"></span>
+          <span class="dot"></span>
+          <span class="dot"></span>
+        </div>
+        <span>3xample.ca • Privacy</span>
+        <span style="width:47px;" aria-hidden="true"></span>
+      </div>
+      <div class="content">
+        <h1>Privacy Policy</h1>
+        <div class="updated">RINGLO &amp; 3xample.ca • Last updated December 30, 2026</div>
+
+        <p>RINGLO is a minimalist browser game designed to collect as little data as possible. You can play and submit leaderboard scores as a guest without signing in.</p>
+
+        <h2>1. Optional Google Sign-In</h2>
+        <p>If you choose to click <strong>Sign in to lock tag</strong> inside the Leaderboard, Firebase Authentication verifies your account solely to generate an anonymous account ID (<code>uid</code>) that protects your chosen gamertag across devices.</p>
+        <ul>
+          <li>We <strong>do not</strong> read, store, display, or share your real name, email address, or Google profile photo.</li>
+          <li>Only your custom gamertag (<code>tag</code>), highest score (<code>bestScore</code>), and update timestamp (<code>updatedAt</code>) are saved in Firestore.</li>
+        </ul>
+
+        <h2>2. Leaderboard &amp; Local Storage</h2>
+        <ul>
+          <li>Public leaderboards display only your chosen gamertag/nickname and score.</li>
+          <li>Game preferences, diamonds, skins, and guest high scores are stored locally in your browser's <code>localStorage</code>.</li>
+        </ul>
+
+        <h2>3. Analytics</h2>
+        <p>We use Google Analytics 4 (GA4) to measure aggregate site traffic and anonymous gameplay events (such as game starts, game overs, and share clicks). No gamertags or personal information are sent to GA4.</p>
+
+        <h2>4. Data Deletion</h2>
+        <p>You may sign out at any time inside the Leaderboard. To request deletion of a locked gamertag or leaderboard score, contact the site administrator at <strong>ankyroamer@gmail.com</strong>.</p>
+
+        <a href="https://3xample.ca/ringlo/" class="pill">&larr; Back to RINGLO</a>
+      </div>
+    </div>
+  </main>
+</body>
+</html>
