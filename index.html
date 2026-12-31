@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Free Online Arcade Games | 3xample</title>
   <meta name="description" content="Play free online arcade games at 3xample. Minimalist browser arcade games built for instant play—games without downloading, starting with RINGLO." />
-  <meta name="keywords" content="free online arcade games, browser arcade games, free arcade games online, instant play games, games without downloading, RINGLO, 3xample" />
+  <meta name="keywords" content="free online arcade games, browser arcade games, minimalist browser arcade, retro browser games no download, instant play one tap games, games without downloading mobile, RINGLO, 3xample" />
   <meta name="author" content="3xample.ca" />
   <meta name="robots" content="index, follow" />
   <link rel="canonical" href="https://3xample.ca/" />
@@ -218,6 +218,69 @@
       background: var(--mac-ink);
       color: var(--mac-cream);
     }
+    .menu-controls {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      flex-shrink: 0;
+    }
+    .menu-toggle {
+      display: none;
+      width: 34px;
+      height: 30px;
+      border-radius: 8px;
+      border: 2px solid var(--mac-ink);
+      background: var(--mac-cream-alt);
+      color: var(--mac-ink);
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      padding: 0;
+      box-shadow: 2px 2px 0 var(--mac-ink);
+      transition: transform 0.1s ease, box-shadow 0.1s ease, background-color 0.12s ease;
+    }
+    .menu-toggle:hover { background: var(--mac-accent); }
+    .menu-toggle:active { transform: translate(1px, 1px); box-shadow: 1px 1px 0 var(--mac-ink); }
+    @media (max-width: 767px) {
+      .mac-menubar-inner {
+        flex-wrap: wrap;
+        padding: 8px 12px;
+      }
+      .menu-toggle { display: inline-flex; }
+      .menu-nav {
+        display: none;
+        width: 100%;
+        order: 3;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 6px;
+        margin-top: 6px;
+        padding-top: 10px;
+        border-top: 2px dashed rgba(35, 32, 30, 0.25);
+        overflow: visible;
+      }
+      .mac-menubar.is-open .menu-nav {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 7px;
+      }
+      .menu-link {
+        text-align: center;
+        padding: 9px 10px;
+        border-color: var(--mac-ink);
+        background: var(--mac-cream-alt);
+        box-shadow: 2px 2px 0 var(--mac-ink);
+      }
+      .menu-link.is-play {
+        grid-column: 1 / -1;
+      }
+    }
+    @media (max-width: 420px) {
+      .mac-menubar.is-open .menu-nav {
+        grid-template-columns: 1fr;
+      }
+    }
+
     .palette-btn {
       flex-shrink: 0;
       width: 30px;
@@ -913,22 +976,29 @@
 <body>
 
   <!-- 1. STICKY TOP MENU BAR -->
-  <header class="mac-menubar">
+  <header id="macMenubar" class="mac-menubar">
     <div class="mac-menubar-inner">
       <a class="menu-brand" href="./">
         <span class="menu-mark" aria-hidden="true">3x</span>
         <span>3xample.ca</span>
       </a>
-      <nav class="menu-nav" aria-label="Primary">
+      <nav id="menuNav" class="menu-nav" aria-label="Primary">
         <a class="menu-link is-play" href="https://3xample.ca/ringlo/">Play RINGLO</a>
         <a class="menu-link" href="#story">Story</a>
         <a class="menu-link" href="#cheats">Cheat Codes</a>
         <a class="menu-link" href="/press/">Press</a>
         <a class="menu-link" href="/privacy/">Privacy</a>
       </nav>
-      <button id="paletteBtn" class="palette-btn" type="button" title="Switch color palette" aria-label="Switch color palette">
-        <span class="palette-dot" aria-hidden="true"></span>
-      </button>
+      <div class="menu-controls">
+        <button id="paletteBtn" class="palette-btn" type="button" title="Switch color palette" aria-label="Switch color palette">
+          <span class="palette-dot" aria-hidden="true"></span>
+        </button>
+        <button id="menuToggleBtn" class="menu-toggle" type="button" aria-label="Toggle menu" aria-expanded="false" aria-controls="menuNav">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true">
+            <path d="M4 6h16M4 12h16M4 18h16"/>
+          </svg>
+        </button>
+      </div>
     </div>
   </header>
 
@@ -946,7 +1016,7 @@
           <div>
             <div class="hero-eyebrow">System 1.0 • Browser Arcade</div>
             <h1 class="hero-title">Play Free Online Arcade Games</h1>
-            <p class="hero-hook">3xample is a minimalist browser arcade platform built for free arcade games online that run straight inside your tab. Every title is designed as an instant play game—no app stores, no installs, and zero games without downloading friction. Jump straight into our flagship release, <a href="https://3xample.ca/ringlo/" style="font-weight:800;text-decoration:underline;text-underline-offset:3px;">RINGLO</a>, a fast-paced one-tap arcade game with live global leaderboards on both desktop and mobile.</p>
+            <p class="hero-hook">3xample is a minimalist browser arcade platform built for retro browser games with no download required. Play instant one-tap games straight in your tab—great for mobile players who want games without downloading apps. Jump into <a href="https://3xample.ca/ringlo/" style="font-weight:800;text-decoration:underline;text-underline-offset:3px;">RINGLO</a>, our flagship browser game with a global leaderboard.</p>
             <div class="hero-actions">
               <a class="mac-btn" href="https://3xample.ca/ringlo/">PLAY RINGLO →</a>
               <a class="mac-btn secondary" href="https://3xample.ca/ringlo/#ringlo-guide">How to Play</a>
@@ -1127,6 +1197,7 @@
         <a href="/press/">Press Kit</a>
         <a href="/privacy/">Privacy Policy</a>
         <a href="/ringlo/">Play RINGLO</a>
+        <a href="https://ankurgautam.itch.io/ringlo" target="_blank" rel="noopener noreferrer">itch.io</a>
         <a href="/ringlo/#ringlo-guide">Game Guide &amp; FAQ</a>
         <a href="#story">Story</a>
         <a href="#cheats">Cheat Codes</a>
@@ -1150,6 +1221,27 @@
 
   <script>
     (function () {
+      // Responsive mobile/tablet menu bar toggle
+      var macMenubar = document.getElementById('macMenubar');
+      var menuToggleBtn = document.getElementById('menuToggleBtn');
+      var menuNav = document.getElementById('menuNav');
+      if (macMenubar && menuToggleBtn && menuNav) {
+        function closeNav() {
+          macMenubar.classList.remove('is-open');
+          menuToggleBtn.setAttribute('aria-expanded', 'false');
+        }
+        menuToggleBtn.addEventListener('click', function () {
+          var isOpen = macMenubar.classList.toggle('is-open');
+          menuToggleBtn.setAttribute('aria-expanded', String(isOpen));
+        });
+        menuNav.querySelectorAll('a').forEach(function (a) {
+          a.addEventListener('click', closeNav);
+        });
+        window.addEventListener('keydown', function (e) {
+          if (e.key === 'Escape') closeNav();
+        });
+      }
+
       // Live 10-palette switcher (matches RINGLO)
       var paletteBtn = document.getElementById('paletteBtn');
       if (paletteBtn && Array.isArray(window.__MAC_PALETTES)) {
