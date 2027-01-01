@@ -519,7 +519,7 @@
       margin-bottom: 16px;
     }
     .boilerplate-box p {
-      margin: 0 0 12px;
+      margin: 0;
       font-size: 14.5px;
       line-height: 1.6;
       color: #2E2A26;
@@ -778,7 +778,6 @@
       <div class="mac-body">
         <div class="boilerplate-box">
           <p id="boilerplateText">RINGLO is a minimalist, 1980s Macintosh-inspired one-tap orbital arcade game built for instant play in your browser on mobile or desktop. Zero downloads, no ads, no forced logins—just claim a unique username and try to knock #1 off the live global leaderboard.</p>
-          <button id="copyDescBtn" type="button" class="mac-btn">Copy Description</button>
         </div>
 
         <h3 style="margin:0 0 6px;font-size:15px;font-weight:900;text-transform:uppercase;letter-spacing:0.05em;">Key Features</h3>
@@ -913,14 +912,6 @@
           } catch (e) {}
           finish();
         }
-      }
-
-      var copyDescBtn = document.getElementById('copyDescBtn');
-      var boilerplateText = document.getElementById('boilerplateText');
-      if (copyDescBtn && boilerplateText) {
-        copyDescBtn.addEventListener('click', function () {
-          copyWithFeedback(boilerplateText.textContent.trim(), copyDescBtn, 'Copied!');
-        });
       }
 
       var copyEmailBtn = document.getElementById('copyEmailBtn');
